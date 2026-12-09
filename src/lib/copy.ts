@@ -72,6 +72,7 @@
   },
   s4: {
     download: "Unduh",
+    print: "Print",
     share: "Bagikan",
     qrShare: "QR Share",
     qrTitle: "QR Download",

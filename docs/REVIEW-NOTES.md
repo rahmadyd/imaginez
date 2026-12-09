@@ -133,3 +133,17 @@ Catatan audit dan verifikasi visual untuk setiap layar dan komponen UI sesuai at
   - **konkret:** Lolos. Layer benar-benar berubah di canvas preview dan di hasil unduhan user, bukan hanya label.
   - **state:** Lolos. Nilai default "behind" untuk template lama, tersimpan saat SIMPAN, dan kembali terbaca saat editor dibuka lagi.
 - **Catatan atau perbaikan:** `tests/unit/compositor.test.ts` menambah 3 tes urutan layer; `tests/unit/template.test.ts` menambah 3 tes default/enum; `tests/unit/templates-repo.test.ts` menambah tes persistensi. Verifikasi lokal (2026-11-19): urutan children canvas di editor berubah dari "6 dummy → overlay" menjadi "overlay → 6 dummy" saat mode diganti, bounding box slot tetap selectable, dan nilai `photoPosition: "front"` tersimpan lalu terbaca ulang lewat API admin.
+
+## S4 - hapus stroke emas hasil unduhan + tombol Print (2026-12-09)
+- **Konsep:** Strip hasil adalah cetakan fisik apa adanya: bingkai emas hanya dekorasi layar (jangan ikut terunduh), dan user bisa mencetaknya langsung seperti tiket yang keluar dari bilik.
+- **Perubahan:** `renderStrip` tidak lagi menggambar `strokeRect` emas di tepi canvas sehingga file PNG/JPG bersih dari garis yang tidak diminta. Layar hasil (Act III) menambah tombol "Print" yang mengekspor canvas sesi ke blob PNG, menampilkannya lewat portal `#print-strip`, lalu memanggil `window.print()`; objek URL dicabut lewat `cleanupPrint()` setelah dialog cetak ditutup atau komponen dilepas.
+- **Lolos:** swap / squint / palette / font / copy / ritme / konkret / state
+  - **swap:** Lolos. Tidak ada komponen baru; tombol Print memakai `Button` secondary yang sudah ada.
+  - **squint:** Lolos. Fokus tetap pada strip; Print satu baris penuh di bawah aksi unduh.
+  - **palette:** Lolos. Tidak ada warna baru; CSS print memakai kertas putih karena media cetak.
+  - **font:** Lolos. Tidak ada perubahan tipografi.
+  - **copy:** Lolos. Label baru "Print" dikumpulkan di `copy.s4.print`.
+  - **ritme:** Lolos. Tombol Print dan Ulang semua ditumpuk penuh, konsisten dengan aksi bawah layar.
+  - **konkret:** Lolos. Print benar-benar membuka dialog cetak berisi strip, bukan tombol dekoratif.
+  - **state:** Lolos. Tombol nonaktif saat canvas belum siap atau sedang menyiapkan blob; URL dibersihkan setelah cetak.
+- **Catatan atau perbaikan:** `pnpm lint`, `pnpm typecheck`, `pnpm test` lulus (18 file, 165 tes). Uji cetak manual: Print memunculkan pratinjau berisi hanya strip pada latar putih, halaman aplikasi tidak ikut tercetak.

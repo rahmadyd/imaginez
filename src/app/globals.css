@@ -95,3 +95,36 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
 }
 
+/* Area khusus cetak: hanya strip foto yang tampil saat window.print(). */
+#print-strip {
+  display: none;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  body > *:not(#print-strip) {
+    display: none !important;
+  }
+  #print-strip {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+  }
+  #print-strip img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100vh;
+    margin: 0 auto;
+  }
+  @page {
+    margin: 10mm;
+  }
+}
+

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { copy } from "@/lib/copy";
 import { Button } from "@/components/Button";
@@ -828,7 +829,46 @@ function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRetakeAll
   const [qrUrl, setQrUrl] = useState<string | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [qrExpiresAt, setQrExpiresAt] = useState<string | null>(null);
+  const [printSrc, setPrintSrc] = useState<string | null>(null);
+  const [printing, setPrinting] = useState(false);
+  const printUrlRef = useRef<string | null>(null);
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+
+  const cleanupPrint = useCallback(() => {
+    if (printUrlRef.current) {
+      URL.revokeObjectURL(printUrlRef.current);
+      printUrlRef.current = null;
+    }
+    setPrintSrc(null);
+    setPrinting(false);
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener("afterprint", cleanupPrint);
+    return () => {
+      window.removeEventListener("afterprint", cleanupPrint);
+      if (printUrlRef.current) {
+        URL.revokeObjectURL(printUrlRef.current);
+        printUrlRef.current = null;
+      }
+    };
+  }, [cleanupPrint]);
+
+  const doPrint = () => {
+    if (!canvasEl || printing) return;
+    setPrinting(true);
+    canvasEl.toBlob((blob) => {
+      if (!blob) { setPrinting(false); return; }
+      const url = URL.createObjectURL(blob);
+      printUrlRef.current = url;
+      setPrintSrc(url);
+    }, "image/png");
+  };
+
+  const onPrintImageLoad = () => {
+    window.print();
+    cleanupPrint();
+  };
 
   const trackDownloadEvent = (exportMethod: "png" | "jpg" | "share" | "qr") => {
     trackEvent({
@@ -925,6 +965,7 @@ function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRetakeAll
           {canShare && <button onClick={doShare} className="underline underline-offset-4 hover:text-ink">{copy.s4.share}</button>}
           <button onClick={doQrShare} disabled={qrBusy || !canvasEl} className="underline underline-offset-4 hover:text-ink disabled:opacity-50">{copy.s4.qrShare}</button>
         </div>
+        <Button variant="secondary" onClick={doPrint} disabled={printing || !canvasEl} className="w-full">{copy.s4.print}</Button>
         <Button variant="secondary" onClick={onRetakeAll} className="w-full">{copy.s4.retakeAll}</Button>
         <button onClick={onDone} className="font-body text-xs uppercase tracking-[0.16em] underline underline-offset-4 py-2 text-ink-2 hover:text-ink">{copy.s4.done}</button>
       </div>
@@ -943,6 +984,21 @@ function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRetakeAll
           )}
         </div>
       </Dialog>
+      {printSrc && typeof document !== "undefined"
+        ? createPortal(
+            <div id="print-strip">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={printSrc}
+                alt=""
+                width={canvasEl?.width ?? template.canvas.w}
+                height={canvasEl?.height ?? template.canvas.h}
+                onLoad={onPrintImageLoad}
+              />
+            </div>,
+            document.body
+          )
+        : null}
     </main>
   );
 }
