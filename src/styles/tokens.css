@@ -1,25 +1,48 @@
+/* Token tema "Sunset Varsity".
+   Semua komponen WAJIB memakai variabel di file ini, tidak ada hex di komponen. */
+
 :root {
-  /* Warna - 1920s Theatre & Cabaret */
-  --paper: #120D10; /* latar utama: deep obsidian */
-  --paper-2: #1C1518; /* permukaan: rich charcoal velvet */
-  --ink: #F4EFE6; /* teks utama: warm ivory */
-  --ink-2: #B8AFA6; /* teks sekunder: muted gold/sand */
-  --booth-red: #781D2B; /* aksen utama/CTA: deep burgundy */
-  --curtain: #5C1622; /* tirai/vignette: oxblood */
-  --flash: #D4AF37; /* highlight/flash: champagne gold */
-  --gold: #D4AF37; /* accent: champagne gold */
-  --brass: #C5A059; /* accent: antique brass */
+  /* Warna inti */
+  --bg:        #FFF6E9;
+  --surface:   #FFFFFF;
+  --ink:       #14213D;
+  --primary:   #FF6B3D;
+  --secondary: #2D9CDB;
+  --accent:    #FFD23F;
+
+  /* Warna pendukung */
+  --white:     #FFFFFF;
+  --black:     #000000;
+  --muted:     #5A6478;
+  --error:     #C62828;
+  --success:   #2D9CDB;
+
+  /* Turunan lembut (dipakai untuk isian, bukan teks utama) */
+  --primary-soft: #FFE6DB;
+  --accent-soft:  #FFF4CE;
+  --error-soft:   #FDE9E9;
+  --ink-soft:     rgba(20, 33, 61, 0.08);
+  --ink-line:     rgba(20, 33, 61, 0.16);
+  --overlay:      rgba(20, 33, 61, 0.72);
 
   /* Bentuk */
-  --radius: 2px;
-  --line: 1px; /* hairline */
-  --shadow-hard: 0 0 0 1px var(--brass);
-  --shadow-hard-sm: 0 0 0 1px var(--brass);
+  --radius:    14px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+  --line:      2.5px;
+
+  /* Shadow keras, tanpa blur */
+  --shadow:    4px 4px 0 var(--ink);
+  --shadow-sm: 2px 2px 0 var(--ink);
+  --shadow-lg: 6px 6px 0 var(--ink);
+
+  /* Border */
+  --border:    2.5px solid var(--ink);
 
   /* Gerak */
-  --t-fast: 120ms;
-  --t-base: 240ms;
-  --t-slow: 600ms;
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-snap: cubic-bezier(0.3, 1.6, 0.5, 1);
+  --t-fast:  120ms;
+  --t-base:  200ms;
+  --t-slow:  300ms;
+  --ease:    cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }

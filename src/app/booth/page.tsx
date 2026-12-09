@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+/* eslint-disable react-hooks/refs */
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { copy } from "@/lib/copy";
-import { Button } from "@/components/Button";
 import { Dialog } from "@/components/Dialog";
 import { PermissionScreen } from "@/components/PermissionScreen";
 import { useSession } from "@/features/session/store";
@@ -14,8 +14,40 @@ import { deviceLabel } from "@/features/camera/mode";
 import { isInAppBrowser } from "@/features/camera/errors";
 import { renderStrip, exportBlob, downloadBlob, shareFile } from "@/features/compositor/render";
 import { loadOverlay } from "@/features/compositor/load";
-import { Sunburst, SpotlightBeams, GrainOverlay, FiligreeCorners, TheatreDivider, MarqueeStrip, ScallopedValance, SideDrape, RibbonBadge } from "@/components/ornaments/TheatreOrnaments";
+import { 
+  Button, 
+  Card, 
+  Badge, 
+  CropMarkCorners, 
+  AlertIcon,
+  CameraIcon, 
+  FlipIcon, 
+  GalleryIcon, 
+  ShareIcon, 
+  DownloadIcon, 
+  PrintIcon,
+  QRIcon,
+  SoundOnIcon,
+  SoundOffIcon,
+  Toggle,
+  ChevronRightIcon,
+  MarqueeText,
+  ProgressSteps,
+  BadgeVarsity,
+} from "@/components/ornaments/TheatreOrnaments";
 import { trackEvent } from "@/lib/track-client";
+import {
+  SparkleDeco,
+  CircleDeco,
+  SquiggleDeco,
+  ArrowDeco,
+  StarburstDeco,
+  TapeDeco,
+  JerseyNumberDeco,
+  ScoreboardDeco,
+  StickerPatch,
+  Confetti,
+} from "@/components/ornaments/VarityDecor";
 
 type LoadState = "loading" | "ready" | "empty" | "error";
 const PAGE_VIEW_KEY = "pb_page_view_tracked";
@@ -163,17 +195,6 @@ export default function BoothPage() {
     }
   }, [session.state.phase, camera.status, session]);
 
-  useEffect(() => {
-    if (session.state.phase === "reviewing" && session.state.template && sessionCompletedTrackedFor.current !== sessionCode) {
-      sessionCompletedTrackedFor.current = sessionCode;
-      trackEvent({
-        event_type: "session_completed",
-        template_id: session.state.template.id,
-        session_code: sessionCode,
-      });
-    }
-  }, [session.state.phase, session.state.template, sessionCode]);
-
   const inAppHint = !hintDismissed && session.state.phase === "permission" && camera.status === "error" && isInAppBrowser() ? copy.s2.inAppHint : null;
 
   const cameraErrorMsg = (err: typeof camera.error) => {
@@ -242,12 +263,12 @@ export default function BoothPage() {
         photos={session.state.photos}
         activeSlot={session.state.activeSlot}
         camera={camera}
-        onCapture={async (slot, mirror, flawless) => {
+        onCapture={async (slot, mirror, flawless, lowLight) => {
           const video = camera.videoRef.current
           if (!video) return;
           const slotDef = session.state.template!.slots[slot];
           const aspect = slotDef.w / slotDef.h;
-          const bmp = await captureFrame(video, aspect, 1920, { mirror, flawless });
+          const bmp = await captureFrame(video, aspect, 1920, { mirror, flawless, lowLight });
           session.capturePhoto(slot, bmp);
         }}
         onCaptureFile={async (slot, file, flawless) => {
@@ -266,13 +287,12 @@ export default function BoothPage() {
         template={session.state.template}
         photos={session.state.photos as ImageBitmap[]}
         sessionCode={sessionCode}
-        onRetakeSlot={(slot) => session.retakeSlot(slot)}
         onRetakeAll={() => session.retakeAll()}
         onDone={() => { camera.stop(); session.finish(); }}
       />
     );
   } else {
-    screen = <main className="min-h-[100dvh] bg-paper flex items-center justify-center"><p className="font-mono text-ink-2">{copy.common.loading}</p></main>;
+    screen = <main className="min-h-[100dvh] flex items-center justify-center" style={{ background: "var(--bg)" }}><span className="font-mono text-[var(--muted)]">{copy.common.loading}</span></main>;
   }
 
   return (
@@ -280,14 +300,15 @@ export default function BoothPage() {
       {screen}
       <Dialog open={session.idleWarning} title={copy.idle.title} onClose={session.dismissIdleWarning}>
         <div className="flex flex-col gap-4">
-          <p className="font-body text-sm text-ink-2">{copy.idle.body}</p>
-          <Button onClick={session.dismissIdleWarning}>{copy.idle.continue}</Button>
+          <p className="font-body text-[14px] text-[var(--muted)]">{copy.idle.body}</p>
+          <Button onClick={session.dismissIdleWarning} variant="primary">{copy.idle.continue}</Button>
         </div>
       </Dialog>
     </>
   );
 }
 
+/* ===== CHOOSE SCREEN (S1) ===== */
 function ChooseScreen({ loadState, templates, selectedId, onSelect, onNext, onRetry }: {
   loadState: LoadState; templates: ClientTemplate[]; selectedId: string | null;
   onSelect: (id: string) => void; onNext: () => void; onRetry: () => void;
@@ -304,118 +325,141 @@ function ChooseScreen({ loadState, templates, selectedId, onSelect, onNext, onRe
   }, [templates, slotFilter]);
 
   return (
-    <main className="min-h-[100dvh] bg-paper text-ink p-4 pb-28 flex justify-center relative overflow-hidden">
-      <Sunburst className="opacity-70" />
-      <SpotlightBeams />
-      <GrainOverlay />
-      <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 60% 35% at 50% 20%, rgba(212,175,55,0.10) 0%, transparent 70%)" }} />
-      <SideDrape side="left" />
-      <SideDrape side="right" />
-      <div className="relative w-full max-w-[560px] z-10">
-        <ScallopedValance className="mb-2" />
-        <header className="relative mb-4 p-[1px] border border-brass/60 bg-paper-2/30">
-          <FiligreeCorners size={28} inset="inset-1" />
-          <div className="border border-brass/30 px-4 py-3 flex items-center justify-between gap-3">
-            <div className="flex flex-col gap-2">
-              <RibbonBadge>Act I</RibbonBadge>
-              <h1 className="font-display text-2xl font-semibold text-gold tracking-wide">{copy.s1.header}</h1>
-            </div>
-            <div className="hidden sm:flex flex-col items-end gap-2">
-              <MarqueeStrip count={5} className="w-[90px]" />
-              <span className="font-body text-[10px] uppercase tracking-[0.2em] text-ink-2">{copy.s1.gallery}</span>
+    <main className="min-h-[100dvh] p-4 pb-28 flex flex-col items-center bg-[var(--bg)] bg-pattern-dots">
+      <div className="w-full max-w-[720px] flex flex-col gap-6">
+        {/* Header */}
+        <div className="flex flex-col gap-3">
+          <MarqueeText className="w-full" />
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="font-display text-[20px] uppercase text-[var(--ink)]">{copy.s1.header}</h1>
+            <div className="flex items-center gap-2">
+              <StickerPatch tone="secondary" rotate={-4} className="hidden sm:inline-block">{copy.decor.stickers[0]}</StickerPatch>
+              <BadgeVarsity>{copy.s1.stripCount(filtered.length).toUpperCase()}</BadgeVarsity>
             </div>
           </div>
-        </header>
-        <MarqueeStrip count={12} className="mb-2 px-1" />
-        <TheatreDivider className="mb-4" />
-        {loadState === "ready" && slotOptions.length > 1 && (
-          <label className="mb-4 flex items-center gap-3 font-body text-xs uppercase tracking-[0.14em] text-ink-2">
-            <span>{copy.s1.slotFilter}</span>
+          {slotOptions.length > 1 && (
             <select
               value={slotFilter}
               onChange={(e) => setSlotFilter(e.target.value)}
-              className="border border-brass/60 bg-paper-2 text-ink px-2 py-2 min-h-[40px]"
+              aria-label={copy.s1.slotFilter}
+              className="input w-auto max-w-[220px] font-mono text-[12px] px-3"
             >
               <option value="all">{copy.s1.allFrames}</option>
               {slotOptions.map((n) => (
-                <option key={n} value={String(n)}>{copy.s1.photoCount(n)}</option>
+                <option key={n} value={String(n)}>{copy.s1.photoCount(n).toUpperCase()}</option>
               ))}
             </select>
-          </label>
-        )}
+          )}
+        </div>
+
+        {/* Grid */}
         {loadState === "loading" && (
-          <div className="grid grid-cols-2 gap-3">
-            {[0,1,2,3].map(i => <div key={i} className="aspect-[3/4] bg-paper-2 border border-brass/30 animate-pulse" />)}
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 items-start">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="anim-loading rounded-[var(--radius)]" style={{ aspectRatio: "3 / 4", background: "var(--surface)", border: "var(--border)" }} />
+            ))}
           </div>
         )}
-        {loadState === "empty" && <p className="font-body text-ink-2">{copy.s1.empty}</p>}
+        {loadState === "empty" && (
+          <div className="text-center py-16 flex flex-col items-center gap-4">
+            <GalleryIcon size={44} strokeWidth={2.5} className="text-[var(--muted)]" />
+            <p className="font-body text-[var(--muted)]">{copy.s1.empty}</p>
+          </div>
+        )}
         {loadState === "error" && (
-          <div className="flex flex-col gap-3">
-            <p className="text-ink-2">{copy.s1.error}</p>
+          <div className="text-center py-16 flex flex-col items-center gap-4">
+            <AlertIcon size={44} strokeWidth={2.5} className="text-[var(--error)]" />
+            <p className="font-body text-[var(--error)]">{copy.s1.error}</p>
             <Button variant="secondary" onClick={onRetry}>{copy.s1.retry}</Button>
           </div>
         )}
-            {loadState === "ready" && filtered.length === 0 && <p className="font-body text-ink-2">{copy.s1.noMatch}</p>}
+        {loadState === "ready" && filtered.length === 0 && (
+          <p className="text-center py-16 font-body text-[var(--muted)]">{copy.s1.noMatch}</p>
+        )}
         {loadState === "ready" && filtered.length > 0 && (
-          <>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-              {filtered.map(t => {
-                const isSelected = t.id === selectedId;
-                return (
-                  <button key={t.id} onClick={() => onSelect(t.id)}
-                    className={`relative text-left p-[1px] bg-paper-2 flex flex-col transition-colors ${isSelected ? "border border-gold" : "border border-brass/40 hover:border-brass/70"}`}>
-                    <FiligreeCorners size={22} inset="inset-1" />
-                    <div className={`relative flex flex-col gap-2 p-2 pb-7 border ${isSelected ? "border-gold/50" : "border-brass/20"}`}>
-                      <div className="w-full bg-paper border border-brass/30 flex items-center justify-center overflow-hidden aspect-[3/4]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={`/api/templates/${t.id}/overlay`} alt={`${t.name}, ${copy.s1.photoCount(t.slots.length)}`} className="w-full h-full object-contain" width={t.canvas?.w ?? 1200} height={t.canvas?.h ?? 3600} decoding="async" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-display text-sm text-ink truncate">{t.name}</p>
-                        <p className="font-body text-[11px] uppercase tracking-[0.14em] text-ink-2">{copy.s1.photoCount(t.slots.length)}</p>
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-            <TheatreDivider className="mt-5 mb-2" />
-            <MarqueeStrip count={10} className="px-2 opacity-80" />
-          </>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 items-start">
+            {filtered.map((t, idx) => {
+              const isSelected = t.id === selectedId;
+              const rotateDeg = idx % 2 === 0 ? "-1deg" : "1deg";
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => onSelect(t.id)}
+                  aria-pressed={isSelected}
+                  className={`strip-card relative flex flex-col overflow-hidden ${isSelected ? "is-selected" : ""}`}
+                  style={{ "--card-rotate": rotateDeg } as CSSProperties}
+                >
+                  <div
+                    className="relative w-full overflow-hidden"
+                    style={{ aspectRatio: `${t.canvas?.w ?? 1200} / ${t.canvas?.h ?? 3600}`, background: "var(--bg)" }}
+                  >
+                    <img
+                      src={`/api/templates/${t.id}/overlay`}
+                      alt={`${t.name}, ${t.slots.length} foto`}
+                      className="w-full h-full object-contain"
+                      width={t.canvas?.w ?? 1200}
+                      height={t.canvas?.h ?? 3600}
+                      decoding="async"
+                    />
+                    <span className="absolute -top-2 left-3 badge-varsity" style={{ transform: "rotate(-3deg)" }}>
+                      {copy.s1.photoCount(t.slots.length).toUpperCase()}
+                    </span>
+                    {isSelected && (
+                      <span className="absolute -bottom-2 right-3 badge-varsity" style={{ transform: "rotate(2deg)", background: "var(--accent)" }}>
+                        {copy.s1.selected.toUpperCase()}
+                      </span>
+                    )}
+                  </div>
+                  <span className="px-3 py-3 font-body text-[13px] font-medium text-[var(--ink)] truncate text-left" style={{ borderTop: "var(--border)" }}>
+                    {t.name}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         )}
       </div>
-      <div className="fixed bottom-0 left-0 right-0 z-20 p-4 bg-paper border-t border-brass/40 flex justify-center" style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}>
-        <div className="w-full max-w-[560px]"><Button className="w-full" disabled={!selectedId} onClick={onNext}>{copy.s1.next}</Button></div>
+
+      {/* Sticky Continue */}
+      <div className="fixed bottom-0 left-0 right-0 z-20 p-4" style={{ background: "var(--bg)", borderTop: "var(--border)" }}>
+        <div className="max-w-[720px] mx-auto">
+          <Button onClick={onNext} disabled={!selectedId} variant="primary" className="w-full" iconRight={<ChevronRightIcon size={18} strokeWidth={2.5} />}>
+            {copy.s1.next}
+          </Button>
+        </div>
       </div>
     </main>
   );
 }
 
+/* ===== CAPTURE SCREEN (S3) ===== */
 type CameraApi = ReturnType<typeof useCamera>;
 
 function CaptureScreen({ template, photos, activeSlot, camera, onCapture, onCaptureFile, onComplete, onCancel }: {
   template: ClientTemplate; photos: (ImageBitmap | null)[]; activeSlot: number;
   camera: CameraApi;
-  onCapture: (slot: number, mirror: boolean, flawless?: boolean) => Promise<void>;
+  onCapture: (slot: number, mirror: boolean, flawless?: boolean, lowLight?: boolean) => Promise<void>;
   onCaptureFile: (slot: number, file: File, flawless?: boolean) => Promise<void>;
   onComplete: () => void; onCancel: () => void;
 }) {
   const [count, setCount] = useState<number | null>(null);
-  const [auto, setAuto] = useState(true);
+  const [auto] = useState(true);
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState(false);
+  const [snapFx, setSnapFx] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [muted, setMuted] = useState(false);
   const [lowLight, setLowLight] = useState(false);
   const [flawless, setFlawless] = useState(false);
-  const prevFeaturesRef = useRef({ lowLight: false, flawless: false });
   const audioRef = useRef<AudioContext | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const nextEmptySlot = photos.findIndex((p) => p === null);
   const viewSlot = template.slots[nextEmptySlot === -1 ? activeSlot : nextEmptySlot];
   const aspect = viewSlot ? viewSlot.w / viewSlot.h : 2 / 3;
-  const ensureAudio = () => {
-    if (muted) return null;
+  const filledCount = photos.filter(Boolean).length;
+
+  const ensureAudio = (forceUnmuted = false) => {
+    if (muted && !forceUnmuted) return null;
     if (typeof window === "undefined") return null;
     const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctx) return null;
@@ -424,43 +468,63 @@ function CaptureScreen({ template, photos, activeSlot, camera, onCapture, onCapt
     return audioRef.current;
   };
 
-  const beep = (freq: number, dur = 0.06, type: OscillatorType = "sine", gain = 0.04) => {
-    const ctx = ensureAudio();
+  const beep = (freq: number, dur = 0.09, type: OscillatorType = "sine", gain = 0.16, forceUnmuted = false) => {
+    const ctx = ensureAudio(forceUnmuted);
     if (!ctx) return;
     try {
       const osc = ctx.createOscillator();
       const g = ctx.createGain();
       osc.type = type;
       osc.frequency.value = freq;
-      g.gain.value = gain;
+      g.gain.setValueAtTime(gain, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
       osc.connect(g);
       g.connect(ctx.destination);
       const t = ctx.currentTime;
       osc.start(t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       osc.stop(t + dur);
     } catch { /* ignore */ }
   };
 
-  const playTick = () => beep(880, 0.05, "square", 0.03);
-  const playShutter = () => { beep(220, 0.03, "triangle", 0.05); beep(140, 0.06, "sine", 0.04); };
+  const playTick = (step?: number) => {
+    const freq = step === 1 ? 1046.5 : 880;
+    beep(freq, 0.1, "sine", 0.18);
+  };
+
+  const playShutter = () => {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      beep(320, 0.04, "triangle", 0.18);
+      beep(180, 0.07, "sine", 0.14);
+      const len = Math.floor(ctx.sampleRate * 0.06);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.3));
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.value = 1800;
+      const g = ctx.createGain();
+      g.gain.value = 0.22;
+      src.connect(filter);
+      filter.connect(g);
+      g.connect(ctx.destination);
+      src.start();
+    } catch { /* ignore */ }
+  };
 
   useEffect(() => {
     if (camera.status === "idle") {
       void camera.start(undefined, { lowLight, flawless });
-      prevFeaturesRef.current = { lowLight, flawless };
     } else if (camera.status === "active") {
-      // Only restart if lowLight actually changed (torch needs new getUserMedia)
-      // flawless is post-processing, no restart needed
-      if (prevFeaturesRef.current.lowLight !== lowLight) {
-        void camera.start(undefined, { lowLight, flawless });
-        prevFeaturesRef.current = { lowLight, flawless };
-      } else {
-        // Update flawless in ref without restart
-        prevFeaturesRef.current = { lowLight, flawless };
-      }
+      camera.setFeatures({ lowLight, flawless });
     }
-  }, [camera.status, camera.start, lowLight, flawless]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [camera.status, lowLight, flawless]);
 
   useEffect(() => {
     if (camera.status !== "active") return;
@@ -469,11 +533,19 @@ function CaptureScreen({ template, photos, activeSlot, camera, onCapture, onCapt
   }, [camera.status, camera.videoRef]);
 
   useEffect(() => {
+    if (!snapFx) return;
+    const t = setTimeout(() => setSnapFx(false), 800);
+    return () => clearTimeout(t);
+  }, [snapFx]);
+
+  useEffect(() => {
     if (camera.notice) {
       const t = setTimeout(() => camera.clearNotice(), 3000);
       return () => clearTimeout(t);
     }
   }, [camera, camera.notice]);
+
+  const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 
   const take = async (idx: number) => {
     if (camera.status !== "active" || !camera.videoRef.current) return;
@@ -481,11 +553,9 @@ function CaptureScreen({ template, photos, activeSlot, camera, onCapture, onCapt
     setBusy(true);
     try {
       ensureAudio();
-      setCount(3);
-      playTick();
       for (let c = 3; c >= 1; c--) {
         setCount(c);
-        playTick();
+        playTick(c);
         await wait(1000);
       }
       setCount(null);
@@ -495,7 +565,8 @@ function CaptureScreen({ template, photos, activeSlot, camera, onCapture, onCapt
         try { navigator.vibrate(15); } catch { /* ignore */ }
       }
       try {
-        await onCapture(idx, mirrorAtShot, flawless);
+        await onCapture(idx, mirrorAtShot, flawless, lowLight);
+        setSnapFx(true);
       } catch {
         // capture failed (e.g. video not ready); allow retry
       }
@@ -546,8 +617,7 @@ function CaptureScreen({ template, photos, activeSlot, camera, onCapture, onCapt
 
   const cameraStatus = camera.status;
   const cameraMode = camera.mode;
-  const cameraFacing = camera.facing;
-  const cameraDevices = camera.devices;
+  const cameraDevices = camera.devices ?? [];
   const cameraActiveDeviceId = camera.activeDeviceId;
   const cameraPreviewMirrored = camera.previewMirrored;
   const cameraNotice = camera.notice;
@@ -560,161 +630,450 @@ function CaptureScreen({ template, photos, activeSlot, camera, onCapture, onCapt
 
   const inUseAction = cameraError === "in-use" ? (cameraMode === "desktop" ? copy.s3.chooseOtherCamera : copy.s3.tryOtherCamera) : null;
 
-  const isCounting = count !== null;
-
   return (
-    <main className="min-h-[100dvh] bg-paper text-ink flex flex-col relative overflow-hidden">
-      <Sunburst className="opacity-60" />
-      <SpotlightBeams />
-      <GrainOverlay />
-      <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 55% 40% at 50% 38%, rgba(212,175,55,0.10) 0%, transparent 70%)" }} />
-      <div className={`pointer-events-none absolute inset-y-0 left-0 w-[10%] max-w-[70px] bg-curtain transition-transform duration-[500ms] ease-[var(--ease-out)] motion-reduce:transition-none z-20 ${isCounting ? "-translate-x-full" : "translate-x-0"}`} style={{ boxShadow: "inset -12px 0 24px rgba(0,0,0,0.5)" }} />
-      <div className={`pointer-events-none absolute inset-y-0 right-0 w-[10%] max-w-[70px] bg-curtain transition-transform duration-[500ms] ease-[var(--ease-out)] motion-reduce:transition-none z-20 ${isCounting ? "translate-x-full" : "translate-x-0"}`} style={{ boxShadow: "inset 12px 0 24px rgba(0,0,0,0.5)" }} />
+    <main className="min-h-[100dvh] w-full relative overflow-hidden flex flex-col bg-[var(--ink)]">
+      {flash && <div className="absolute inset-0 bg-white/90 pointer-events-none z-50" aria-hidden />}
 
-      <div className="relative z-10 pt-3 px-[calc(10%+0.5rem)] sm:px-[88px]">
-        <ScallopedValance />
-      </div>
-      <div className="relative z-10 py-2 flex items-center justify-between gap-2 border-b border-brass/30 px-[calc(10%+0.5rem)] sm:px-[88px]">
-        <div className="flex gap-2 items-center flex-wrap">
-          <RibbonBadge>Act II</RibbonBadge>
-          <div className="flex gap-1 items-center ml-1" role="group" aria-label={copy.s3.progress(Math.min((photos.filter(Boolean).length) + 1, template.slots.length), template.slots.length)}>
-            {template.slots.map((_, i) => {
-              const filled = Boolean(photos[i]);
-              const active = i === (nextIdx === -1 ? template.slots.length - 1 : nextIdx);
-              return (
-                <div key={i} aria-hidden="true" className={`relative w-5 h-7 border overflow-hidden ${active ? "border-gold bg-gold/10" : "border-brass/40"} ${filled ? "" : "bg-transparent"}`}>
-                  {filled && <span className="anim-slot-fill absolute inset-0 bg-gold/50 border border-gold/40" />}
-                </div>
-              );
-            })}
-          </div>
+      {/* Top Bar */}
+      <div className="fixed top-0 left-0 right-0 z-40 px-4 py-3 flex items-center justify-between gap-3 safe-top" style={{ background: "var(--surface)", borderBottom: "var(--border)" }}>
+        {/* Left: REC + Progress Steps */}
+        <div className="flex items-center gap-3">
+          <Badge variant="error">REC</Badge>
+          <span className="font-mono text-[12px] text-[var(--ink)] whitespace-nowrap">
+            {copy.s3.progress(Math.min(filledCount + 1, template.slots.length), template.slots.length)}
+          </span>
+          <ProgressSteps total={template.slots.length} current={filledCount + (count !== null ? 1 : 0)} />
         </div>
-        <span className="border border-brass/60 bg-paper-2/60 px-2 py-1 font-mono text-xs text-gold tracking-widest" aria-label={copy.s3.progress(Math.min((photos.filter(Boolean).length) + 1, template.slots.length), template.slots.length)}>{String(Math.min((photos.filter(Boolean).length) + 1, template.slots.length)).padStart(2, "0")}/{String(template.slots.length).padStart(2, "0")}</span>
-      </div>
 
-      {cameraNotice && (
-        <div className="relative z-10 mx-[calc(10%+0.5rem)] sm:mx-[88px] mt-2 border border-gold/60 bg-paper-2 text-ink px-3 py-2 font-mono text-xs">{cameraNotice}</div>
-      )}
-
-      {cameraError === "in-use" && (
-        <div className="relative z-10 mx-[calc(10%+0.5rem)] sm:mx-[88px] mt-2 border border-brass bg-paper-2 p-3 flex flex-col gap-2">
-          <p className="font-mono text-xs text-ink-2">{copy.s3.cameraInUse}</p>
-          {inUseAction && (
-            <button
-              onClick={async () => {
-                if (cameraMode === "desktop") { await camera.refreshDevices(); setPickerOpen(true); }
-                else { await camera.switchFacing(); }
-              }}
-              className="self-start border border-brass px-3 py-2 font-body text-[11px] uppercase tracking-[0.14em] min-h-[48px] text-ink"
-            >{inUseAction}</button>
-          )}
-        </div>
-      )}
-
-      <div className="relative z-10 flex-1 flex items-center justify-center py-4 px-[calc(10%+0.75rem)] sm:px-[96px]">
-        <div className="relative w-full max-w-[440px]">
-          <SideDrape side="left" />
-          <SideDrape side="right" />
-          <div className="mx-0 sm:mx-10">
-            <MarqueeStrip count={10} className="mb-2 px-2" />
-            <div className="relative mx-auto border border-gold/70 bg-paper-2/20 p-[2px]" style={{ width: `min(100%, calc(${VIEWFINDER_MAX_HEIGHT_VH}vh * ${aspect}))` }}>
-              <FiligreeCorners size={30} inset="inset-1" />
-              <div className="relative bg-black overflow-hidden" style={{ aspectRatio: `${aspect}` }}>
-                <video ref={camera.setVideoElement} autoPlay playsInline muted className="absolute inset-0 w-full h-full object-cover" style={{ transform: mirrored ? "scaleX(-1)" : "none" }} />
-                {cameraStatus === "starting" && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-paper/80">
-                    <span className="font-body text-xs uppercase tracking-[0.2em] text-ink-2">{copy.s3.switching}</span>
-                  </div>
-                )}
-                <div className="absolute inset-0 pointer-events-none">
-                  <Corner pos="tl" /><Corner pos="tr" /><Corner pos="bl" /><Corner pos="br" />
-                </div>
-                {count !== null && (
-                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-live="assertive">
-                    <span key={count} className="anim-count font-display font-semibold text-gold leading-none tabular-nums" style={{ fontSize: "clamp(4rem,22vmin,8rem)", textShadow: "0 0 24px rgba(18,13,16,0.8)" }}>{count}</span>
-                  </div>
-                )}
-                {flash && <div className="absolute inset-0 bg-flash/90" />}
-              </div>
-            </div>
-            <MarqueeStrip count={10} className="mt-2 px-2" />
-          </div>
-        </div>
-      </div>
-
-      <div className="relative z-10 py-4 flex flex-col items-center gap-3 border-t border-brass/20 px-[calc(10%+0.5rem)] sm:px-[88px]" style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}>
-        <div className="flex gap-2 flex-wrap justify-center">
-          <button onClick={() => setAuto(true)} className={`px-3 py-2 border font-body text-[11px] uppercase tracking-[0.14em] min-h-[40px] ${auto ? "bg-booth-red text-ink border-gold" : "border-brass/50 text-ink-2"}`}>{copy.s3.auto}</button>
-          <button onClick={() => setAuto(false)} className={`px-3 py-2 border font-body text-[11px] uppercase tracking-[0.14em] min-h-[40px] ${!auto ? "bg-booth-red text-ink border-gold" : "border-brass/50 text-ink-2"}`}>{copy.s3.manual}</button>
-          <button onClick={() => setLowLight(l => !l)} aria-pressed={lowLight} aria-label={copy.s3.lowLight} className={`px-3 py-2 border font-body text-[11px] uppercase tracking-[0.14em] min-h-[40px] flex items-center gap-1 ${lowLight ? "bg-booth-red text-ink border-gold" : "border-brass/50 text-ink-2"}`}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2v6M12 16v6M4.93 4.93l4.24 4.24M14.83 14.83l4.24 4.24M2 12h6M16 12h6M4.93 19.07l4.24-4.24M14.83 9.17l4.24-4.24"/></svg>
-            {copy.s3.lowLight}
-          </button>
-          <button onClick={() => setFlawless(f => !f)} aria-pressed={flawless} aria-label={copy.s3.flawless} className={`px-3 py-2 border font-body text-[11px] uppercase tracking-[0.14em] min-h-[40px] flex items-center gap-1 ${flawless ? "bg-booth-red text-ink border-gold" : "border-brass/50 text-ink-2"}`}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
-            {copy.s3.flawless}
-          </button>
-          <button onClick={() => { setMuted(m => !m); if (!muted) { try { audioRef.current?.suspend(); } catch { /* ignore */ } } else { ensureAudio(); } }} aria-pressed={muted} aria-label={muted ? copy.s3.soundOff : copy.s3.soundOn} className={`px-3 py-2 border font-body text-[11px] uppercase tracking-[0.14em] min-h-[40px] ${muted ? "border-brass/50 text-ink-2" : "border-gold/60 text-gold"}`}>{muted ? copy.s3.soundOff : copy.s3.soundOn}</button>
-          {showPickerBtn && (
-            <button onClick={async () => { await camera.refreshDevices(); setPickerOpen(true); }} disabled={!canSwitch} className="px-3 py-2 border border-brass/50 text-ink-2 font-body text-[11px] uppercase tracking-[0.14em] min-h-[48px] disabled:opacity-40">{copy.s3.chooseCamera}</button>
-          )}
-        </div>
-        <div className="flex items-center gap-5">
+        {/* Right: Mode + Camera */}
+        <div className="flex items-center gap-2">
+          <Badge variant={auto ? "primary" : "secondary"}>{auto ? copy.s3.auto : copy.s3.manual}</Badge>
           {showFlip && (
-            <button onClick={() => void camera.switchFacing()} disabled={!canSwitch} aria-label={copy.s3.flipCamera}
-              className="w-12 h-12 border border-brass bg-paper-2 flex items-center justify-center text-gold disabled:opacity-40">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square"><path d="M7 7h10v4"/><path d="M17 17H7v-4"/><path d="M17 7l3 3-3 3"/><path d="M7 17l-3-3 3-3"/></svg>
-            </button>
+            <Button variant="ghost" onClick={() => void camera.switchFacing()} disabled={!canSwitch} aria-label={copy.s3.flipCamera}>
+              <FlipIcon size={20} strokeWidth={2.5} />
+            </Button>
           )}
-          <button onClick={onShutter} disabled={busy || cameraStatus !== "active"} aria-label={copy.s3.shutter}
-            className="w-20 h-20 rounded-full border border-gold bg-paper-2 flex items-center justify-center disabled:opacity-50 p-1">
-            <span className="w-full h-full rounded-full bg-booth-red border border-brass block" />
-          </button>
-          {showFlip && <div className="w-12 h-12" aria-hidden />}
+          {showPickerBtn && (
+            <Button variant="ghost" onClick={async () => { await camera.refreshDevices(); setPickerOpen(true); }} disabled={!canSwitch} aria-label={copy.s3.chooseCamera}>
+              <CameraIcon size={20} strokeWidth={2.5} />
+            </Button>
+          )}
         </div>
-        <p className="font-body text-[10px] uppercase tracking-[0.2em] text-ink-2">{cameraMode === "mobile" ? (cameraFacing === "user" ? copy.s3.frontCamera : copy.s3.backCamera) : copy.s3.ready}</p>
-        <div className="flex gap-5 items-center">
-          <button onClick={() => fileRef.current?.click()} disabled={busy} className="font-body text-[11px] uppercase tracking-[0.14em] underline underline-offset-4 text-ink-2 disabled:opacity-50 min-h-[44px]">{copy.s3.gallery}</button>
-          <button onClick={onCancel} className="font-body text-[11px] uppercase tracking-[0.14em] underline underline-offset-4 text-ink-2 min-h-[44px]">{copy.s3.cancel}</button>
+      </div>
+
+      {/* Camera Notice / Error */}
+      {cameraNotice && (
+        <div className="fixed top-[calc(env(safe-area-inset-top)+64px)] left-4 right-4 z-40 px-4 py-2" style={{ background: "var(--primary-soft)", border: "var(--border)", borderColor: "var(--primary)", borderRadius: "var(--radius)" }}>
+          <p className="font-body text-[13px] text-[var(--ink)]">{cameraNotice}</p>
+        </div>
+      )}
+      {cameraError === "in-use" && (
+        <div className="fixed top-[calc(env(safe-area-inset-top)+64px)] left-4 right-4 z-40 px-4 py-3" style={{ background: "var(--error-soft)", border: "var(--border)", borderColor: "var(--error)", borderRadius: "var(--radius)" }}>
+          <div className="flex items-center gap-2">
+            <AlertIcon size={16} strokeWidth={2.5} className="text-[var(--error)]" />
+            <span className="font-body text-[13px] text-[var(--error)]">{copy.s3.cameraInUse}</span>
+          </div>
+          {inUseAction && (
+            <Button variant="destructive" className="mt-2" onClick={async () => {
+              if (cameraMode === "desktop") { await camera.refreshDevices(); setPickerOpen(true); }
+              else { await camera.switchFacing(); }
+            }}>
+              {inUseAction}
+            </Button>
+          )}
+        </div>
+      )}
+
+      {/* Viewfinder */}
+      <div className="relative flex-1 flex items-center justify-center px-4 py-[80px]">
+        <div className="relative w-full max-w-[480px]">
+          <div 
+            className="relative mx-auto overflow-hidden"
+            style={{
+              width: `min(100%, calc(${VIEWFINDER_MAX_HEIGHT_VH}vh * ${aspect}))`,
+              borderRadius: "var(--radius-lg)",
+              border: "var(--border)",
+              borderColor: "var(--ink)",
+              background: "var(--black)",
+            }}
+          >
+            <CropMarkCorners size={28} color="var(--surface)" inset="inset-4" />
+            
+            <video
+              ref={camera.setVideoElement}
+              autoPlay
+              playsInline
+              muted
+              className="absolute inset-0 w-full h-full object-cover transition-[filter] duration-200"
+              style={{
+                transform: mirrored ? "scaleX(-1)" : "none",
+                filter: [
+                  lowLight ? "brightness(1.25) contrast(1.05)" : "",
+                  flawless ? "brightness(1.08) contrast(1.04) saturate(1.1)" : "",
+                ].filter(Boolean).join(" ") || "none",
+              }}
+            />
+            
+            {cameraStatus === "starting" && (
+              <div className="absolute inset-0 flex items-center justify-center bg-black/60 z-10">
+                <span className="font-body text-[14px] text-[var(--muted)]">{copy.s3.switching}</span>
+              </div>
+            )}
+
+            {/* Center crosshair */}
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div className="w-10 h-10 border border-[var(--surface)]/30 rounded-full" />
+              <div className="absolute w-[1px] h-5 bg-[var(--surface)]/30" />
+              <div className="absolute w-5 h-[1px] bg-[var(--surface)]/30" />
+            </div>
+
+            {/* Countdown */}
+            {count !== null && (
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20 anim-countdown">
+                <span className="font-display text-[var(--surface)]" style={{ fontSize: "clamp(6rem, 35vmin, 14rem)", lineHeight: 1 }}>
+                  {count}
+                </span>
+              </div>
+            )}
+
+            {/* Stiker SNAP! setelah foto berhasil diambil */}
+            {snapFx && (
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30">
+                <StickerPatch tone="accent" rotate={-8} className="snap-sticker">{copy.decor.snap}</StickerPatch>
+              </div>
+            )}
+          </div>
+
+          {/* Tray slot foto */}
+          <div className="mt-6 flex justify-center">
+            <div className="slot-tray">
+              {template.slots.map((_, i) => {
+                const filled = Boolean(photos[i]);
+                const active = i === (nextIdx === -1 ? template.slots.length - 1 : nextIdx);
+                return (
+                  <span
+                    key={i}
+                    className={`slot-tray-item ${filled ? "is-filled" : ""} ${active ? "is-active" : ""}`}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Bar */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 pb-safe px-4 py-4 flex flex-col items-center gap-4" style={{ background: "var(--surface)", borderTop: "var(--border)" }}>
+        {/* Toggles */}
+        <div className="flex flex-wrap justify-center items-center gap-3">
+          <Toggle checked={lowLight} onChange={setLowLight} label={copy.s3.lowLight} disabled={busy} />
+          <Toggle checked={flawless} onChange={setFlawless} label={copy.s3.flawless} disabled={busy} />
+          <Button variant="ghost" onClick={() => { const nextMuted = !muted; setMuted(nextMuted); if (nextMuted) { try { audioRef.current?.suspend(); } catch { /* ignore */ } } else { beep(880, 0.08, "sine", 0.14, true); } }} disabled={busy} aria-label={muted ? copy.s3.soundOff : copy.s3.soundOn}>
+            {muted ? <SoundOffIcon size={18} strokeWidth={2.5} /> : <SoundOnIcon size={18} strokeWidth={2.5} />}
+          </Button>
+        </div>
+
+        {/* Shutter */}
+        <div className="relative">
+          {snapFx && (
+            <>
+              <StarburstDeco size={30} className="snap-sparkle absolute -top-4 -left-6" />
+              <SparkleDeco size={22} className="snap-sparkle absolute -top-6 -right-5" style={{ animationDelay: "80ms" }} />
+              <SparkleDeco size={18} className="snap-sparkle absolute -bottom-4 left-1/2 -ml-2" style={{ animationDelay: "150ms" }} />
+            </>
+          )}
+          <ArrowDeco size={34} className="absolute -left-12 top-1/2 -translate-y-1/2 rotate-[-14deg] pointer-events-none" />
+          <button
+            onClick={onShutter}
+            disabled={busy || cameraStatus !== "active"}
+            aria-label={copy.s3.shutter}
+            className="relative w-22 h-22 rounded-full flex items-center justify-center transition-all duration-100 ease-[var(--ease-out)] active:scale-92 disabled:opacity-50"
+            style={{
+              border: "4px solid var(--ink)",
+              background: "var(--surface)",
+              boxShadow: "var(--shadow-lg)",
+            }}
+          >
+            <span className="w-[70%] h-[70%] rounded-full" style={{ background: "var(--primary)", border: "2px solid var(--ink)" }} />
+          </button>
+        </div>
+
+        {/* Gallery / Cancel */}
+        <div className="flex items-center justify-center gap-6 w-full max-w-[400px]">
+          <button onClick={() => fileRef.current?.click()} disabled={busy} className="font-body text-[13px] text-[var(--muted)] hover:text-[var(--ink)] transition-colors flex items-center gap-2 min-h-[44px]">
+            <GalleryIcon size={16} strokeWidth={2.5} /> {copy.s3.gallery}
+          </button>
+          <button onClick={onCancel} className="font-body text-[13px] text-[var(--muted)] hover:text-[var(--ink)] transition-colors min-h-[44px]">{copy.s3.cancel}</button>
         </div>
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPickFile} />
-      </div>
 
-      <Dialog open={pickerOpen} title={copy.s3.chooseCamera} onClose={() => setPickerOpen(false)}>
-        <div className="flex flex-col gap-3">
-          <label className="flex items-center gap-2 font-body text-xs text-ink-2">
-            <input type="checkbox" checked={cameraPreviewMirrored} onChange={(e) => camera.setPreviewMirrored(e.target.checked)} />
-            {copy.s3.mirrorPreview}
-          </label>
-          <div className="flex flex-col gap-2 max-h-[50vh] overflow-auto">
-            {/* eslint-disable-next-line react-hooks/refs */}
-            {cameraDevices.length === 0 && <p className="font-mono text-xs text-ink-2">{copy.s3.noCamera}</p>}
-            {/* eslint-disable-next-line react-hooks/refs */}
-            {cameraDevices.map((d, i) => {
-              const active = d.deviceId === cameraActiveDeviceId;
-              return (
-                <button key={d.deviceId || i} onClick={async () => { await camera.selectDevice(d.deviceId); setPickerOpen(false); }}
-                  className={`text-left border px-3 py-3 font-body text-xs min-h-[48px] ${active ? "border-gold bg-paper text-ink" : "border-brass/40 bg-paper-2 text-ink-2"}`}>
-                  {deviceLabel(d, i)}{active ? " (active)" : ""}
-                </button>
-              );
-            })}
+        {/* Camera Picker Dialog */}
+        <Dialog open={pickerOpen} title="PILIH KAMERA" onClose={() => setPickerOpen(false)}>
+          <div className="flex flex-col gap-4">
+            <Toggle checked={cameraPreviewMirrored} onChange={(v) => camera.setPreviewMirrored(v)} label="Mirror Preview" />
+            <div className="flex flex-col gap-2 max-h-[50vh] overflow-auto">
+              {cameraDevices.length === 0 && <p className="font-mono text-[12px] text-[var(--muted)]">{copy.s3.noCamera}</p>}
+              {cameraDevices.map((d: MediaDeviceInfo, i: number) => {
+                const active = d.deviceId === cameraActiveDeviceId;
+                return (
+                  <button key={d.deviceId || i} onClick={async () => { await camera.selectDevice(d.deviceId); setPickerOpen(false); }}
+                    className="w-full flex items-center justify-between px-4 py-3 text-left rounded-[var(--radius)] transition-colors font-body text-[13px]"
+                    style={{
+                      background: active ? "var(--primary-soft)" : "transparent",
+                      color: active ? "var(--ink)" : "var(--muted)",
+                      border: active ? "var(--border)" : "none",
+                      borderColor: "var(--primary)",
+                    }}
+                  >
+                    <span>{deviceLabel(d, i)}</span>
+                    {active && <Badge variant="primary" style={{ fontSize: "10px", padding: "2px 6px" }}>ACTIVE</Badge>}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </Dialog>
+        </Dialog>
+      </div>
     </main>
   );
 }
 
-function Corner({ pos }: { pos: "tl" | "tr" | "bl" | "br" }) {
-  const base = "absolute w-5 h-5 border-gold/80";
-  const cls = pos === "tl" ? "top-2 left-2 border-t border-l"
-    : pos === "tr" ? "top-2 right-2 border-t border-r"
-    : pos === "bl" ? "bottom-2 left-2 border-b border-l"
-    : "bottom-2 right-2 border-b border-r";
-  return <span className={`${base} ${cls}`} />;
+/* ===== GALLERY FILL SCREEN (S3G) ===== */
+function GalleryFillScreen({ template, photos, busy, error, onAddFiles, onUseCamera, onCancel }: {
+  template: ClientTemplate; photos: (ImageBitmap | null)[]; busy: boolean; error: string | null;
+  onAddFiles: (files: File[]) => void; onUseCamera: () => void; onCancel: () => void;
+}) {
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const filled = photos.filter((p) => p !== null).length;
+  const total = template.slots.length;
+
+  return (
+    <main className="min-h-[100dvh] p-4 flex flex-col items-center bg-[var(--bg)] bg-pattern-dots">
+      <div className="w-full max-w-[560px] flex flex-col gap-6">
+        {/* Header */}
+        <div className="flex flex-col items-center gap-2 text-center">
+          <Badge variant="secondary">GALLERY MODE</Badge>
+          <h1 className="font-display" style={{ fontSize: "clamp(28px, 6vw, 40px)" }}>
+            Isi Bingkai
+          </h1>
+          <p className="font-body text-[14px] text-[var(--muted)]">{copy.s3g.subtitle}</p>
+        </div>
+
+        {/* Strip Preview */}
+        <Card variant="strip" className="overflow-hidden" style={{ borderRadius: "var(--radius-lg)" }}>
+          <CropMarkCorners size={24} color="var(--ink)" inset="inset-0" />
+          <StripPreview template={template} photos={photos} />
+          <div className="px-4 py-3 flex justify-between border-t border-[var(--ink)]" style={{ borderStyle: "dashed" }}>
+            <span className="font-mono text-[11px] text-[var(--muted)]">{copy.brand}</span>
+            <span className="font-mono text-[11px] text-[var(--muted)]">{filled} / {total}</span>
+          </div>
+        </Card>
+
+        {busy && <p className="font-mono text-[12px] text-[var(--primary)] text-center">{copy.s3g.reading}</p>}
+        {error && <p className="font-mono text-[12px] text-[var(--error)] text-center">{error}</p>}
+
+        <div className="flex flex-col gap-3">
+          <Button onClick={() => fileRef.current?.click()} disabled={busy || filled >= total} variant="primary" className="w-full" iconLeft={<CameraIcon size={18} strokeWidth={2.5} />}>
+            {copy.s3g.add}
+          </Button>
+          <Button onClick={onUseCamera} disabled={busy} variant="secondary" className="w-full" iconLeft={<FlipIcon size={18} strokeWidth={2.5} />}>
+            {copy.s3g.useCamera}
+          </Button>
+          <Button onClick={onCancel} disabled={busy} variant="ghost" className="w-full">
+            {copy.s3g.cancel}
+          </Button>
+        </div>
+        <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" aria-label={copy.s3g.add} onChange={(e) => { const files = e.target.files ? Array.from(e.target.files) : []; e.target.value = ""; if (files.length) onAddFiles(files); }} />
+      </div>
+    </main>
+  );
 }
 
+/* ===== REVIEW SCREEN (S4) ===== */
+function ReviewScreen({ template, photos, sessionCode, onRetakeAll, onDone }: {
+  template: ClientTemplate; photos: ImageBitmap[]; sessionCode: string; onRetakeAll: () => void; onDone: () => void;
+}) {
+  const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null);
+  const [serial] = useState(() => String(Math.floor(Math.random() * 9000) + 1000));
+  const [dateLabel] = useState(() => {
+    const d = new Date();
+    const jakarta = new Date(d.getTime() + 7 * 60 * 60 * 1000);
+    const dd = String(jakarta.getUTCDate()).padStart(2, "0");
+    const mm = String(jakarta.getUTCMonth() + 1).padStart(2, "0");
+    const yyyy = jakarta.getUTCFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  });
+  const [confettiKey, setConfettiKey] = useState(0);
+  const [qrOpen, setQrOpen] = useState(false);
+  const [qrBusy, setQrBusy] = useState(false);
+  const [qrError, setQrError] = useState<string | null>(null);
+  const [qrUrl, setQrUrl] = useState<string | null>(null);
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  const [printSrc, setPrintSrc] = useState<string | null>(null);
+  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+
+  const trackDownloadEvent = (exportMethod: "png" | "jpg" | "share" | "qr") => {
+    trackEvent({ event_type: "photo_downloaded", template_id: template.id, export_method: exportMethod, session_code: sessionCode });
+  };
+
+  const doDownload = async (fmt: "png" | "jpeg") => {
+    if (!canvasEl) return;
+    trackDownloadEvent(fmt === "jpeg" ? "jpg" : "png");
+    setConfettiKey((k) => k + 1);
+    const blob = await exportBlob(canvasEl, fmt, 0.92);
+    downloadBlob(blob, `photobooth-${template.id}.${fmt === "jpeg" ? "jpg" : "png"}`);
+  };
+  const doShare = async () => { if (!canvasEl) return; trackDownloadEvent("share"); const blob = await exportBlob(canvasEl, "png"); await shareFile(blob, `photobooth-${template.id}.png`); };
+  const doPrint = () => {
+    if (!canvasEl) return;
+    setPrintSrc(canvasEl.toDataURL("image/png"));
+  };
+  const doQrShare = async () => {
+    if (!canvasEl) return;
+    setQrOpen(true); setQrBusy(true); setQrError(null);
+    try {
+      trackDownloadEvent("qr");
+      const blob = await exportBlob(canvasEl, "png");
+      const form = new FormData(); form.append("file", blob, `photobooth-${template.id}.png`);
+      const res = await fetch("/api/share", { method: "POST", body: form });
+      const data = (await res.json().catch(() => ({}))) as { url?: string; expiresAt?: string; error?: string };
+      if (!res.ok || !data.url) throw new Error(data.error || copy.s4.qrError);
+      const { default: QRCode } = await import("qrcode");
+      const qr = await QRCode.toDataURL(data.url, { width: 320, margin: 1, errorCorrectionLevel: "M" });
+      setQrUrl(data.url); setQrDataUrl(qr);
+    } catch (e) { setQrError(e instanceof Error && e.message ? e.message : copy.s4.qrError); } finally { setQrBusy(false); }
+  };
+
+  return (
+    <main className="relative min-h-[100dvh] p-4 pb-64 flex flex-col items-center bg-[var(--bg)] bg-pattern-dots overflow-hidden">
+      <JerseyNumberDeco number={serial} className="absolute top-24 right-2 select-none" />
+      <div className="relative w-full max-w-[640px] flex flex-col gap-5 flex-1 z-10">
+        {/* Header */}
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <h1 className="font-display text-[18px] uppercase text-[var(--ink)]">{copy.s4.keepsake}</h1>
+          <div className="flex items-center gap-2">
+            <ScoreboardDeco label={copy.decor.scoreboardLabel} value={dateLabel} />
+            <span className="font-mono text-[11px] text-[var(--ink)] whitespace-nowrap">SHOT #{serial}</span>
+          </div>
+        </div>
+
+        {/* Strip Result */}
+        <div className="relative">
+          <CircleDeco size={96} className="absolute -left-6 -bottom-8 opacity-80 pointer-events-none" />
+          <Card variant="strip" className="relative overflow-hidden" style={{ borderRadius: "var(--radius-lg)" }}>
+            <CropMarkCorners size={28} color="var(--ink)" inset="inset-0" />
+            <StripPreview template={template} photos={photos} onCanvas={setCanvasEl} />
+          </Card>
+          <TapeDeco className="absolute -top-3 -left-4 -z-10" style={{ transform: "rotate(-8deg)" }} />
+          <SparkleDeco size={26} className="absolute -top-3 -right-2" />
+          <SquiggleDeco className="absolute -bottom-5 right-6" style={{ transform: "rotate(-5deg)" }} />
+          {confettiKey > 0 && <Confetti key={confettiKey} count={16} className="absolute inset-0 overflow-visible" />}
+        </div>
+
+        {/* Action Bar */}
+        <div className="fixed bottom-0 left-0 right-0 z-40 pb-safe px-4 py-4 flex flex-col gap-3" style={{ background: "var(--surface)", borderTop: "var(--border)" }}>
+          <div className="flex flex-col gap-2 max-w-[560px] mx-auto">
+            <Button onClick={doDownload.bind(null, "png")} variant="primary" className="w-full" iconLeft={<DownloadIcon size={18} strokeWidth={2.5} />}>
+              {copy.s4.download}
+            </Button>
+            <div className="flex gap-2">
+              {canShare && (
+                <Button onClick={doShare} variant="secondary" className="flex-1" iconLeft={<ShareIcon size={18} strokeWidth={2.5} />}>
+                  {copy.s4.share}
+                </Button>
+              )}
+              <Button onClick={doQrShare} variant="secondary" className="flex-1" iconLeft={<QRIcon size={18} strokeWidth={2.5} />}>
+                {copy.s4.qrShare}
+              </Button>
+            </div>
+            <Button onClick={doPrint} variant="secondary" className="w-full" iconLeft={<PrintIcon size={18} strokeWidth={2.5} />}>
+              {copy.s4.print}
+            </Button>
+            <div className="flex gap-2">
+              <Button onClick={doDownload.bind(null, "png")} variant="ghost" className="flex-1">{copy.s4.png}</Button>
+              <Button onClick={doDownload.bind(null, "jpeg")} variant="ghost" className="flex-1">{copy.s4.jpg}</Button>
+            </div>
+            <Button onClick={onRetakeAll} variant="destructive" className="w-full">
+              {copy.s4.retakeAll}
+            </Button>
+            <Button onClick={onDone} variant="ghost" className="w-full">
+              {copy.s4.done}
+            </Button>
+          </div>
+        </div>
+
+        {/* QR Dialog */}
+        <Dialog open={qrOpen} title={copy.s4.qrTitle} onClose={() => setQrOpen(false)}>
+          <div className="flex flex-col gap-4 items-center">
+            {qrBusy ? (
+              <div className="flex flex-col gap-3 items-center">
+                <QRIcon size={32} strokeWidth={2.5} className="text-[var(--ink)] anim-loading" />
+                <p className="font-mono text-[12px] text-[var(--muted)]">{copy.s4.qrCreating}</p>
+              </div>
+            ) : qrError ? (
+              <div className="text-center">
+                <AlertIcon size={32} strokeWidth={2.5} className="text-[var(--error)]" />
+                <p className="font-mono text-[12px] text-[var(--error)] mt-2">{qrError}</p>
+                <Button variant="destructive" onClick={doQrShare} className="mt-4">{copy.common.retry}</Button>
+              </div>
+            ) : qrDataUrl ? (
+              <div className="flex flex-col gap-3 items-center">
+                <div className="p-4" style={{ background: "#fff", borderRadius: "var(--radius)", border: "var(--border)" }}>
+                  <img src={qrDataUrl} alt="QR code" className="w-64 h-64" />
+                </div>
+                <p className="font-mono text-[11px] text-[var(--muted)]">{copy.s4.qrNote}</p>
+                {qrUrl && (
+                  <Button variant="secondary" onClick={() => window.open(qrUrl!, "_blank")} iconLeft={<ChevronRightIcon size={16} strokeWidth={2.5} />}>
+                    {copy.s4.qrOpenLink}
+                  </Button>
+                )}
+              </div>
+            ) : null}
+          </div>
+        </Dialog>
+
+        {/* Render khusus cetak: hanya strip hasil yang tampil di dialog print. */}
+        {printSrc && (
+          <div className="print-area">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={printSrc}
+              alt={copy.s4.keepsake}
+              onLoad={() => {
+                const clear = () => setPrintSrc(null);
+                window.addEventListener("afterprint", clear, { once: true });
+                window.print();
+                window.setTimeout(clear, 60000);
+              }}
+            />
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
+
+/* ===== DONE SCREEN ===== */
+function DoneScreen({ onAgain }: { onAgain: () => void }) {
+  return (
+    <main className="relative min-h-[100dvh] p-6 flex flex-col items-center justify-center bg-[var(--bg)] bg-pattern-dots overflow-hidden">
+      <Confetti count={18} className="fixed inset-0 z-0" />
+      <Card variant="default" className="relative z-10 text-center p-8 max-w-[400px]" style={{ borderRadius: "var(--radius-lg)" }}>
+        <Badge variant="secondary">SESSION COMPLETE</Badge>
+        <h1 className="font-display uppercase mb-2" style={{ fontSize: "clamp(24px, 5vw, 36px)" }}>
+          {copy.s5.title}
+        </h1>
+        <p className="font-mono text-[12px] text-[var(--muted)] mb-4">{copy.s5.note}</p>
+        <StickerPatch tone="accent" rotate={-6} className="mb-6">{copy.decor.stickers[4]}</StickerPatch>
+        <Button onClick={onAgain} variant="primary" className="w-full" iconRight={<ChevronRightIcon size={18} strokeWidth={2.5} />}>
+          {copy.s5.again}
+        </Button>
+      </Card>
+    </main>
+  );
+}
+
+/* ===== STRIP PREVIEW COMPONENT ===== */
 function StripPreview({ template, photos, onCanvas }: {
   template: ClientTemplate; photos: (ImageBitmap | null)[]; onCanvas?: (canvas: HTMLCanvasElement | null) => void;
 }) {
@@ -748,235 +1107,19 @@ function StripPreview({ template, photos, onCanvas }: {
   }, [overlay, baseLayer, template, photos]);
 
   if (!canvasEl || !overlay) {
-    return <div className="bg-paper animate-pulse border border-brass/20" style={{ aspectRatio: `${template.canvas.w} / ${template.canvas.h}` }} />;
+    return <div className="anim-loading rounded-[var(--radius)] aspect-[3/4] w-full" style={{ background: "var(--surface)", border: "var(--border)" }} />;
   }
   return <Preview canvas={canvasEl} />;
-}
-
-function GalleryFillScreen({ template, photos, busy, error, onAddFiles, onUseCamera, onCancel }: {
-  template: ClientTemplate; photos: (ImageBitmap | null)[]; busy: boolean; error: string | null;
-  onAddFiles: (files: File[]) => void; onUseCamera: () => void; onCancel: () => void;
-}) {
-  const fileRef = useRef<HTMLInputElement | null>(null);
-  const filled = photos.filter((p) => p !== null).length;
-  const total = template.slots.length;
-
-  return (
-    <main className="min-h-[100dvh] bg-paper text-ink p-4 flex justify-center relative overflow-hidden">
-      <Sunburst className="opacity-60" />
-      <SpotlightBeams />
-      <GrainOverlay />
-      <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 50% 40% at 50% 30%, rgba(212,175,55,0.09) 0%, transparent 70%)" }} />
-      <div className="relative w-full max-w-[560px] flex flex-col gap-4">
-        <header className="text-center mb-1 flex flex-col items-center gap-2">
-          <RibbonBadge>Act II</RibbonBadge>
-          <h1 className="font-display text-xl text-gold tracking-wide">{copy.s3g.title}</h1>
-          <TheatreDivider className="max-w-[260px]" />
-          <p className="font-body text-xs text-ink-2">{copy.s3g.subtitle}</p>
-        </header>
-        <div className="relative border border-brass p-[2px] bg-paper-2/50">
-          <FiligreeCorners size={30} inset="inset-1" />
-          <div className="border border-brass/40 p-3 relative">
-            <StripPreview template={template} photos={photos} />
-            <div className="border-t border-dashed border-brass/50 mt-3 pt-2 flex justify-between font-body text-[10px] uppercase tracking-[0.18em] text-ink-2">
-              <span>{copy.brand}</span>
-              <span>{copy.s3g.progress(filled, total)}</span>
-            </div>
-          </div>
-        </div>
-        {busy && <p className="font-mono text-xs text-ink-2 text-center">{copy.s3g.reading}</p>}
-        {error && <p className="font-mono text-xs text-gold text-center">{error}</p>}
-        <Button onClick={() => fileRef.current?.click()} disabled={busy || filled >= total} className="w-full">{copy.s3g.add}</Button>
-        <Button variant="secondary" onClick={onUseCamera} disabled={busy} className="w-full">{copy.s3g.useCamera}</Button>
-        <button onClick={onCancel} disabled={busy} className="font-body text-xs uppercase tracking-[0.16em] underline underline-offset-4 py-2 text-ink-2 hover:text-ink disabled:opacity-50">{copy.s3g.cancel}</button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*"
-          multiple
-          className="hidden"
-          aria-label={copy.s3g.add}
-          onChange={(e) => {
-            const files = e.target.files ? Array.from(e.target.files) : [];
-            e.target.value = "";
-            if (files.length) onAddFiles(files);
-          }}
-        />
-      </div>
-    </main>
-  );
-}
-
-function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRetakeAll, onDone }: {
-  template: ClientTemplate; photos: ImageBitmap[]; sessionCode: string; onRetakeSlot: (s: number) => void; onRetakeAll: () => void; onDone: () => void;
-}) {
-  const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null);
-  const setPreviewCanvas = useCallback((c: HTMLCanvasElement | null) => setCanvasEl(c), []);
-  const [serial] = useState(() => String(Math.floor(Math.random() * 9000) + 1000));
-  const [dateLabel] = useState(() => {
-    const d = new Date();
-    // Jakarta time (WIB = UTC+7)
-    const jakarta = new Date(d.getTime() + 7 * 60 * 60 * 1000);
-    const dd = String(jakarta.getUTCDate()).padStart(2, "0");
-    const mm = String(jakarta.getUTCMonth() + 1).padStart(2, "0");
-    const yyyy = jakarta.getUTCFullYear();
-    return `${dd}/${mm}/${yyyy}`;
-  });
-  const [qrOpen, setQrOpen] = useState(false);
-  const [qrBusy, setQrBusy] = useState(false);
-  const [qrError, setQrError] = useState<string | null>(null);
-  const [qrUrl, setQrUrl] = useState<string | null>(null);
-  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
-  const [qrExpiresAt, setQrExpiresAt] = useState<string | null>(null);
-  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
-
-  const trackDownloadEvent = (exportMethod: "png" | "jpg" | "share" | "qr") => {
-    trackEvent({
-      event_type: "photo_downloaded",
-      template_id: template.id,
-      export_method: exportMethod,
-      session_code: sessionCode,
-    });
-  };
-
-  const doDownload = async (fmt: "png" | "jpeg") => {
-    if (!canvasEl) return;
-    trackDownloadEvent(fmt === "jpeg" ? "jpg" : "png");
-    const blob = await exportBlob(canvasEl, fmt, 0.92);
-    downloadBlob(blob, `photobooth-${template.id}.${fmt === "jpeg" ? "jpg" : "png"}`);
-  };
-  const doShare = async () => {
-    if (!canvasEl) return;
-    trackDownloadEvent("share");
-    const blob = await exportBlob(canvasEl, "png");
-    await shareFile(blob, `photobooth-${template.id}.png`);
-  };
-  const doQrShare = async () => {
-    if (!canvasEl) return;
-    setQrOpen(true);
-    setQrBusy(true);
-    setQrError(null);
-    try {
-      trackDownloadEvent("qr");
-      const blob = await exportBlob(canvasEl, "png");
-      const form = new FormData();
-      form.append("file", blob, `photobooth-${template.id}.png`);
-      const res = await fetch("/api/share", { method: "POST", body: form });
-      const data = (await res.json().catch(() => ({}))) as { url?: string; expiresAt?: string; error?: string };
-      if (!res.ok || !data.url) throw new Error(data.error || copy.s4.qrError);
-      // Pustaka QR dimuat saat tombol ditekan, bukan di bundel awal halaman.
-      const { default: QRCode } = await import("qrcode");
-      const qr = await QRCode.toDataURL(data.url, { width: 320, margin: 1, errorCorrectionLevel: "M" });
-      setQrUrl(data.url);
-      setQrDataUrl(qr);
-      setQrExpiresAt(typeof data.expiresAt === "string" ? data.expiresAt : null);
-    } catch (e) {
-      setQrUrl(null);
-      setQrDataUrl(null);
-      setQrExpiresAt(null);
-      setQrError(e instanceof Error && e.message ? e.message : copy.s4.qrError);
-    } finally {
-      setQrBusy(false);
-    }
-  };
-
-  return (
-    <main className="min-h-[100dvh] bg-paper text-ink p-4 flex justify-center relative overflow-hidden">
-      <Sunburst className="opacity-60" />
-      <SpotlightBeams />
-      <GrainOverlay />
-      <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 50% 40% at 50% 30%, rgba(212,175,55,0.09) 0%, transparent 70%)" }} />
-      <div className="relative w-full max-w-[560px] flex flex-col gap-4">
-        <header className="text-center mb-1 flex flex-col items-center gap-2">
-          <RibbonBadge>Act III</RibbonBadge>
-          <h1 className="font-display text-xl text-gold tracking-wide">{copy.s4.keepsake}</h1>
-          <TheatreDivider className="max-w-[260px]" />
-        </header>
-        <div className="relative border border-brass p-[2px] bg-paper-2/50">
-          <FiligreeCorners size={30} inset="inset-1" />
-          <div className="border border-brass/40 p-3 relative">
-            <div className="flex gap-3">
-              <div className="hidden sm:flex items-center justify-center border-r border-dashed border-brass/40 pr-3">
-                <span className="font-body text-[10px] uppercase tracking-[0.3em] text-gold/80" style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}>ADMIT ONE ★ ADMIT ONE</span>
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="border-b border-dashed border-brass/50 pb-2 mb-3 flex justify-between font-mono text-[11px] text-ink-2">
-                  <span>ADMIT ONE · No. {serial}</span>
-                  <span>{dateLabel}</span>
-                </div>
-                <MarqueeStrip count={8} className="mb-2 px-1" />
-                <StripPreview template={template} photos={photos} onCanvas={setPreviewCanvas} />
-                <div className="border-t border-dashed border-brass/50 mt-3 pt-2 flex justify-between font-body text-[10px] uppercase tracking-[0.18em] text-ink-2">
-                  <span>{copy.brand}</span>
-                  <span>{copy.s4.slots(template.slots.length)}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="grid grid-cols-3 gap-2">
-          {photos.map((_, i) => (
-            <button key={i} onClick={() => onRetakeSlot(i)} className="border border-brass/50 bg-paper-2 py-2 font-body text-[11px] uppercase tracking-[0.12em] text-ink-2 hover:text-ink hover:border-brass">{copy.s4.retakeOne} {i + 1}</button>
-          ))}
-        </div>
-        <Button onClick={() => doDownload("png")} className="w-full">{copy.s4.download}</Button>
-        <div className="flex gap-4 justify-center flex-wrap font-body text-xs uppercase tracking-[0.14em] text-ink-2">
-          <button onClick={() => doDownload("jpeg")} className="underline underline-offset-4 hover:text-ink">{copy.s4.jpg}</button>
-          {canShare && <button onClick={doShare} className="underline underline-offset-4 hover:text-ink">{copy.s4.share}</button>}
-          <button onClick={doQrShare} disabled={qrBusy || !canvasEl} className="underline underline-offset-4 hover:text-ink disabled:opacity-50">{copy.s4.qrShare}</button>
-        </div>
-        <Button variant="secondary" onClick={onRetakeAll} className="w-full">{copy.s4.retakeAll}</Button>
-        <button onClick={onDone} className="font-body text-xs uppercase tracking-[0.16em] underline underline-offset-4 py-2 text-ink-2 hover:text-ink">{copy.s4.done}</button>
-      </div>
-      <Dialog open={qrOpen} title={copy.s4.qrTitle} onClose={() => setQrOpen(false)}>
-        <div className="flex flex-col gap-3 items-center text-center">
-          {qrBusy && <p className="font-body text-sm text-ink-2">{copy.s4.qrCreating}</p>}
-          {!qrBusy && qrError && <p className="font-body text-sm text-gold">{qrError}</p>}
-          {!qrBusy && !qrError && qrDataUrl && (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={qrDataUrl} alt={copy.s4.qrTitle} className="w-[220px] h-[220px] border border-brass/40 bg-paper" width={220} height={220} decoding="async" />
-              <p className="font-body text-xs text-ink-2">{copy.s4.qrNote}</p>
-              {qrExpiresAt && <p className="font-mono text-[11px] text-ink-2">Expires {new Date(new Date(qrExpiresAt).getTime() + 7 * 60 * 60 * 1000).toUTCString().slice(17, 22)} WIB</p>}
-              {qrUrl && <a href={qrUrl} target="_blank" rel="noreferrer" className="font-body text-xs uppercase tracking-[0.14em] underline underline-offset-4 text-gold hover:text-ink">{copy.s4.qrOpenLink}</a>}
-            </>
-          )}
-        </div>
-      </Dialog>
-    </main>
-  );
 }
 
 function Preview({ canvas }: { canvas: HTMLCanvasElement }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.innerHTML = "";
-    canvas.setAttribute("style", "max-width:100%;height:auto;display:block;");
-    el.appendChild(canvas);
+    const node = ref.current;
+    if (!node || !canvas) return;
+    node.innerHTML = "";
+    node.appendChild(canvas);
+    return () => { if (node) node.innerHTML = ""; };
   }, [canvas]);
-  return <div ref={ref} className="anim-strip-print overflow-hidden" />;
+  return <div className="w-full" ref={ref} />;
 }
-
-function DoneScreen({ onAgain }: { onAgain: () => void }) {
-  return (
-    <main className="min-h-[100dvh] bg-paper text-ink flex items-center justify-center p-6 relative overflow-hidden">
-      <Sunburst className="opacity-50" />
-      <GrainOverlay />
-      <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 50% 35% at 50% 50%, rgba(212,175,55,0.07) 0%, transparent 70%)" }} />
-      <div className="relative text-center flex flex-col items-center gap-4 max-w-[420px] border border-brass/50 p-[2px] bg-paper-2/30">
-        <FiligreeCorners size={30} inset="inset-1" />
-        <div className="border border-brass/30 px-8 py-10 flex flex-col items-center gap-4 bg-paper-2/50 relative">
-          <MarqueeStrip count={8} className="w-full" />
-          <h1 className="font-display text-3xl font-semibold text-gold">{copy.s5.title}</h1>
-          <TheatreDivider className="w-full max-w-[220px]" />
-          <p className="font-body text-sm text-ink-2">{copy.s5.note}</p>
-          <Button onClick={onAgain} className="mt-2">{copy.s5.again}</Button>
-        </div>
-      </div>
-    </main>
-  );
-}
-
-function wait(ms: number) { return new Promise(r => setTimeout(r, ms)); }

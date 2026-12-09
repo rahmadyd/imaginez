@@ -4,15 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { copy } from "@/lib/copy";
-import { Button } from "@/components/Button";
-import { Sunburst, SpotlightBeams, GrainOverlay, MarqueeStrip, TheatreDivider, FiligreeCorners, ScallopedValance } from "@/components/ornaments/TheatreOrnaments";
+import { Button, Card, Divider, MarqueeText, CameraIcon, ChevronRightIcon } from "@/components/ornaments/TheatreOrnaments";
 import { trackEvent } from "@/lib/track-client";
 
 const PAGE_VIEW_KEY = "pb_page_view_tracked";
 
 export default function Home() {
   const router = useRouter();
-  const [opening, setOpening] = useState(false);
+  const [entering, setEntering] = useState(false);
 
   useEffect(() => {
     try {
@@ -30,71 +29,60 @@ export default function Home() {
       router.push("/booth");
       return;
     }
-    setOpening(true);
-    window.setTimeout(() => router.push("/booth"), 600);
+    setEntering(true);
+    window.setTimeout(() => router.push("/booth"), 250);
   };
 
-  const pleats =
-    "repeating-linear-gradient(90deg, #3a0e16 0px, #781D2B 22px, #5C1622 46px, #4a121c 58px, #6a1926 72px, #3a0e16 92px)";
-
   return (
-    <main className="relative min-h-[100dvh] overflow-hidden bg-paper text-ink flex items-center justify-center">
-      <div className="absolute inset-0 pointer-events-none" style={{ background: pleats }} />
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "linear-gradient(to bottom, rgba(18,13,16,0.55) 0%, rgba(18,13,16,0.15) 30%, rgba(18,13,16,0.35) 100%)",
+    <main className="min-h-[100dvh] w-full flex items-center justify-center px-6 bg-[var(--bg)] bg-pattern-dots">
+      <div 
+        className="relative z-10 w-full max-w-[480px] flex flex-col items-center gap-6"
+        style={{ 
+          opacity: entering ? 0 : 1, 
+          transform: entering ? "translateY(16px)" : "none",
+          transition: "opacity 250ms var(--ease), transform 250ms var(--ease)",
         }}
-      />
-      <Sunburst className="opacity-50" />
-      <SpotlightBeams />
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse 60% 45% at 50% 42%, rgba(212,175,55,0.12) 0%, rgba(18,13,16,0) 70%)",
-        }}
-      />
-      <GrainOverlay />
-      <div className="absolute top-0 left-0 right-0 z-0 pointer-events-none opacity-90">
-        <ScallopedValance />
-      </div>
+      >
+        {/* Marquee header */}
+        <MarqueeText className="w-full mb-4" />
 
-      <div
-        className={`absolute inset-y-0 left-0 w-1/2 transition-transform duration-[600ms] ease-[var(--ease-out)] motion-reduce:transition-none z-0 ${
-          opening ? "-translate-x-full" : "translate-x-0"
-        }`}
-        style={{ background: pleats, boxShadow: "inset -22px 0 40px rgba(0,0,0,0.55), inset 8px 0 18px rgba(212,175,55,0.05)" }}
-      />
-      <div
-        className={`absolute inset-y-0 right-0 w-1/2 transition-transform duration-[600ms] ease-[var(--ease-out)] motion-reduce:transition-none z-0 ${
-          opening ? "translate-x-full" : "translate-x-0"
-        }`}
-        style={{ background: pleats, boxShadow: "inset 22px 0 40px rgba(0,0,0,0.55), inset -8px 0 18px rgba(212,175,55,0.05)" }}
-      />
+        {/* Card */}
+        <Card variant="default" className="w-full p-8" style={{ borderRadius: "var(--radius-lg)" }}>
+          <div className="flex flex-col items-center gap-6 text-center">
+            {/* Logo */}
+            <div className="flex flex-col items-center gap-2">
+              <span className="w-16 h-16 rounded-[var(--radius)] flex items-center justify-center" style={{ background: "var(--primary)", border: "var(--border)", boxShadow: "var(--shadow-sm)" }}>
+                <CameraIcon size={30} strokeWidth={2.5} className="text-[var(--ink)]" />
+              </span>
+              <span className="font-display uppercase" style={{ fontSize: "clamp(40px, 10vw, 72px)", lineHeight: 1.1 }}>
+                IMAGINE Z
+              </span>
+              <p className="font-body text-[16px] text-[var(--muted)] max-w-[280px]">
+                {copy.s0.subtitle}
+              </p>
+            </div>
 
-      <div className={`relative z-10 max-w-[580px] px-6 text-center flex flex-col items-center gap-5 transition-opacity duration-[300ms] motion-reduce:transition-none ${opening ? "opacity-0" : "opacity-100"}`}>
-        <p className="font-body text-xs uppercase tracking-[0.3em] text-gold/80">{copy.s0.eyebrow}</p>
-        <div className="w-full border border-brass/70 p-[2px] bg-paper-2/30 relative">
-          <FiligreeCorners size={34} inset="inset-1" />
-          <div className="border border-brass/40 px-8 py-10 flex flex-col items-center gap-4 bg-paper-2/70 relative">
-            <MarqueeStrip count={14} className="w-full mb-1" />
-            <h1 className="font-display text-[clamp(2.4rem,7vw,3.8rem)] font-semibold leading-tight text-ink">
-              {copy.s0.title}
-            </h1>
-            <TheatreDivider className="max-w-[260px]" />
-            <p className="font-body text-sm text-ink-2 max-w-[36ch] leading-relaxed">{copy.s0.subtitle}</p>
-            <Button onClick={enter} className="mt-2 w-full max-w-[280px]">
-              {copy.s0.cta}
+            <Divider className="w-full" />
+
+            <p className="font-mono text-[12px] text-[var(--muted)] uppercase tracking-[0.1em]">
+              {copy.s0.note}
+            </p>
+
+            {/* CTA */}
+            <Button onClick={enter} variant="primary" className="w-full" style={{ height: "56px", fontSize: "16px" }}>
+              MASUK
+              <ChevronRightIcon size={18} strokeWidth={2.5} className="ml-1" />
             </Button>
-            <MarqueeStrip count={14} className="w-full mt-1" />
+
+            <Link 
+              href="/privasi" 
+              className="font-body text-[13px] text-[var(--muted)] hover:text-[var(--ink)] transition-colors underline-offset-2 hover:underline"
+            >
+              Privasi
+            </Link>
           </div>
-        </div>
-        <p className="font-mono text-[11px] text-ink-2 tracking-wide">{copy.s0.note}</p>
-        <Link href="/privasi" className="font-body text-xs uppercase tracking-[0.18em] underline underline-offset-4 text-ink-2 hover:text-ink">Privacy</Link>
+        </Card>
       </div>
     </main>
   );
 }
-

@@ -1,10 +1,10 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { AdminTemplate } from "@/features/templates/schema";
-import { Sunburst, GrainOverlay, FiligreeCorners, TheatreDivider, RibbonBadge } from "@/components/ornaments/TheatreOrnaments";
+import { Card, Badge, Button, Divider, DragHandleIcon, Toggle } from "@/components/ornaments/TheatreOrnaments";
 import { getEmptyAnalytics, type DashboardAnalytics, type DateRangeKey, type TrendPoint } from "@/features/admin/analytics";
 
 export default function AdminPage() {
@@ -75,7 +75,6 @@ export default function AdminPage() {
 
   const logout = async () => {
     await fetch("/api/admin/logout", { method: "POST" });
-    // Navigasi penuh supaya guard admin tidak memakai cache RSC sesi lama.
     window.location.href = "/login";
   };
 
@@ -142,308 +141,256 @@ export default function AdminPage() {
   }, [analytics.topTemplates]);
 
   return (
-    <main className="min-h-[100dvh] bg-paper text-ink p-4 flex justify-center relative overflow-hidden">
-      <Sunburst className="opacity-40" />
-      <GrainOverlay />
-      <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 60% 40% at 50% 10%, rgba(212,175,55,0.06) 0%, transparent 70%)" }} />
-      <div className="relative w-full max-w-[1180px] flex flex-col gap-4 z-10">
-        <header className="relative border border-brass/60 bg-paper-2/50 p-[1px]">
-          <FiligreeCorners size={26} inset="inset-1" />
-          <div className="border border-brass/30 px-4 py-4 flex items-start justify-between gap-4 flex-wrap">
-            <div className="flex flex-col gap-2 min-w-[260px]">
-              <RibbonBadge>Backstage</RibbonBadge>
-              <div>
-                <h1 className="font-display text-2xl sm:text-3xl font-semibold text-gold tracking-wide">Backstage Box Office</h1>
-                <p className="font-body text-sm text-ink-2">Analytics &amp; Stage Management</p>
-              </div>
-            </div>
-            <div className="flex flex-col sm:items-end gap-3">
-              <div className="flex items-center gap-2 flex-wrap">
-                <Link href="/" className="font-body text-xs uppercase tracking-[0.14em] text-ink-2 underline underline-offset-4 hover:text-ink">Beranda</Link>
-                <button onClick={logout} className="font-body text-xs uppercase tracking-[0.14em] text-ink-2 underline underline-offset-4 hover:text-ink">Keluar</button>
-              </div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <div className="flex border border-brass/50 bg-paper/40 p-0.5">
-                  {([
-                    ["today", "Today"],
-                    ["7d", "7 Days"],
-                    ["30d", "30 Days"],
-                  ] as const).map(([key, label]) => (
-                    <button
-                      key={key}
-                      onClick={() => setRange(key)}
-                      className={`px-3 py-1.5 font-body text-xs uppercase tracking-[0.12em] transition-colors ${range === key ? "bg-booth-red text-ink border border-gold/60" : "text-ink-2 hover:text-ink border border-transparent"}`}
-                    >{label}</button>
-                  ))}
-                </div>
-                <button
-                  onClick={() => uploaderRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                  className="inline-flex items-center justify-center min-h-[36px] px-4 font-body font-semibold text-xs uppercase tracking-[0.14em] border border-gold bg-booth-red text-ink hover:bg-curtain transition-colors"
-                >+ Upload New Frame</button>
-              </div>
+    <main className="min-h-[100dvh] p-4 flex flex-col items-center bg-[var(--bg)] bg-pattern-dots">
+      <div className="w-full max-w-[1180px] flex flex-col gap-6">
+        {/* Header */}
+        <Card variant="default" className="p-4 flex items-start justify-between gap-4 flex-wrap" style={{ borderRadius: "var(--radius-lg)" }}>
+          <div className="flex flex-col gap-2 min-w-[260px]">
+            <Badge variant="secondary">BACKSTAGE</Badge>
+            <div>
+              <h1 className="font-display text-[32px] tracking-tight text-[var(--ink)]">Backstage Box Office</h1>
+              <p className="font-body text-[14px] text-[var(--muted)]">Analytics & Stage Management</p>
             </div>
           </div>
-        </header>
+          <div className="flex flex-col sm:flex-row items-end gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
+              <Link href="/" className="font-body text-[12px] text-[var(--muted)] hover:text-[var(--ink)] transition-colors underline-offset-2 hover:underline">Beranda</Link>
+              <Button variant="ghost" onClick={logout} aria-label="Logout">
+                <span className="font-body text-[12px]">?</span>
+              </Button>
+            </div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex rounded-[var(--radius-sm)] border border-[var(--ink)] bg-[var(--bg)] p-1">
+                {([
+                  ["today", "Today"],
+                  ["7d", "7 Days"],
+                  ["30d", "30 Days"],
+                ] as const).map(([key, label]) => (
+                  <button
+                    key={key}
+                    onClick={() => setRange(key)}
+                    className={`px-3 py-1.5 rounded-[var(--radius-sm)] font-body text-[12px] font-medium transition-colors ${range === key ? "bg-[var(--primary)] text-[var(--ink)]" : "text-[var(--muted)] hover:text-[var(--ink)]"}`}
+                  >{label}</button>
+                ))}
+              </div>
+              <Button onClick={() => uploaderRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })} variant="primary">
+                + Upload New Frame
+              </Button>
+            </div>
+          </div>
+        </Card>
 
-        <TheatreDivider />
+        <Divider />
 
-        {loading && <p className="font-mono text-ink-2 text-sm">Memuat data dashboard...</p>}
-        {error && <p className="font-mono text-sm text-gold border border-brass/50 bg-paper-2/60 px-3 py-2">{error}</p>}
+        {loading && <p className="font-mono text-[var(--muted)]">Memuat data dashboard...</p>}
+        {error && <p className="font-mono text-[var(--error)] p-3 rounded-[var(--radius)]" style={{ background: "var(--error-soft)", border: "var(--border)", borderColor: "var(--error)" }}>{error}</p>}
 
-        <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-          <KpiCard
-            title="Total Web Visitors"
-            value={formatNum(analytics.kpis.visitors)}
-            note={analytics.source.visitors === "tracked" ? <TrendBadge value={analytics.kpis.visitorsTrendPct} /> : undefined}
-            sub={analytics.source.visitors === "empty" ? "Belum ada data" : "Tracked"}
-          />
-          <KpiCard
-            title="Completed Photo Sessions"
-            value={formatNum(analytics.kpis.sessions)}
-            note={<span className="font-mono text-xs text-ink-2">strips generated</span>}
-            sub={`Conversion ${analytics.kpis.conversionRatePct}% from visitors`}
-          />
-          <KpiCard
-            title="Downloads / Shares"
-            value={formatNum(analytics.kpis.downloads + analytics.kpis.shares)}
-            note={analytics.source.downloads === "tracked" ? <TrendBadge value={analytics.kpis.downloadsSharesTrendPct} /> : undefined}
-            sub={`${formatNum(analytics.kpis.downloads)} downloads · ${formatNum(analytics.kpis.shares)} shares`}
-          />
-          <KpiCard
-            title="Most Popular Template"
-            value={analytics.kpis.topTemplateName}
-            valueClass="text-lg sm:text-xl truncate"
-            note={<span className="font-mono text-xs text-gold">{formatNum(analytics.kpis.topTemplateUsage)} uses</span>}
-            sub={templates.length ? `${templates.length} templates in studio` : "No templates yet"}
-          />
+        {/* KPI Cards */}
+        <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <Card variant="default" className="p-6 flex flex-col gap-3" style={{ borderRadius: "var(--radius-lg)" }}>
+            <p className="font-body text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">Total Web Visitors</p>
+            <p className="font-display text-[36px] text-[var(--ink)]">{analytics.kpis.visitors.toLocaleString("en-GB")}</p>
+            {analytics.source.visitors === "tracked" && <Badge variant="primary">{analytics.kpis.visitorsTrendPct >= 0 ? "?" : "?"} {Math.abs(analytics.kpis.visitorsTrendPct)}%</Badge>}
+            <p className="font-body text-[12px] text-[var(--muted)] mt-auto">{analytics.source.visitors === "empty" ? "Belum ada data" : "Tracked"}</p>
+          </Card>
+          <Card variant="default" className="p-6 flex flex-col gap-3" style={{ borderRadius: "var(--radius-lg)" }}>
+            <p className="font-body text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">Completed Photo Sessions</p>
+            <p className="font-display text-[36px] text-[var(--ink)]">{analytics.kpis.sessions.toLocaleString("en-GB")}</p>
+            <span className="font-mono text-[11px] text-[var(--muted)]">strips generated</span>
+            <p className="font-body text-[12px] text-[var(--muted)] mt-auto">Conversion {analytics.kpis.conversionRatePct}% from visitors</p>
+          </Card>
+          <Card variant="default" className="p-6 flex flex-col gap-3" style={{ borderRadius: "var(--radius-lg)" }}>
+            <p className="font-body text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">Downloads / Shares</p>
+            <p className="font-display text-[36px] text-[var(--ink)]">{(analytics.kpis.downloads + analytics.kpis.shares).toLocaleString("en-GB")}</p>
+            {analytics.source.downloads === "tracked" && <Badge variant="primary">{analytics.kpis.downloadsSharesTrendPct >= 0 ? "?" : "?"} {Math.abs(analytics.kpis.downloadsSharesTrendPct)}%</Badge>}
+            <p className="font-body text-[12px] text-[var(--muted)] mt-auto">{analytics.kpis.downloads.toLocaleString("en-GB")} downloads &middot; {analytics.kpis.shares.toLocaleString("en-GB")} shares</p>
+          </Card>
+          <Card variant="default" className="p-6 flex flex-col gap-3" style={{ borderRadius: "var(--radius-lg)" }}>
+            <p className="font-body text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">Most Popular Template</p>
+            <p className="font-display text-[24px] truncate text-[var(--ink)]">{analytics.kpis.topTemplateName}</p>
+            <Badge variant="primary">{analytics.kpis.topTemplateUsage.toLocaleString("en-GB")} uses</Badge>
+            <p className="font-body text-[12px] text-[var(--muted)] mt-auto">{templates.length} templates in studio</p>
+          </Card>
         </section>
 
-        <section className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)] gap-3">
-          <div className="relative border border-brass/60 bg-paper-2/40 p-[1px] min-w-0">
-            <div className="border border-brass/25 p-4 flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div>
-                  <h2 className="font-display text-xl text-gold">Traffic &amp; Session Trends</h2>
-                  <p className="font-body text-xs text-ink-2">Web visitors vs. completed photo sessions</p>
-                </div>
-                <div className="flex items-center gap-3 font-body text-xs text-ink-2">
-                  <LegendDot color="#D4AF37" label="Visitors" />
-                  <LegendDot color="#781D2B" label="Sessions" />
-                </div>
+        {/* Charts */}
+        <section className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)] gap-4">
+          <Card variant="default" className="p-6 flex flex-col gap-4" style={{ borderRadius: "var(--radius-lg)" }}>
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <h2 className="font-display text-[20px] text-[var(--ink)]">Traffic & Session Trends</h2>
+                <p className="font-body text-[12px] text-[var(--muted)]">Web visitors vs. completed photo sessions</p>
               </div>
-              <TrendChart data={analytics.trend} />
-              <p className="font-mono text-[10px] text-ink-2/70">{tracked ? "Tracking data from booth events." : (analyticsLoading ? "Loading analytics..." : "Belum ada data tracking. Terapkan migrasi booth_events di Supabase agar pencatatan otomatis aktif.")}</p>
+              <div className="flex items-center gap-3 font-body text-[11px] text-[var(--muted)]">
+                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full" style={{ background: "var(--primary)" }} /> Visitors</span>
+                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full" style={{ background: "var(--muted)" }} /> Sessions</span>
+              </div>
             </div>
-          </div>
+            <TrendChart data={analytics.trend} />
+            <p className="font-mono text-[10px] text-[var(--muted)]">{tracked ? "Tracking data from booth events." : (analyticsLoading ? "Loading analytics..." : "Belum ada data tracking. Terapkan migrasi booth_events di Supabase agar pencatatan otomatis aktif.")}</p>
+          </Card>
 
-          <div className="grid grid-cols-1 gap-3 min-w-0">
-            <div className="relative border border-brass/60 bg-paper-2/40 p-[1px] min-w-0">
-              <div className="border border-brass/25 p-4 flex flex-col gap-3">
-                <div>
-                  <h2 className="font-display text-xl text-gold">Top Performing Templates</h2>
-                  <p className="font-body text-xs text-ink-2">Most frequently used frames</p>
-                </div>
+          <div className="grid grid-cols-1 gap-4 min-w-0">
+            <Card variant="default" className="p-6 flex flex-col gap-4" style={{ borderRadius: "var(--radius-lg)" }}>
+              <div>
+                <h2 className="font-display text-[20px] text-[var(--ink)]">Top Performing Templates</h2>
+                <p className="font-body text-[12px] text-[var(--muted)]">Most frequently used frames</p>
+              </div>
+              <div className="flex flex-col gap-2">
+                {analytics.topTemplates.length === 0 && (
+                  <p className="font-body text-[14px] text-[var(--muted)]">No template data yet.</p>
+                )}
+                {analytics.topTemplates.slice(0, 5).map((t, idx) => (
+                  <div key={t.id} className="flex items-center gap-3 rounded-[var(--radius)] border border-[var(--ink)] bg-[var(--bg)] p-2">
+                    <span className="font-mono text-[11px] font-bold text-[var(--ink)] w-6">{idx + 1}</span>
+                    <img src={t.overlayUrl} alt={t.name} className="w-8 h-12 object-contain rounded border border-[var(--ink)] bg-[var(--surface)] shrink-0" width={32} height={48} loading="lazy" decoding="async" />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-body text-[14px] font-medium text-[var(--ink)] truncate">{t.name}</p>
+                        <span className="font-mono text-[11px] text-[var(--muted)] shrink-0">{t.usageCount} uses</span>
+                      </div>
+                      <div className="mt-1 h-2 w-full rounded-full bg-[var(--ink)] overflow-hidden">
+                        <div className="h-full rounded-full bg-[var(--primary)]" style={{ width: `${Math.max(6, Math.round(t.share * 100))}%` }} />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+
+            <Card variant="default" className="p-6 flex flex-col gap-4" style={{ borderRadius: "var(--radius-lg)" }}>
+              <div>
+                <h2 className="font-display text-[20px] text-[var(--ink)]">Top 5 Lokasi Pengguna</h2>
+                <p className="font-body text-[12px] text-[var(--muted)]">Kota di Indonesia, berdasarkan page view</p>
+              </div>
+              {analytics.topLocations.length === 0 ? (
+                <p className="font-body text-[14px] text-[var(--muted)]">{tracked ? "Belum ada data lokasi page view pada rentang ini." : "Data lokasi akan muncul saat tracking page view aktif."}</p>
+              ) : (
                 <div className="flex flex-col gap-2">
-                  {analytics.topTemplates.length === 0 && (
-                    <p className="font-body text-sm text-ink-2">No template data yet.</p>
-                  )}
-                  {analytics.topTemplates.slice(0, 5).map((t, idx) => (
-                    <div key={t.id} className="flex items-center gap-3 border border-brass/30 bg-paper/30 p-2">
-                      <span className="font-mono text-xs text-gold w-4">{idx + 1}</span>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={t.overlayUrl} alt={t.name} className="w-8 h-12 object-contain border border-brass/30 bg-paper" width={32} height={48} loading="lazy" decoding="async" />
+                  {analytics.topLocations.slice(0, 5).map((loc, idx) => (
+                    <div key={`${loc.city}-${idx}`} className="flex items-center gap-3 rounded-[var(--radius)] border border-[var(--ink)] bg-[var(--bg)] p-2">
+                      <span className="font-mono text-[11px] font-bold text-[var(--ink)] w-6">{idx + 1}</span>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="font-body text-sm text-ink truncate">{t.name}</p>
-                          <span className="font-mono text-[11px] text-ink-2 shrink-0">{t.usageCount} uses</span>
+                          <p className="font-body text-[14px] font-medium text-[var(--ink)] truncate">{loc.city}</p>
+                          <span className="font-mono text-[11px] text-[var(--muted)] shrink-0">{loc.count} views</span>
                         </div>
-                        <div className="mt-1 h-1.5 w-full bg-paper border border-brass/20 overflow-hidden">
-                          <div className="h-full bg-gold/70" style={{ width: `${Math.max(6, Math.round(t.share * 100))}%` }} />
+                        <div className="mt-1 h-2 w-full rounded-full bg-[var(--ink)] overflow-hidden">
+                          <div className="h-full rounded-full bg-[var(--secondary)]" style={{ width: `${Math.max(6, Math.round(loc.share * 100))}%` }} />
                         </div>
                       </div>
                     </div>
                   ))}
                 </div>
-              </div>
-            </div>
-
-            <div className="relative border border-brass/60 bg-paper-2/40 p-[1px] min-w-0">
-              <div className="border border-brass/25 p-4 flex flex-col gap-3">
-                <div>
-                  <h2 className="font-display text-xl text-gold">Top 5 Lokasi Pengguna</h2>
-                  <p className="font-body text-xs text-ink-2">Kota di Indonesia, berdasarkan page view</p>
-                </div>
-                {analytics.topLocations.length === 0 ? (
-                  <p className="font-body text-sm text-ink-2">{tracked ? "Belum ada data lokasi page view pada rentang ini." : "Data lokasi akan muncul saat tracking page view aktif."}</p>
-                ) : (
-                  <div className="flex flex-col gap-2">
-                    {analytics.topLocations.slice(0, 5).map((loc, idx) => (
-                      <div key={`${loc.city}-${idx}`} className="flex items-center gap-3 border border-brass/30 bg-paper/30 p-2">
-                        <span className="font-mono text-xs text-gold w-4">{idx + 1}</span>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="font-body text-sm text-ink truncate">{loc.city}</p>
-                            <span className="font-mono text-[11px] text-ink-2 shrink-0">{loc.count} views</span>
-                          </div>
-                          <div className="mt-1 h-1.5 w-full bg-paper border border-brass/20 overflow-hidden">
-                            <div className="h-full bg-booth-red/70" style={{ width: `${Math.max(6, Math.round(loc.share * 100))}%` }} />
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                <p className="font-mono text-[10px] text-ink-2/70 mt-auto">Lokasi kasar sisi server (header geo), tanpa GPS/login/identitas pengguna.</p>
-              </div>
-            </div>
+              )}
+              <p className="font-mono text-[10px] text-[var(--muted)] mt-auto">Lokasi kasar sisi server (header geo), tanpa GPS/login/identitas pengguna.</p>
+            </Card>
           </div>
         </section>
 
-        <section ref={uploaderRef} className="grid grid-cols-1 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.55fr)] gap-3">
-          <div className="relative border border-brass/60 bg-paper-2/40 p-[1px]">
-            <FiligreeCorners size={22} inset="inset-1" />
-            <div className="border border-brass/25 p-4 flex flex-col gap-3">
-              <div>
-                <h2 className="font-display text-xl text-gold">Template Studio</h2>
-                <p className="font-body text-xs text-ink-2">Upload a PNG frame and configure slots in the editor.</p>
-              </div>
-              <label className="group relative flex flex-col items-center justify-center gap-2 border border-dashed border-brass/60 bg-paper/30 hover:border-gold/70 transition-colors min-h-[180px] p-4 cursor-pointer text-center">
-                <span className="font-body text-sm text-ink">{uploading ? "Mengunggah..." : "Drop or select PNG frame"}</span>
-                <span className="font-mono text-[11px] text-ink-2">Transparent PNG · slot areas cut out · opens editor on upload</span>
-                <span className="mt-1 inline-flex items-center justify-center min-h-[36px] px-4 font-body font-semibold text-xs uppercase tracking-[0.14em] border border-gold bg-booth-red text-ink group-hover:bg-curtain transition-colors">
-                  {uploading ? "Uploading..." : "Upload New Frame"}
-                </span>
-                <input type="file" accept="image/png" className="hidden" onChange={onUpload} disabled={uploading} />
-              </label>
+        {/* Template Studio + Manager */}
+        <section ref={uploaderRef} className="grid grid-cols-1 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.55fr)] gap-4">
+          <Card variant="default" className="p-6 flex flex-col gap-4" style={{ borderRadius: "var(--radius-lg)" }}>
+            <div>
+              <h2 className="font-display text-[20px] text-[var(--ink)]">Template Studio</h2>
+              <p className="font-body text-[12px] text-[var(--muted)]">Upload a PNG frame and configure slots in the editor.</p>
             </div>
-          </div>
+            <label className="group relative flex flex-col items-center justify-center gap-2 rounded-[var(--radius-lg)] border-2 border-dashed border-[var(--ink)] hover:border-[var(--primary)] bg-[var(--bg)] transition-colors min-h-[180px] p-6 cursor-pointer text-center">
+              <span className="font-body text-[14px] font-medium text-[var(--ink)]">{uploading ? "Mengunggah..." : "Drop or select PNG frame"}</span>
+              <span className="font-mono text-[11px] text-[var(--muted)]">Transparent PNG &middot; slot areas cut out &middot; opens editor on upload</span>
+              <Button variant="primary" className="mt-2" disabled={uploading}>
+                {uploading ? "Uploading..." : "Upload New Frame"}
+              </Button>
+              <input type="file" accept="image/png" className="hidden" onChange={onUpload} disabled={uploading} />
+            </label>
+          </Card>
 
-          <div className="relative border border-brass/60 bg-paper-2/40 p-[1px] min-w-0">
-            <div className="border border-brass/25 p-4 flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div>
-                  <h2 className="font-display text-xl text-gold">Frame Manager</h2>
-                  <p className="font-body text-xs text-ink-2">Manage, reorder, and publish uploaded templates.</p>
-                </div>
-                <span className="font-mono text-xs text-ink-2">{templates.length} total</span>
+          <Card variant="default" className="p-6 flex flex-col gap-4 min-w-0" style={{ borderRadius: "var(--radius-lg)" }}>
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <h2 className="font-display text-[20px] text-[var(--ink)]">Frame Manager</h2>
+                <p className="font-body text-[12px] text-[var(--muted)]">Manage, reorder, and publish uploaded templates.</p>
               </div>
-              {!loading && !error && templates.length === 0 && <p className="font-body text-ink-2 text-sm">Belum ada template. Unggah PNG untuk mulai.</p>}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {templates.map((t) => {
-                  const usage = templateUsageById.get(t.id) ?? t.usageCount ?? 0;
-                  const active = t.isActive ?? t.published;
-                  return (
-                    <div key={t.id}
-                      draggable
-                      onDragStart={() => setDragId(t.id)}
-                      onDragOver={(e) => e.preventDefault()}
-                      onDrop={() => onDrop(t.id)}
-                      className="relative border border-brass/40 bg-paper/30 p-3 flex gap-3 hover:border-brass transition-colors">
-                      <span className="font-mono text-xs text-ink-2 cursor-grab pt-1" title="Seret untuk urutkan">::</span>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={`/api/templates/${t.id}/overlay`} alt={t.name} className="w-12 h-20 object-contain border border-brass/40 bg-paper shrink-0" width={48} height={80} loading="lazy" decoding="async" />
-                      <div className="flex-1 min-w-0 flex flex-col gap-1.5">
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="font-display text-sm text-ink truncate">{t.name}</p>
-                          <span className="font-mono text-[10px] text-gold border border-gold/40 px-1.5 py-0.5 shrink-0">{usage} uses</span>
-                        </div>
-                        <p className="font-mono text-[11px] text-ink-2">{t.slots.length} slot · {t.canvas.w}×{t.canvas.h}</p>
-                        <div className="mt-auto flex items-center justify-between gap-2 flex-wrap pt-1">
-                          <label className="inline-flex items-center gap-2 cursor-pointer select-none">
-                            <span className="font-body text-[11px] uppercase tracking-[0.1em] text-ink-2">{active ? "Active" : "Hidden"}</span>
-                            <span className="relative inline-block w-9 h-5">
-                              <input type="checkbox" checked={active} onChange={() => togglePublish(t)} className="sr-only peer" />
-                              <span className="absolute inset-0 border border-brass/60 bg-paper peer-checked:bg-booth-red peer-checked:border-gold/70 transition-colors" />
-                              <span className="absolute top-0.5 left-0.5 w-4 h-4 bg-ink-2 peer-checked:bg-gold peer-checked:translate-x-4 transition-transform" />
-                            </span>
-                          </label>
-                          <div className="flex items-center gap-3">
-                            <Link href={`/admin/templates/${t.id}`} className="font-body text-xs uppercase tracking-[0.12em] text-gold underline underline-offset-4 hover:text-ink">Edit</Link>
-                            <button onClick={() => remove(t)} className="font-body text-xs uppercase tracking-[0.12em] text-ink-2 underline underline-offset-4 hover:text-gold">Hapus</button>
-                          </div>
+              <Badge variant="secondary">{templates.length} total</Badge>
+            </div>
+            {!loading && !error && templates.length === 0 && <p className="font-body text-[var(--muted)]">Belum ada template. Unggah PNG untuk mulai.</p>}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {templates.map((t) => {
+                const usage = templateUsageById.get(t.id) ?? t.usageCount ?? 0;
+                const active = t.isActive ?? t.published;
+                return (
+                  <div key={t.id}
+                    draggable
+                    onDragStart={() => setDragId(t.id)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={() => onDrop(t.id)}
+                    className="relative rounded-[var(--radius-lg)] border border-[var(--ink)] bg-[var(--bg)] p-3 flex gap-3 hover:border-[var(--primary)]/50 transition-colors"
+                  >
+                    <DragHandleIcon size={16} strokeWidth={1.5} className="text-[var(--muted)] cursor-grab pt-1" />
+                    <img src={`/api/templates/${t.id}/overlay`} alt={t.name} className="w-12 h-20 object-contain rounded border border-[var(--ink)] bg-[var(--surface)] shrink-0" width={48} height={80} loading="lazy" decoding="async" />
+                    <div className="flex-1 min-w-0 flex flex-col gap-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="font-display font-bold text-[var(--ink)] text-[14px] truncate">{t.name}</p>
+                        <Badge variant="primary">{usage} uses</Badge>
+                      </div>
+                      <p className="font-mono text-[11px] text-[var(--muted)]">{t.slots.length} slot &middot; {t.canvas.w}&times;{t.canvas.h}</p>
+                      <div className="mt-auto flex items-center justify-between gap-2 flex-wrap pt-2">
+                        <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                          <span className="font-body text-[12px] text-[var(--muted)]">{active ? "Active" : "Hidden"}</span>
+                          <Toggle checked={active} onChange={() => togglePublish(t)} />
+                        </label>
+                        <div className="flex items-center gap-3">
+                          <Link href={`/admin/templates/${t.id}`} className="font-body text-[12px] font-semibold text-[var(--ink)] underline underline-offset-2">Edit</Link>
+                          <Button variant="destructive" onClick={() => remove(t)}>Hapus</Button>
                         </div>
                       </div>
                     </div>
-                  );
-                })}
-              </div>
+                  </div>
+                );
+              })}
             </div>
-          </div>
+          </Card>
         </section>
 
-        <section className="relative border border-brass/60 bg-paper-2/40 p-[1px]">
-          <div className="border border-brass/25 p-4 flex flex-col gap-3">
+        {/* Activity */}
+        <section className="grid grid-cols-1 gap-4">
+          <Card variant="default" className="p-6 flex flex-col gap-4" style={{ borderRadius: "var(--radius-lg)" }}>
             <div>
-              <h2 className="font-display text-xl text-gold">Recent Box Office Activity</h2>
-              <p className="font-body text-xs text-ink-2">Latest photo sessions and export actions</p>
+              <h2 className="font-display text-[20px] text-[var(--ink)]">Recent Box Office Activity</h2>
+              <p className="font-body text-[12px] text-[var(--muted)]">Latest photo sessions and export actions</p>
             </div>
             <div className="overflow-auto">
               <table className="w-full min-w-[640px] text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-brass/40 text-ink-2">
-                    <th className="font-body text-[11px] uppercase tracking-[0.14em] font-semibold py-2 pr-3">Session ID</th>
-                    <th className="font-body text-[11px] uppercase tracking-[0.14em] font-semibold py-2 pr-3">Template Used</th>
-                    <th className="font-body text-[11px] uppercase tracking-[0.14em] font-semibold py-2 pr-3">Filter Selected</th>
-                    <th className="font-body text-[11px] uppercase tracking-[0.14em] font-semibold py-2 pr-3">Export Method</th>
-                    <th className="font-body text-[11px] uppercase tracking-[0.14em] font-semibold py-2">Timestamp</th>
+                  <tr className="border-b border-[var(--ink)] text-[var(--muted)]">
+                    <th className="font-body text-[11px] uppercase tracking-[0.1em] font-semibold py-2 pr-3">Session ID</th>
+                    <th className="font-body text-[11px] uppercase tracking-[0.1em] font-semibold py-2 pr-3">Template Used</th>
+                    <th className="font-body text-[11px] uppercase tracking-[0.1em] font-semibold py-2 pr-3">Filter Selected</th>
+                    <th className="font-body text-[11px] uppercase tracking-[0.1em] font-semibold py-2 pr-3">Export Method</th>
+                    <th className="font-body text-[11px] uppercase tracking-[0.1em] font-semibold py-2">Timestamp</th>
                   </tr>
                 </thead>
                 <tbody>
                   {analytics.activity.length === 0 ? (
-                    <tr><td colSpan={5} className="py-3 font-body text-sm text-ink-2">{tracked ? "Belum ada aktivitas pada rentang ini." : "Belum ada aktivitas. Pencatatan otomatis berjalan setelah migrasi booth_events diterapkan."}</td></tr>
+                    <tr><td colSpan={5} className="py-3 font-body text-[14px] text-[var(--muted)]">{tracked ? "Belum ada aktivitas pada rentang ini." : "Belum ada aktivitas. Pencatatan otomatis berjalan setelah migrasi booth_events diterapkan."}</td></tr>
                   ) : analytics.activity.map((a) => (
-                    <tr key={`${a.id}-${a.timestamp}`} className="border-b border-brass/20 last:border-b-0">
-                      <td className="py-2.5 pr-3 font-mono text-xs text-gold/90">{a.id}</td>
-                      <td className="py-2.5 pr-3 font-body text-sm text-ink">{a.templateName}</td>
-                      <td className="py-2.5 pr-3 font-body text-sm text-ink-2">{a.filter}</td>
+                    <tr key={`${a.id}-${a.timestamp}`} className="border-b border-[var(--ink)]/50 last:border-b-0">
+                      <td className="py-2.5 pr-3 font-mono text-[11px] text-[var(--ink)] font-medium">{a.id}</td>
+                      <td className="py-2.5 pr-3 font-body text-[14px] text-[var(--ink)]">{a.templateName}</td>
+                      <td className="py-2.5 pr-3 font-body text-[14px] text-[var(--muted)]">{a.filter}</td>
                       <td className="py-2.5 pr-3">
-                        <span className={`inline-flex px-2 py-0.5 border font-mono text-[11px] ${a.exportMethod === "Download" || a.exportMethod === "Share" ? "border-gold/50 text-gold" : "border-brass/50 text-ink-2"}`}>{a.exportMethod}</span>
+                        <Badge variant={a.exportMethod === "Download" || a.exportMethod === "Share" ? "primary" : "secondary"}>{a.exportMethod}</Badge>
                       </td>
-                      <td className="py-2.5 font-mono text-xs text-ink-2">{a.timestamp}</td>
+                      <td className="py-2.5 font-mono text-[11px] text-[var(--muted)]">{a.timestamp}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          </div>
+          </Card>
         </section>
       </div>
     </main>
-  );
-}
-
-function formatNum(n: number) {
-  return n.toLocaleString("en-GB");
-}
-
-function TrendBadge({ value }: { value: number }) {
-  const up = value >= 0;
-  return (
-    <span className={`inline-flex items-center font-mono text-xs px-1.5 py-0.5 border ${up ? "text-gold border-gold/40" : "text-ink-2 border-brass/40"}`}>
-      {up ? "▲" : "▼"} {Math.abs(value)}%
-    </span>
-  );
-}
-
-function KpiCard({ title, value, note, sub, valueClass = "text-2xl sm:text-3xl" }: { title: string; value: string; note?: React.ReactNode; sub?: string; valueClass?: string }) {
-  return (
-    <div className="relative border border-brass/60 bg-paper-2/40 p-[1px]">
-      <div className="border border-brass/25 p-4 flex flex-col gap-2 h-full">
-        <p className="font-body text-xs uppercase tracking-[0.14em] text-ink-2">{title}</p>
-        <p className={`font-display font-semibold text-ink ${valueClass}`}>{value}</p>
-        {note && <div>{note}</div>}
-        {sub && <p className="font-body text-xs text-ink-2 mt-auto">{sub}</p>}
-      </div>
-    </div>
-  );
-}
-
-function LegendDot({ color, label }: { color: string; label: string }) {
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: color, boxShadow: `0 0 0 1px rgba(244,239,230,0.15)` }} />
-      {label}
-    </span>
   );
 }
 
@@ -477,12 +424,12 @@ function TrendChart({ data }: { data: TrendPoint[] }) {
       <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-auto block" role="img" aria-label="Traffic and session trends chart">
         <defs>
           <linearGradient id="gradVisitors" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#D4AF37" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="#D4AF37" stopOpacity="0.02" />
+            <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.24" />
+            <stop offset="100%" stopColor="var(--primary)" stopOpacity="0.02" />
           </linearGradient>
           <linearGradient id="gradSessions" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#781D2B" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#781D2B" stopOpacity="0.03" />
+            <stop offset="0%" stopColor="var(--muted)" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="var(--muted)" stopOpacity="0.02" />
           </linearGradient>
         </defs>
 
@@ -490,27 +437,27 @@ function TrendChart({ data }: { data: TrendPoint[] }) {
           const yy = y(tv);
           return (
             <g key={tv}>
-              <line x1={padL} y1={yy} x2={w - padR} y2={yy} stroke="#C5A059" strokeOpacity="0.15" strokeWidth="1" />
-              <text x={padL - 6} y={yy + 4} textAnchor="end" fontSize="10" fill="#B8AFA6" fontFamily="ui-monospace, monospace">{tv}</text>
+              <line x1={padL} y1={yy} x2={w - padR} y2={yy} stroke="var(--ink)" strokeOpacity="0.45" strokeWidth="1" />
+              <text x={padL - 6} y={yy + 4} textAnchor="end" fontSize="10" fill="var(--muted)" fontFamily="ui-monospace, monospace">{tv}</text>
             </g>
           );
         })}
 
         <path d={area("visitors")} fill="url(#gradVisitors)" />
         <path d={area("sessions")} fill="url(#gradSessions)" />
-        <path d={line("visitors")} fill="none" stroke="#D4AF37" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />
-        <path d={line("sessions")} fill="none" stroke="#781D2B" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={line("visitors")} fill="none" stroke="var(--primary)" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={line("sessions")} fill="none" stroke="var(--muted)" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />
 
         {data.map((d, i) => (
           <g key={`${d.label}-${i}`}>
-            <circle cx={x(i)} cy={y(d.visitors)} r="3" fill="#D4AF37" stroke="#120D10" strokeWidth="1">
+            <circle cx={x(i)} cy={y(d.visitors)} r="3.5" fill="var(--primary)" stroke="var(--surface)" strokeWidth="1.2">
               <title>{`${d.label}: ${d.visitors} visitors`}</title>
             </circle>
-            <circle cx={x(i)} cy={y(d.sessions)} r="3" fill="#781D2B" stroke="#F4EFE6" strokeWidth="0.8">
+            <circle cx={x(i)} cy={y(d.sessions)} r="3.5" fill="var(--muted)" stroke="var(--surface)" strokeWidth="1.2">
               <title>{`${d.label}: ${d.sessions} sessions`}</title>
             </circle>
             {i % xStep === 0 && (
-              <text x={x(i)} y={h - 8} textAnchor="middle" fontSize="10" fill="#B8AFA6" fontFamily="ui-monospace, monospace">{d.label}</text>
+              <text x={x(i)} y={h - 8} textAnchor="middle" fontSize="10" fill="var(--muted)" fontFamily="ui-monospace, monospace">{d.label}</text>
             )}
           </g>
         ))}

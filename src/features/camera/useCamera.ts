@@ -167,7 +167,24 @@ const openStream = useCallback(async (request: CameraRequest, features: CameraFe
   }, []);
 
   const setFeatures = useCallback((f: CameraFeatures) => {
-    setFeaturesState(prev => ({ ...prev, ...f }));
+    setFeaturesState(prev => {
+      const next = { ...prev, ...f };
+      const track = streamRef.current?.getVideoTracks?.()[0];
+      if (track && typeof track.applyConstraints === "function") {
+        const caps = typeof track.getCapabilities === "function"
+          ? (track.getCapabilities() as MediaTrackCapabilities & { torch?: boolean; exposureCompensation?: { max?: number } })
+          : undefined;
+        const adv: Record<string, unknown> = {};
+        if (caps?.torch) adv.torch = Boolean(next.lowLight);
+        if (caps?.exposureCompensation) {
+          adv.exposureCompensation = next.lowLight ? Math.min(1.5, caps.exposureCompensation.max ?? 1.0) : 0;
+        }
+        if (Object.keys(adv).length > 0) {
+          void track.applyConstraints({ advanced: [adv as MediaTrackConstraintSet] }).catch(() => { /* ignore */ });
+        }
+      }
+      return next;
+    });
   }, []);
 
   const start = useCallback(async (request?: CameraRequest, features?: CameraFeatures) => {

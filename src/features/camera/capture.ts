@@ -4,8 +4,10 @@
 export type CaptureOptions = {
   /** Cerminkan hasil secara horizontal, mengikuti tampilan preview saat jepret ditekan */
   mirror?: boolean;
-  /** Terapkan beauty filter "flawless" (smoothing + brightening) */
+  /** Terapkan beauty filter "flawless" (soft-glow skin smoothing + brightening) */
   flawless?: boolean;
+  /** Terapkan boost cahaya untuk kondisi gelap (shadow/gamma lift) */
+  lowLight?: boolean;
 };
 
 /**
@@ -136,8 +138,15 @@ export async function captureFrame(
   const resultWidth = Math.round(cropWidth * scale);
   const resultHeight = Math.round(cropHeight * scale);
 
+  const needsFilter = Boolean(options.flawless || options.lowLight);
+
   if (scale === 1 && resultWidth === cropWidth && resultHeight === cropHeight) {
-    // Tidak perlu skala, langsung buat ImageBitmap dari canvas crop
+    if (needsFilter) {
+      await applyPhotoFilters(cropCanvas, cropCtx, {
+        flawless: Boolean(options.flawless),
+        lowLight: Boolean(options.lowLight),
+      });
+    }
     return await createImageBitmap(cropCanvas);
   }
 
@@ -153,50 +162,61 @@ export async function captureFrame(
   // Gambar canvas crop ke canvas hasil dengan skala
   resultCtx.drawImage(cropCanvas, 0, 0, resultWidth, resultHeight);
 
-  // Terapkan flawless beauty filter jika diminta
-  if (options.flawless) {
-    await applyFlawlessFilter(resultCanvas, resultCtx);
+  if (needsFilter) {
+    await applyPhotoFilters(resultCanvas, resultCtx, {
+      flawless: Boolean(options.flawless),
+      lowLight: Boolean(options.lowLight),
+    });
   }
 
   return await createImageBitmap(resultCanvas);
 }
 
 /**
- * Terapkan beauty filter "flawless" ke canvas.
- * - Brightening: tingkatkan brightness ~10%
- * - Contrast boost: slight increase
- * - Saturation boost: slight increase
- * - Smoothing: subtle blur via filter
+ * Terapkan filter foto (lowLight gamma/shadow lift & flawless soft-glow skin smoothing).
  */
-async function applyFlawlessFilter(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D): Promise<void> {
+async function applyPhotoFilters(
+  canvas: HTMLCanvasElement,
+  ctx: CanvasRenderingContext2D,
+  opts: { flawless: boolean; lowLight: boolean }
+): Promise<void> {
   const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const data = imageData.data;
 
-  // Stronger values for visible effect
-  const brightnessFactor = 1.2;    // +20% brightness
-  const contrastFactor = 1.15;     // +15% contrast
-  const saturationFactor = 1.25;   // +25% saturation
+  // Precompute LUT (256 entries) untuk lowLight gamma lift agar cepat
+  const gamma = opts.lowLight ? 0.72 : 1.0;
+  const lowLightLift = opts.lowLight ? 10 : 0;
 
   for (let i = 0; i < data.length; i += 4) {
     let r = data[i];
     let g = data[i + 1];
     let b = data[i + 2];
 
-    // Brightness
-    r = Math.min(255, r * brightnessFactor);
-    g = Math.min(255, g * brightnessFactor);
-    b = Math.min(255, b * brightnessFactor);
+    if (opts.lowLight) {
+      r = Math.min(255, Math.pow(r / 255, gamma) * 255 + lowLightLift);
+      g = Math.min(255, Math.pow(g / 255, gamma) * 255 + lowLightLift);
+      b = Math.min(255, Math.pow(b / 255, gamma) * 255 + lowLightLift);
+    }
 
-    // Contrast (around middle gray 128)
-    r = Math.min(255, Math.max(0, (r - 128) * contrastFactor + 128));
-    g = Math.min(255, Math.max(0, (g - 128) * contrastFactor + 128));
-    b = Math.min(255, Math.max(0, (b - 128) * contrastFactor + 128));
+    if (opts.flawless) {
+      // Brightening & subtle warm-clean skin balance
+      r = Math.min(255, r * 1.1 + 6);
+      g = Math.min(255, g * 1.08 + 5);
+      b = Math.min(255, b * 1.06 + 4);
 
-    // Simple saturation boost: push colors away from gray
-    const gray = (r + g + b) / 3;
-    r = Math.min(255, Math.max(0, gray + (r - gray) * saturationFactor));
-    g = Math.min(255, Math.max(0, gray + (g - gray) * saturationFactor));
-    b = Math.min(255, Math.max(0, gray + (b - gray) * saturationFactor));
+      // Gentle contrast around mid-gray
+      const contrast = 1.06;
+      r = Math.min(255, Math.max(0, (r - 128) * contrast + 128));
+      g = Math.min(255, Math.max(0, (g - 128) * contrast + 128));
+      b = Math.min(255, Math.max(0, (b - 128) * contrast + 128));
+
+      // Subtle saturation boost
+      const sat = 1.1;
+      const gray = (r + g + b) / 3;
+      r = Math.min(255, Math.max(0, gray + (r - gray) * sat));
+      g = Math.min(255, Math.max(0, gray + (g - gray) * sat));
+      b = Math.min(255, Math.max(0, gray + (b - gray) * sat));
+    }
 
     data[i] = r;
     data[i + 1] = g;
@@ -205,10 +225,26 @@ async function applyFlawlessFilter(canvas: HTMLCanvasElement, ctx: CanvasRenderi
 
   ctx.putImageData(imageData, 0, 0);
 
-  // Apply stronger Gaussian blur for skin smoothing
-  ctx.filter = "blur(1px)";
-  ctx.drawImage(canvas, 0, 0);
-  ctx.filter = "none";
+  // Soft-glow skin smoothing blend (detail mata/rambut tetap tajam, kulit lebih halus & glowing)
+  if (opts.flawless) {
+    const glowCanvas = document.createElement("canvas");
+    glowCanvas.width = canvas.width;
+    glowCanvas.height = canvas.height;
+    const glowCtx = glowCanvas.getContext("2d");
+    if (glowCtx) {
+      glowCtx.filter = "blur(5px)";
+      glowCtx.drawImage(canvas, 0, 0);
+      glowCtx.filter = "none";
+
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      ctx.drawImage(glowCanvas, 0, 0);
+      ctx.globalAlpha = 0.12;
+      ctx.globalCompositeOperation = "screen";
+      ctx.drawImage(glowCanvas, 0, 0);
+      ctx.restore();
+    }
+  }
 }
 
 /**
@@ -301,7 +337,9 @@ export async function readImageFile(
   const resultHeight = Math.round(cropHeight * scale);
 
   if (scale === 1 && resultWidth === cropWidth && resultHeight === cropHeight) {
-    // Tidak perlu skala, langsung buat ImageBitmap dari canvas crop
+    if (flawless) {
+      await applyPhotoFilters(cropCanvas, cropCtx, { flawless: true, lowLight: false });
+    }
     return await createImageBitmap(cropCanvas);
   }
 
@@ -319,7 +357,7 @@ export async function readImageFile(
 
   // Terapkan flawless beauty filter jika diminta
   if (flawless) {
-    await applyFlawlessFilter(resultCanvas, resultCtx);
+    await applyPhotoFilters(resultCanvas, resultCtx, { flawless: true, lowLight: false });
   }
 
   return await createImageBitmap(resultCanvas);
