@@ -201,46 +201,46 @@ export default function TemplateEditorPage() {
   };
   const onPointerUp = () => setDrag(null);
 
-  if (loading) return <main className="min-h-[100dvh] bg-[var(--bg)] text-[var(--ink)] p-6 font-mono">Memuat...</main>;
-  if (error || !tpl) return <main className="min-h-[100dvh] bg-[var(--bg)] text-[var(--ink)] p-6"><p className="text-[var(--ink)]">{error || "Tidak ditemukan"}</p><Link href="/admin" className="underline text-[var(--muted)] hover:text-[var(--ink)]">Kembali</Link></main>;
+  if (loading) return <main className="min-h-[100dvh] bg-paper text-ink p-6 font-mono">Memuat...</main>;
+  if (error || !tpl) return <main className="min-h-[100dvh] bg-paper text-ink p-6"><p className="text-gold">{error || "Tidak ditemukan"}</p><Link href="/admin" className="underline text-ink-2 hover:text-ink">Kembali</Link></main>;
 
   return (
-    <main className="min-h-[100dvh] bg-[var(--bg)] text-[var(--ink)] flex flex-col">
-      <header className="border-b border-[var(--ink)]/50 p-3 flex items-center justify-between gap-2 flex-wrap bg-[var(--surface)]">
+    <main className="min-h-[100dvh] bg-paper text-ink flex flex-col">
+      <header className="border-b border-brass/50 p-3 flex items-center justify-between gap-2 flex-wrap bg-paper-2/40">
         <div className="flex items-center gap-3">
-          <Link href="/admin" className="font-body text-xs uppercase tracking-[0.14em] text-[var(--muted)] underline underline-offset-4 hover:text-[var(--ink)]">Daftar</Link>
-          <h1 className="font-display text-xl font-semibold text-[var(--ink)]">Editor</h1>
-          {dirty && <span className="font-mono text-xs text-[var(--ink)]">Belum disimpan</span>}
+          <Link href="/admin" className="font-body text-xs uppercase tracking-[0.14em] text-ink-2 underline underline-offset-4 hover:text-ink">Daftar</Link>
+          <h1 className="font-display text-xl font-semibold text-gold">Editor</h1>
+          {dirty && <span className="font-mono text-xs text-gold">Belum disimpan</span>}
         </div>
         <div className="flex gap-2 items-center">
-          <label className="font-body text-xs uppercase tracking-[0.12em] text-[var(--muted)] flex items-center gap-2"><input type="checkbox" checked={published} onChange={e=>{setPublished(e.target.checked);markDirty();}} className="accent-[var(--primary)]"/> Publish</label>
+          <label className="font-body text-xs uppercase tracking-[0.12em] text-ink-2 flex items-center gap-2"><input type="checkbox" checked={published} onChange={e=>{setPublished(e.target.checked);markDirty();}} className="accent-[#D4AF37]"/> Publish</label>
           <Button onClick={save} disabled={saving}>{saving?"Menyimpan...":"Simpan"}</Button>
         </div>
       </header>
 
       <div className="flex-1 flex flex-col md:flex-row min-h-0">
         {/* left: slot list */}
-        <aside className="md:w-56 border-b md:border-b-0 md:border-r border-[var(--ink)]/40 p-2 flex flex-col gap-2 overflow-auto bg-[var(--surface)]">
-          <div className="flex justify-between items-center"><span className="font-body text-xs uppercase tracking-[0.12em] text-[var(--muted)]">Slot (urutan)</span><button onClick={addSlot} className="border border-[var(--ink)] px-2 text-sm text-[var(--ink)] hover:bg-[var(--surface)]">+</button></div>
+        <aside className="md:w-56 border-b md:border-b-0 md:border-r border-brass/40 p-2 flex flex-col gap-2 overflow-auto bg-paper-2/20">
+          <div className="flex justify-between items-center"><span className="font-body text-xs uppercase tracking-[0.12em] text-ink-2">Slot (urutan)</span><button onClick={addSlot} className="border border-brass px-2 text-sm text-gold hover:bg-paper-2">+</button></div>
           {slots.map((s,i)=> (
-            <div key={i} className={`border p-1 text-xs font-mono flex flex-col gap-1 cursor-pointer ${i===selected?"border-[var(--ink)] bg-[var(--surface)]":"border-[var(--ink)]/40 bg-[var(--bg)] text-[var(--muted)] hover:border-[var(--ink)]"}`} onClick={()=>setSelected(i)}>
-              <div className="flex justify-between text-[var(--ink)]"><span>#{i+1}</span><span>{s.w}x{s.h}</span></div>
-              <div className="flex gap-1 flex-wrap text-[var(--muted)]">
-                <button onClick={(e)=>{e.stopPropagation();moveSlotOrder(i,-1);}} className="underline hover:text-[var(--ink)]">Naik</button>
-                <button onClick={(e)=>{e.stopPropagation();moveSlotOrder(i,1);}} className="underline hover:text-[var(--ink)]">Turun</button>
-                <button onClick={(e)=>{e.stopPropagation();duplicateSlot(i);}} className="underline hover:text-[var(--ink)]">Ganda</button>
-                <button onClick={(e)=>{e.stopPropagation();deleteSlot(i);}} className="underline hover:text-[var(--ink)]">Hapus</button>
+            <div key={i} className={`border p-1 text-xs font-mono flex flex-col gap-1 cursor-pointer ${i===selected?"border-gold bg-paper-2":"border-brass/40 bg-paper text-ink-2 hover:border-brass"}`} onClick={()=>setSelected(i)}>
+              <div className="flex justify-between text-ink"><span>#{i+1}</span><span>{s.w}x{s.h}</span></div>
+              <div className="flex gap-1 flex-wrap text-ink-2">
+                <button onClick={(e)=>{e.stopPropagation();moveSlotOrder(i,-1);}} className="underline hover:text-ink">Naik</button>
+                <button onClick={(e)=>{e.stopPropagation();moveSlotOrder(i,1);}} className="underline hover:text-ink">Turun</button>
+                <button onClick={(e)=>{e.stopPropagation();duplicateSlot(i);}} className="underline hover:text-ink">Ganda</button>
+                <button onClick={(e)=>{e.stopPropagation();deleteSlot(i);}} className="underline hover:text-gold">Hapus</button>
               </div>
             </div>
           ))}
         </aside>
 
         {/* center: canvas */}
-        <section className="flex-1 bg-[var(--ink)] relative overflow-hidden min-h-[320px]" onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerLeave={onPointerUp}>
+        <section className="flex-1 bg-[#0F0F12] relative overflow-hidden min-h-[320px]" onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerLeave={onPointerUp}>
           <div className="absolute top-2 left-2 z-10 flex gap-2 font-mono text-xs">
-            <button className="border border-[var(--ink)] bg-[var(--surface)] text-[var(--ink)] px-2" onClick={()=>setZoom(z=>Math.min(2,z+0.1))}>+</button>
-            <button className="border border-[var(--ink)] bg-[var(--surface)] text-[var(--ink)] px-2" onClick={()=>setZoom(z=>Math.max(0.1,z-0.1))}>-</button>
-            <span className="bg-[var(--surface)] text-[var(--ink)] px-2 border border-[var(--ink)]">{Math.round(zoom*100)}%</span>
+            <button className="border border-brass bg-paper-2 text-ink px-2" onClick={()=>setZoom(z=>Math.min(2,z+0.1))}>+</button>
+            <button className="border border-brass bg-paper-2 text-ink px-2" onClick={()=>setZoom(z=>Math.max(0.1,z-0.1))}>-</button>
+            <span className="bg-paper-2 text-ink px-2 border border-brass">{Math.round(zoom*100)}%</span>
           </div>
           <div className="w-full h-full overflow-auto" onPointerDown={onBgPointerDown}>
             <div data-tpl-canvas className="relative origin-top-left" style={{
@@ -271,11 +271,11 @@ export default function TemplateEditorPage() {
                   style={{
                     left: s.x, top: s.y, width: s.w, height: s.h, transform: `rotate(${s.rotate}deg)`,
                     boxSizing: "border-box",
-                    border: active ? "3px solid var(--primary)" : "3px dashed var(--secondary)",
+                    border: active ? "3px solid #D4AF37" : "3px dashed #00E5FF",
                     boxShadow: active
-                      ? "0 0 0 2px var(--ink), 0 0 0 5px var(--primary)"
-                      : "0 0 0 2px var(--ink), 0 0 0 5px var(--secondary)",
-                    background: active ? "var(--primary-soft)" : "var(--surface)",
+                      ? "0 0 0 2px rgba(0,0,0,0.9), 0 0 0 5px rgba(212,175,55,0.9), 0 0 14px rgba(212,175,55,0.45)"
+                      : "0 0 0 2px rgba(0,0,0,0.95), 0 0 0 5px rgba(255,255,255,0.9)",
+                    background: active ? "rgba(212,175,55,0.08)" : "rgba(0,229,255,0.06)",
                   }}>
                   <span
                     className="absolute -top-6 -left-1 font-mono text-[11px] font-semibold px-1.5 py-0.5"
@@ -304,38 +304,38 @@ export default function TemplateEditorPage() {
         </section>
 
         {/* right: props */}
-        <aside className="md:w-64 border-t md:border-t-0 md:border-l border-[var(--ink)]/40 p-3 flex flex-col gap-3 overflow-auto bg-[var(--surface)]">
-          <label className="flex flex-col gap-1 font-body text-xs uppercase tracking-[0.12em] text-[var(--muted)]">Nama<input value={name} onChange={e=>{setName(e.target.value);markDirty();}} className="border border-[var(--ink)] bg-[var(--bg)] px-2 py-1 font-body text-sm text-[var(--ink)]"/></label>
-          <label className="flex flex-col gap-1 font-body text-xs uppercase tracking-[0.12em] text-[var(--muted)]">Background<input value={background} onChange={e=>{setBackground(e.target.value);markDirty();}} className="border border-[var(--ink)] bg-[var(--bg)] px-2 py-1 font-mono text-sm text-[var(--ink)]"/></label>
-          <label className="flex flex-col gap-1 font-body text-xs uppercase tracking-[0.12em] text-[var(--muted)]">Bleed (px)
-            <input type="number" min={0} value={bleed} onChange={e=>{setBleedState(Math.max(0, Number(e.target.value)||0));markDirty();}} className="border border-[var(--ink)] bg-[var(--bg)] px-2 py-1 font-mono text-sm text-[var(--ink)]"/>
+        <aside className="md:w-64 border-t md:border-t-0 md:border-l border-brass/40 p-3 flex flex-col gap-3 overflow-auto bg-paper-2/20">
+          <label className="flex flex-col gap-1 font-body text-xs uppercase tracking-[0.12em] text-ink-2">Nama<input value={name} onChange={e=>{setName(e.target.value);markDirty();}} className="border border-brass bg-paper px-2 py-1 font-body text-sm text-ink"/></label>
+          <label className="flex flex-col gap-1 font-body text-xs uppercase tracking-[0.12em] text-ink-2">Background<input value={background} onChange={e=>{setBackground(e.target.value);markDirty();}} className="border border-brass bg-paper px-2 py-1 font-mono text-sm text-ink"/></label>
+          <label className="flex flex-col gap-1 font-body text-xs uppercase tracking-[0.12em] text-ink-2">Bleed (px)
+            <input type="number" min={0} value={bleed} onChange={e=>{setBleedState(Math.max(0, Number(e.target.value)||0));markDirty();}} className="border border-brass bg-paper px-2 py-1 font-mono text-sm text-ink"/>
           </label>
-          <label className="flex flex-col gap-1 font-body text-xs uppercase tracking-[0.12em] text-[var(--muted)]">Posisi foto
+          <label className="flex flex-col gap-1 font-body text-xs uppercase tracking-[0.12em] text-ink-2">Posisi foto
             <select
               value={photoPosition}
               onChange={e=>{setPhotoPosition(e.target.value === "front" ? "front" : "behind");markDirty();}}
-              className="border border-[var(--ink)] bg-[var(--bg)] px-2 py-1 font-body text-sm text-[var(--ink)]"
+              className="border border-brass bg-paper px-2 py-1 font-body text-sm text-ink"
             >
               <option value="behind">Di Belakang Frame</option>
               <option value="front">Di Depan Frame</option>
             </select>
           </label>
           <div className="flex flex-col gap-2">
-            <button onClick={autoDetect} className="border border-[var(--ink)] px-2 py-2 font-body text-xs uppercase tracking-[0.12em] text-[var(--ink)] bg-[var(--surface)] hover:border-[var(--ink)]">Deteksi otomatis</button>
+            <button onClick={autoDetect} className="border border-brass px-2 py-2 font-body text-xs uppercase tracking-[0.12em] text-ink bg-paper-2 hover:border-gold">Deteksi otomatis</button>
           </div>
-          <label className="flex items-center gap-2 font-body text-xs text-[var(--muted)]"><input type="checkbox" checked={previewDummy} onChange={e=>setPreviewDummy(e.target.checked)} className="accent-[var(--primary)]" /> Preview foto dummy</label>
-          <label className="flex items-center gap-2 font-body text-xs text-[var(--muted)]"><input type="checkbox" checked={showWithoutPhotos} onChange={e=>setShowWithoutPhotos(e.target.checked)} className="accent-[var(--primary)]" /> Lihat tanpa foto</label>
+          <label className="flex items-center gap-2 font-body text-xs text-ink-2"><input type="checkbox" checked={previewDummy} onChange={e=>setPreviewDummy(e.target.checked)} className="accent-[#D4AF37]" /> Preview foto dummy</label>
+          <label className="flex items-center gap-2 font-body text-xs text-ink-2"><input type="checkbox" checked={showWithoutPhotos} onChange={e=>setShowWithoutPhotos(e.target.checked)} className="accent-[#D4AF37]" /> Lihat tanpa foto</label>
           {selected!=null && slots[selected] && (
-            <div className="border-t border-dashed border-[var(--ink)]/40 pt-2 flex flex-col gap-2">
-              <span className="font-body text-xs uppercase tracking-[0.12em] text-[var(--ink)] font-semibold">Slot #{selected+1}</span>
+            <div className="border-t border-dashed border-brass/40 pt-2 flex flex-col gap-2">
+              <span className="font-body text-xs uppercase tracking-[0.12em] text-gold font-semibold">Slot #{selected+1}</span>
               {(["x","y","w","h","rotate","radius"] as const).map(k => (
-                <label key={k} className="flex items-center gap-2 font-mono text-xs text-[var(--muted)]"><span className="w-12 uppercase text-[var(--ink)]">{k}</span>
-                  <input type="number" min={k==="radius"?0:undefined} value={slots[selected][k] ?? 0} onChange={e=>updateSlot(selected,{[k]: Number(e.target.value)} as Partial<Slot>)} className="border border-[var(--ink)] bg-[var(--bg)] text-[var(--ink)] px-2 py-1 w-full" />
+                <label key={k} className="flex items-center gap-2 font-mono text-xs text-ink-2"><span className="w-12 uppercase text-ink">{k}</span>
+                  <input type="number" min={k==="radius"?0:undefined} value={slots[selected][k] ?? 0} onChange={e=>updateSlot(selected,{[k]: Number(e.target.value)} as Partial<Slot>)} className="border border-brass bg-paper text-ink px-2 py-1 w-full" />
                 </label>
               ))}
             </div>
           )}
-          <p className="font-mono text-[11px] text-[var(--muted)]">Geser: panah (Shift=10). Delete hapus. Ctrl+D duplikat. Snap 8px. Posisi foto menentukan layer: Di Belakang Frame untuk PNG berlubang, Di Depan Frame untuk template solid tanpa lubang.</p>
+          <p className="font-mono text-[11px] text-ink-2">Geser: panah (Shift=10). Delete hapus. Ctrl+D duplikat. Snap 8px. Posisi foto menentukan layer: Di Belakang Frame untuk PNG berlubang, Di Depan Frame untuk template solid tanpa lubang.</p>
         </aside>
       </div>
     </main>

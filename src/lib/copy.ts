@@ -19,8 +19,6 @@
     slotFilter: "Jumlah foto",
     allFrames: "Semua strip",
     noMatch: "Tidak ada strip yang cocok.",
-    selected: "Dipilih",
-    stripCount: (n: number) => `${n} strip`,
   },
   s2: {
     title: "Sebelum tirai terbuka",
@@ -42,7 +40,8 @@
     auto: "Otomatis",
     manual: "Manual",
     cancel: "Batal",
-    ready: "Siap? Senyum dulu.",    progress: (i: number, n: number) => `Foto ${i} dari ${n}`,
+    ready: "Siap? Senyum dulu.",
+    progress: (i: number, n: number) => `Foto ${i} dari ${n}`,
     frontCamera: "Kamera depan",
     backCamera: "Kamera belakang",
     flipCamera: "Balik kamera",
@@ -73,7 +72,6 @@
   },
   s4: {
     download: "Unduh",
-    print: "Cetak",
     share: "Bagikan",
     qrShare: "QR Share",
     qrTitle: "QR Download",
@@ -98,18 +96,11 @@
     retry: "Coba lagi",
     close: "Tutup",
     loading: "Menyiapkan...",
-    marqueePause: "Jeda pita berjalan",
-    marqueeResume: "Lanjutkan pita berjalan",
   },
   idle: {
     title: "Sesi tidak aktif",
     body: "Foto akan dihapus 1 menit lagi kalau tidak ada aktivitas.",
     continue: "Lanjutkan sesi",
-  },
-  decor: {
-    snap: "SNAP!",
-    scoreboardLabel: "TANGGAL",
-    stickers: ["SMILE", "BEST DAY", "TAKE 1", "SUNNY DAY", "GOOD VIBES"],
   },
   privasi: {
     title: "Privasi",

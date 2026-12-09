@@ -29,7 +29,7 @@ export default async function RootLayout({
       lang="id"
       className={`${fontDisplay.variable} ${fontBody.variable} ${fontMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[var(--bg)] text-[var(--ink)] font-body">
+      <body className="min-h-full flex flex-col bg-paper text-ink font-body">
         {children}
       </body>
     </html>

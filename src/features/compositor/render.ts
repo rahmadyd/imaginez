@@ -97,6 +97,13 @@ export function renderStrip(
     drawOverlay();
   }
 
+  const inset = Math.max(6, Math.round(Math.min(template.canvas.w, template.canvas.h) * 0.012));
+  ctx.save();
+  ctx.strokeStyle = "#C5A059";
+  ctx.lineWidth = Math.max(2, Math.round(Math.min(template.canvas.w, template.canvas.h) * 0.003));
+  ctx.strokeRect(inset, inset, template.canvas.w - inset * 2, template.canvas.h - inset * 2);
+  ctx.restore();
+
   return canvas;
 }
 

@@ -1,25 +1,22 @@
-import { Archivo_Black, DM_Sans, Space_Mono } from "next/font/google";
+import { Playfair_Display, Plus_Jakarta_Sans, IBM_Plex_Mono } from "next/font/google";
 
-/* Nama variabel memakai awalan --font-face-* agar tidak bentrok dengan
-   namespace font Tailwind (--font-display/--font-body/--font-mono). */
-
-export const fontDisplay = Archivo_Black({
-  variable: "--font-face-display",
+export const fontDisplay = Playfair_Display({
+  variable: "--font-display-serif",
   subsets: ["latin"],
   display: "swap",
-  weight: "400",
+  weight: ["400", "600", "700"],
 });
 
-export const fontBody = DM_Sans({
-  variable: "--font-face-body",
+export const fontBody = Plus_Jakarta_Sans({
+  variable: "--font-body-sans",
   subsets: ["latin"],
   display: "swap",
   weight: ["400", "500", "600"],
 });
 
-export const fontMono = Space_Mono({
-  variable: "--font-face-mono",
+export const fontMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
   subsets: ["latin"],
   display: "swap",
-  weight: ["400", "700"],
+  weight: ["400", "500"],
 });

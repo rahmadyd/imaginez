@@ -2,7 +2,8 @@
 
 import { useRef } from "react";
 import { copy } from "@/lib/copy";
-import { Button, Card, Divider, Badge, CameraIcon, GalleryIcon, AlertIcon } from "@/components/ornaments/TheatreOrnaments";
+import { Button } from "./Button";
+import { Sunburst, GrainOverlay, TheatreDivider, FiligreeCorners } from "@/components/ornaments/TheatreOrnaments";
 
 type Props = {
   onAllow: () => void;
@@ -19,111 +20,66 @@ export function PermissionScreen({ onAllow, onGalleryFiles, error, onRetry, hint
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   return (
-    <main className="min-h-[100dvh] p-6 flex flex-col items-center justify-center bg-[var(--bg)]">
-      <Card variant="default" className="w-full max-w-[480px] p-8" style={{ borderRadius: "var(--radius-lg)" }}>
-        <div className="flex flex-col items-center gap-6 text-center">
-          {/* Header */}
-          <div className="flex flex-col items-center gap-3">
-            <div className="relative w-16 h-16 rounded-[var(--radius-lg)] flex items-center justify-center" style={{ background: "var(--primary)", border: "var(--border)" }}>
-              <CameraIcon size={28} strokeWidth={2.5} className="text-white" />
+    <div className="min-h-[100dvh] bg-paper text-ink flex flex-col items-center justify-center p-6 relative overflow-hidden">
+      <Sunburst className="opacity-60" />
+      <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 50% 40% at 50% 50%, rgba(212,175,55,0.08) 0%, transparent 70%)" }} />
+      <GrainOverlay />
+      <div className="relative w-full max-w-[460px] border border-brass p-[2px] bg-paper-2/40">
+        <FiligreeCorners size={30} inset="inset-1" />
+        <div className="border border-brass/40 p-6 flex flex-col gap-4 relative">
+          <div className="flex items-center gap-3 pb-3">
+            <div className="w-11 h-11 border border-brass flex items-center justify-center text-gold bg-paper/40">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="6" width="14" height="12"/><path d="M17 9l4-2v10l-4-2"/></svg>
             </div>
-            <Badge variant="secondary">CAMERA ACCESS</Badge>
-            <h1 className="font-display" style={{ fontSize: "clamp(24px, 5vw, 36px)" }}>
-              {copy.s2.title}
-            </h1>
+            <h1 className="font-display text-2xl font-semibold text-gold">{copy.s2.title}</h1>
           </div>
-
-          <Divider className="w-full" />
-
-          {/* Privacy lines */}
-          <div className="flex flex-col gap-3 w-full">
-            {[copy.s2.line1, copy.s2.line2, copy.s2.line3].map((text, i) => (
-              <div key={i} className="flex items-start gap-3 p-3 rounded-[var(--radius)]" style={{ background: "var(--surface)", border: "var(--border)" }}>
-                <span
-                  className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center font-mono text-[12px]"
-                  style={{ background: "var(--ink)", color: "var(--white)" }}
-                  aria-hidden
-                >
-                  {i + 1}
-                </span>
-                <p className="font-body text-[14px] leading-relaxed text-[var(--ink)]" style={{ flex: 1 }}>{text}</p>
-              </div>
-            ))}
-
-            {/* Hint */}
-            {hint && (
-              <div className="p-3 rounded-[var(--radius)]" style={{ background: "var(--accent-soft)", border: "var(--border)", borderColor: "var(--accent)" }}>
-                <div className="flex items-start gap-2">
-                  <AlertIcon size={18} strokeWidth={2.5} className="text-[var(--ink)] mt-0.5" />
-                  <p className="font-body text-[13px] text-[var(--ink)]">{hint}</p>
-                </div>
-              </div>
-            )}
-
-            {/* Error */}
-            {error && (
-              <div className="p-4 rounded-[var(--radius)]" style={{ background: "var(--error-soft)", border: "var(--border)", borderColor: "var(--error)" }}>
-                <div className="flex items-start gap-2">
-                  <AlertIcon size={20} strokeWidth={2.5} className="text-[var(--error)]" />
-                  <p className="font-body text-[14px] text-[var(--error)]">{error}</p>
-                </div>
-                {error === copy.s2.denied && (
-                  <p className="font-body text-[13px] text-[var(--muted)] mt-2">{copy.s2.deniedHelp}</p>
-                )}
-              </div>
-            )}
-
-            {/* Gallery Error */}
-            {galleryError && (
-              <div className="p-3 rounded-[var(--radius)]" style={{ background: "var(--error-soft)", border: "2.5px dashed var(--error)" }}>
-                <p className="font-mono text-[11px] text-[var(--error)]">{galleryError}</p>
-              </div>
-            )}
-
-            {/* Actions */}
-            <div className="flex flex-col gap-3 w-full mt-2">
-              {error ? (
-                <>
-                  <Button onClick={onRetry} variant="primary" className="w-full">
-                    {copy.s2.tryAgain}
-                  </Button>
-                  {altActionLabel && onAltAction && (
-                    <Button onClick={onAltAction} variant="secondary" className="w-full">
-                      {altActionLabel}
-                    </Button>
-                  )}
-                </>
-              ) : (
-                <Button onClick={onAllow} variant="primary" className="w-full" style={{ height: "56px" }}>
-                  {copy.s2.allow}
-                </Button>
+          <TheatreDivider />
+          <div className="font-body text-sm leading-relaxed flex flex-col gap-1 text-ink-2">
+            <p>{copy.s2.line1}</p>
+            <p>{copy.s2.line2}</p>
+            <p>{copy.s2.line3}</p>
+          </div>
+          {hint && <p className="font-mono text-xs text-ink-2">{hint}</p>}
+          {error && (
+            <div className="border border-brass/60 bg-paper p-3 text-sm">
+              <p className="font-semibold text-gold">{error}</p>
+              {error === copy.s2.denied && (
+                <p className="mt-1 text-ink-2">{copy.s2.deniedHelp}</p>
               )}
-              
-              <button
-                onClick={() => fileRef.current?.click()}
-                className="font-body text-[13px] text-[var(--muted)] hover:text-[var(--ink)] transition-colors w-full py-3 flex items-center justify-center gap-2 min-h-[44px]"
-              >
-                <GalleryIcon size={16} strokeWidth={2.5} />
-                <span>{copy.s2.gallery}</span>
-              </button>
-              
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/*"
-                multiple
-                className="hidden"
-                aria-label={copy.s2.gallery}
-                onChange={(e) => {
-                  const files = e.target.files ? Array.from(e.target.files) : [];
-                  e.target.value = "";
-                  if (files.length) onGalleryFiles(files);
-                }}
-              />
             </div>
+          )}
+          <div className="flex flex-col gap-2 mt-2">
+            {error ? (
+              <>
+                <Button onClick={onRetry}>{copy.s2.tryAgain}</Button>
+                {altActionLabel && onAltAction && <Button variant="secondary" onClick={onAltAction}>{altActionLabel}</Button>}
+              </>
+            ) : (
+              <Button onClick={onAllow}>{copy.s2.allow}</Button>
+            )}
+            <button
+              onClick={() => fileRef.current?.click()}
+              className="font-body text-xs uppercase tracking-[0.16em] underline underline-offset-4 py-2 text-ink-2 hover:text-ink"
+            >
+              {copy.s2.gallery}
+            </button>
+            {galleryError && <p className="font-mono text-xs text-gold">{galleryError}</p>}
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              aria-label={copy.s2.gallery}
+              onChange={(e) => {
+                const files = e.target.files ? Array.from(e.target.files) : [];
+                e.target.value = "";
+                if (files.length) onGalleryFiles(files);
+              }}
+            />
           </div>
         </div>
-      </Card>
-    </main>
+      </div>
+    </div>
   );
 }

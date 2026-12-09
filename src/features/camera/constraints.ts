@@ -11,9 +11,8 @@ export type CameraFeatures = {
 
 export function buildVideoConstraints(
   request: CameraRequest | FacingMode,
-  _features: CameraFeatures = {}
+  features: CameraFeatures = {}
 ): MediaStreamConstraints {
-  void _features;
   const req: CameraRequest =
     typeof request === "string" ? { kind: "facing", facing: request } : request;
   if (req.kind === "device") {
@@ -23,6 +22,10 @@ export function buildVideoConstraints(
         deviceId: { exact: req.deviceId },
         width: { ideal: 1920 },
         height: { ideal: 1080 },
+        ...(features.lowLight && {
+          torch: true,
+          exposureCompensation: { ideal: 1.0 },
+        }),
       },
     };
   }
@@ -35,6 +38,10 @@ export function buildVideoConstraints(
       facingMode: facingConstraint,
       width: { ideal: 1920 },
       height: { ideal: 1080 },
+      ...(features.lowLight && {
+        torch: true,
+        exposureCompensation: { ideal: 1.0 },
+      }),
     },
   };
 }
