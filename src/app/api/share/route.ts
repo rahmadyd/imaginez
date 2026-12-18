@@ -1,7 +1,10 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import type { ShareRecord } from "@/lib/share-store";
+import { NextRequest, NextResponse } from "next/server";
 import { randomToken, sanitizeName } from "@/lib/share";
 import { insertShareRecord, uploadShareObject } from "@/lib/share-store";
-import { isSupabaseConfigured } from "@/lib/db";
+import { purge } from "@/lib/qr-cleanup";
+import { getSupabase, isSupabaseConfigured } from "@/lib/db";
 
 const MAX_BYTES = 12 * 1024 * 1024;
 const TTL_MS = 5 * 60 * 1000;
@@ -19,14 +22,27 @@ export async function POST(req: NextRequest) {
   const buf = Buffer.from(await file.arrayBuffer());
   const id = randomToken(16);
   const ext = file.type === "image/jpeg" ? "jpg" : "png";
-  const storageKey = `shares/${id}.${ext}`;
+  const storageKey = `qr/${id}.${ext}`;
   const expiresAt = new Date(Date.now() + TTL_MS).toISOString();
   const createdAt = new Date().toISOString();
   const contentType = file.type;
 
   try {
+    const { env } = getCloudflareContext();
+    const alarms = (env as unknown as { QR_EXPIRY: {
+      idFromName(name: string): unknown;
+      get(key: unknown): {schedule(record: ShareRecord): Promise<void>};
+    }}).QR_EXPIRY;
+    const record = { id, storage_key: storageKey, content_type: contentType, expires_at: expiresAt, created_at: createdAt };
+    // Reserve cleanup before writing bytes, even if the upload response is lost.
+    await insertShareRecord(record);
+    await alarms.get(alarms.idFromName(id)).schedule(record);
     await uploadShareObject(storageKey, buf, contentType);
-    await insertShareRecord({ id, storage_key: storageKey, content_type: contentType, expires_at: expiresAt, created_at: createdAt });
+    if (Date.now() >= Date.parse(expiresAt)) {
+      // A slow write may have completed after the original alarm.
+      await purge(getSupabase(), record);
+      throw new Error("Expired");
+    }
   } catch {
     return NextResponse.json({ error: "Gagal membuat tautan." }, { status: 500 });
   }

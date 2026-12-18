@@ -76,7 +76,7 @@ export default function AdminPage() {
   const logout = async () => {
     await fetch("/api/admin/logout", { method: "POST" });
     // Navigasi penuh supaya guard admin tidak memakai cache RSC sesi lama.
-    window.location.href = "/login";
+    window.location.replace("/login");
   };
 
   const togglePublish = async (t: AdminTemplate) => {

@@ -1,6 +1,6 @@
 ﻿# imaginez — Web Photobooth
 
-Photobooth berbasis web: pilih template, ambil foto, unduh strip. Foto user diproses sepenuhnya di perangkat (canvas) dan **tidak pernah** dikirim atau disimpan di server.
+Photobooth berbasis web: pilih template, ambil foto, unduh strip. Foto tetap lokal kecuali pengguna mengonfirmasi QR Share. Hanya strip akhir boleh dikirim ke POST /api/share. Akses berakhir setelah 5 menit dan penghapusan otomatis dijadwalkan saat itu.
 
 ## Fitur
 
@@ -71,7 +71,7 @@ docs/           spesifikasi, arsitektur, desain, dan catatan review
 
 ## Privasi & keamanan
 
-- Tidak ada request jaringan yang membawa data foto user, dan tidak ada persistensi foto di browser.
+- Tanpa persetujuan QR tidak ada request jaringan yang membawa data foto user, dan tidak ada persistensi foto di browser.
 - Foto dilepas dari memori saat sesi selesai, idle, `pagehide`, atau saat mulai ulang.
 - Overlay template disajikan same-origin supaya canvas tidak ter-contaminasi (tainted).
 - Admin memakai sesi login server-side; kredensial dan secret tidak disimpan di repo.
@@ -85,3 +85,12 @@ docs/           spesifikasi, arsitektur, desain, dan catatan review
 - `docs/TASKS.md` — daftar pekerjaan dan statusnya.
 - `docs/REVIEW-NOTES.md` — catatan review tiap perubahan UI.
 - `AGENTS.md` — aturan kerja untuk contributor dan agent.
+
+## QR Share di Cloudflare Workers
+
+1. Terapkan migrations/supabase_photo_shares.sql di Supabase sebelum deploy, termasuk pada instalasi lama. Pastikan tidak ada policy Storage yang memberi akses umum ke qr-private.
+2. Atur SUPABASE_URL dan SUPABASE_SECRET_KEY sebagai secret server serta variabel autentikasi di atas. Pertahankan SUPABASE_STORAGE_BUCKET untuk template dan pembersihan shares/ lama.
+3. Jalankan pnpm deploy dari root menggunakan wrangler.toml. Entry worker.js meneruskan fetch ke OpenNext dan menyediakan QR_EXPIRY serta cron tiap menit. Jangan deploy .open-next/worker.js secara langsung. Next dev tanpa binding tidak dapat membuat QR.
+4. Uji dengan strip sintetis. Catat expires_at di photo_shares, jangan buka tautannya. Pastikan objek qr-private dan baris metadata hilang setelah waktu tersebut. Uji tautan kedua sebelum dan sesudah kedaluwarsa (410 atau 404). Periksa kegagalan alarm dan cron di Cloudflare bila masih ada baris kedaluwarsa.
+
+Alarm per strip dijadwalkan sebelum unggah. API menolak akses mulai detik ke-300 meskipun alarm terlambat. Cron memproses hingga 100 baris kedaluwarsa per menit termasuk shares/ lama. Jika Storage gagal, baris tetap tersedia untuk percobaan berikutnya. Periksa objek lama tanpa baris secara terpisah sebelum migrasi.

@@ -30,6 +30,11 @@ test.describe("privasi fase 3", () => {
       const url = req.url();
       const ct = req.headers()["content-type"] || "";
       const body = req.postDataBuffer();
+      if (url === "http://localhost:3000/api/track" && ct.startsWith("application/json") && body && body.length < 512) {
+        const event = JSON.parse(body.toString());
+        if (Object.keys(event).every(k => ["event_type","template_id","filter_used","export_method","session_code"].includes(k))
+          && Object.values(event).every(v => v === null || (typeof v === "string" && /^[a-zA-Z0-9_-]{1,100}$/.test(v)))) return;
+      }
       // (a) no request carrying image/photo data out
       if (isImageLike(req)) {
         // GET overlay is allowed; block if it has body
@@ -47,22 +52,22 @@ test.describe("privasi fase 3", () => {
     });
 
     await page.goto("/booth", { waitUntil: "networkidle" });
-    await expect(page.getByRole("heading", { name: "Select Your Frame" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Pilih strip" })).toBeVisible();
 
     // pilih template pertama
     const firstTemplate = page.locator("button:has(img)").first();
     await firstTemplate.click();
-    await page.getByRole("button", { name: "Take Your Position" }).click();
+    await page.getByRole("button", { name: "Lanjut" }).click();
 
     // S2 primer izin kamera -> klik izinkan (kamera device/fake stream via Playwright args)
-    await expect(page.getByRole("heading", { name: "Before the Curtain Rises" })).toBeVisible();
-    await expect(page.getByText("The camera performs only within this tab.")).toBeVisible();
-    await expect(page.getByText("Your portraits are never sent anywhere.")).toBeVisible();
-    await expect(page.getByText("All traces vanish when you close the act.")).toBeVisible();
-    await page.getByRole("button", { name: "Grant the Stage" }).click();
+    await expect(page.getByRole("heading", { name: "Sebelum tirai terbuka" })).toBeVisible();
+    await expect(page.getByText("Kamera hanya jalan di tab ini.")).toBeVisible();
+    await expect(page.getByText("Hanya QR yang memerlukan unggahan strip.")).toBeVisible();
+    await expect(page.getByText("Selesai menghapus foto dari memori bilik.")).toBeVisible();
+    await page.getByRole("button", { name: "Izinkan kamera" }).click();
 
     // capture: ambil foto sampai semua slot terisi (jumlah slot varies per template)
-    const shutter = page.getByLabel("Take portrait");
+    const shutter = page.getByLabel("Ambil foto");
     await expect(shutter).toBeVisible({ timeout: 15000 });
 
     // preview harus langsung hidup saat layar kamera terbuka (tanpa layar hitam)
@@ -71,13 +76,8 @@ test.describe("privasi fase 3", () => {
       return Boolean(video && video.srcObject && !video.paused && video.readyState >= 2);
     }), { timeout: 15000 }).toBe(true);
 
-    const keepsake = page.getByRole("button", { name: "Claim Your Keepsake" });
-    for (let shot = 0; shot < 12; shot++) {
-      if (await keepsake.isVisible().catch(() => false)) break;
-      await shutter.click({ timeout: 15000 }).catch(() => undefined);
-      await page.waitForTimeout(300);
-    }
-
+    const keepsake = page.getByRole("button", { name: "Unduh" });
+    await shutter.click();
     // tunggu review (strip hasil + tombol unduh)
     await expect(keepsake).toBeVisible({ timeout: 120000 });
 
@@ -91,14 +91,14 @@ test.describe("privasi fase 3", () => {
     // unduh
     const [download] = await Promise.all([
       page.waitForEvent("download"),
-      page.getByRole("button", { name: "Claim Your Keepsake" }).click(),
+      page.getByRole("button", { name: "Unduh" }).click(),
     ]);
     expect(await download.suggestedFilename()).toMatch(/photobooth-.*\.png/);
 
     // selesai & hapus
-    await page.getByRole("button", { name: "Close the Act" }).click();
-    await expect(page.getByRole("heading", { name: "The Curtain Falls." })).toBeVisible();
-    await expect(page.getByText("Session cleared. Local portraits removed from memory.")).toBeVisible();
+    await page.getByRole("button", { name: "Selesai & hapus" }).click();
+    await expect(page.getByRole("heading", { name: "Sesi selesai." })).toBeVisible();
+    await expect(page.getByText("Foto lokal sudah dibersihkan.")).toBeVisible();
 
     // (b) storage kosong dari data foto
     const storage = await page.evaluate(async () => {

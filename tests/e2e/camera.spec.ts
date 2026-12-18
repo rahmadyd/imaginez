@@ -13,11 +13,11 @@ declare global {
 async function openCaptureScreen(page: import("@playwright/test").Page) {
   await page.goto("/booth", { waitUntil: "networkidle" });
   await page.locator("button:has(img)").first().click();
-  await page.getByRole("button", { name: "Take Your Position" }).click();
-  await page.getByRole("button", { name: "Grant the Stage" }).click();
-  await expect(page.getByLabel("Take portrait")).toBeVisible({ timeout: 15000 });
+  await page.getByRole("button", { name: "Lanjut" }).click();
+  await page.getByRole("button", { name: "Izinkan kamera" }).click();
+  await expect(page.getByLabel("Ambil foto")).toBeVisible({ timeout: 15000 });
   // mode manual: satu klik = satu foto, tidak shooting semua slot
-  await page.getByRole("button", { name: "Single Take" }).click();
+  await page.getByRole("button", { name: "Manual" }).click();
 }
 
 function previewTransform(page: import("@playwright/test").Page) {
@@ -64,15 +64,15 @@ test.describe("kamera", () => {
     await expect.poll(previewTransform.bind(null, page)).toContain("-1");
 
     // hasil jepretan ikut cermin (canvas capture memakai scale(-1, 1))
-    await page.getByLabel("Take portrait").click();
+    await page.getByLabel("Ambil foto").click();
     await expect.poll(flipCount.bind(null, page), { timeout: 20000 }).toBeGreaterThan(0);
   });
 
   test("toggle manual mengubah preview dan hasil jepretan", async ({ page }) => {
     await openCaptureScreen(page);
 
-    const selectCamera = page.getByRole("button", { name: "Select camera" });
-    const shutter = page.getByLabel("Take portrait");
+    const selectCamera = page.getByRole("button", { name: "Pilih kamera" });
+    const shutter = page.getByLabel("Ambil foto");
 
     await selectCamera.click();
     const toggle = page.getByRole("checkbox");
@@ -120,8 +120,8 @@ test.describe("kamera", () => {
     // kotak preview persis mengikuti rasio slot template
     expect(preview.aspect).toBeCloseTo(slotAspect, 3);
 
-    await page.getByLabel("Take portrait").click();
-    await expect(page.getByRole("button", { name: "Select camera" })).toBeEnabled({ timeout: 20000 });
+    await page.getByLabel("Ambil foto").click();
+    await expect(page.getByRole("button", { name: "Pilih kamera" })).toBeEnabled({ timeout: 20000 });
 
     const crop = await page.evaluate(() => window.__drawProbe?.[0] ?? null);
     expect(crop).not.toBeNull();

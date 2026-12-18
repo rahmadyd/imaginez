@@ -16,11 +16,11 @@ Jika dokumen bertentangan, prioritasnya: **aturan privasi (ARCHITECTURE §2) > S
 
 ## 2. Ringkasan proyek
 
-Web photobooth. Admin mengunggah template photo strip lewat dashboard. User memilih template, foto, review, unduh. Foto user **tidak pernah** dikirim ke server dan hilang saat sesi selesai.
+Web photobooth. Admin mengunggah template photo strip lewat dashboard. User memilih template, foto, review, unduh. Foto tetap lokal kecuali pengguna mengonfirmasi QR Share. Hanya strip akhir boleh dikirim ke POST /api/share. Akses berakhir setelah 5 menit dan penghapusan otomatis dijadwalkan saat itu.
 
 ## 3. Aturan keras (tidak boleh dilanggar)
 
-1. **Jangan pernah** mengirim data foto user ke jaringan (fetch, XHR, beacon, WebSocket).
+1. Foto tetap lokal kecuali pengguna mengonfirmasi QR Share. Hanya strip akhir boleh dikirim ke POST /api/share. Akses berakhir setelah 5 menit dan penghapusan otomatis dijadwalkan saat itu.
 2. **Jangan pernah** menyimpan foto user atau turunannya di `localStorage`, `sessionStorage`, `IndexedDB`, Cache API, cookie, atau service worker.
 3. **Jangan** memasukkan gambar, dataURL, atau blob URL ke log, error report, atau analitik.
 4. Setiap kode yang memegang foto harus punya jalur pelepasan lewat `wipe()`.
@@ -31,7 +31,7 @@ Web photobooth. Admin mengunggah template photo strip lewat dashboard. User memi
 ## 4. Stack dan perintah
 
 - Next.js (App Router), TypeScript strict, Tailwind, Zod, Zustand, Vitest, Playwright
-- Cloudflare D1 + R2 untuk template
+- Cloudflare Workers + Supabase (Postgres, Auth, Storage)
 
 ```bash
 pnpm install
@@ -83,7 +83,7 @@ Tipe: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`. Satu tugas = satu atau
 
 - Jangan melewati fase atau mengerjakan beberapa fase sekaligus.
 - Jangan "memperbaiki" desain dengan gaya bawaan yang terasa aman.
-- Jangan menambah fitur dari bagian Non-goals SPEC (akun, upload foto user, QR share, dst.).
+- Jangan menambah fitur dari bagian Non-goals SPEC (akun, upload foto mentah, dst.).
 - Jangan menyimpan secret di repo. Gunakan environment/binding.
 - Jangan menonaktifkan CSP atau header keamanan demi kemudahan debugging.
 

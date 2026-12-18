@@ -54,7 +54,9 @@ body {
 }
 
 @keyframes strip-print {
-  0% { transform: translateY(-24px); opacity: 0; }
+  0% { transform: translateY(-100%); }
+  35%, 39% { transform: translateY(-64%); }
+  73%, 76% { transform: translateY(-24%); }
   100% { transform: translateY(0); opacity: 1; }
 }
 
@@ -73,8 +75,23 @@ body {
   animation: countdown-pop var(--t-base) var(--ease-snap);
 }
 
-.anim-strip-print {
-  animation: strip-print 900ms var(--ease-out);
+.strip-printer::before {
+  content: "";
+  display: block;
+  position: relative;
+  z-index: 1;
+  height: var(--printer-slot);
+  background: var(--paper);
+  border-block: var(--printer-lip) solid var(--brass);
+  box-shadow: var(--printer-shadow);
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .strip-printer canvas {
+    animation: strip-print var(--printer-duration) linear both;
+  }
+}
+@media print {
+  .strip-printer::before { display: none; }
 }
 
 .anim-slot-fill {
@@ -85,7 +102,6 @@ body {
   .anim-count {
     animation: fade-in 150ms linear;
   }
-  .anim-strip-print,
   .anim-slot-fill {
     animation: fade-in 150ms linear;
   }
@@ -127,4 +143,3 @@ body {
     margin: 10mm;
   }
 }
-

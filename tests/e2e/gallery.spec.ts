@@ -16,36 +16,56 @@ test.describe("alur galeri", () => {
       };
     });
 
+    let uploads = 0;
+    await page.route("**/api/share", route => {
+      uploads++;
+      return route.fulfill({status:201,json:{url:"http://localhost:3000/share/test",expiresAt:new Date(Date.now()+300000).toISOString()}});
+    });
     await page.goto("/booth", { waitUntil: "networkidle" });
     await page.locator("button:has(img)").first().click();
-    await page.getByRole("button", { name: "Take Your Position" }).click();
+    await page.getByRole("button", { name: "Lanjut" }).click();
 
     // tombol galeri di layar izin harus benar-benar membuka pemilih file
-    const permissionInput = page.locator('input[type="file"][aria-label="Use a portrait from gallery"]');
+    const permissionInput = page.locator('input[type="file"][aria-label="Pakai foto dari galeri"]');
     await expect(permissionInput).toHaveCount(1);
     await permissionInput.setInputFiles(IMAGE);
 
     // langsung ke layar pengisian slot, bukan viewfinder kamera
-    await expect(page.getByRole("heading", { name: "Fill the Frames" })).toBeVisible({ timeout: 15000 });
-    await expect(page.getByLabel("Take portrait")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Isi bingkai" })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByLabel("Ambil foto")).toHaveCount(0);
 
     const templates = await page.request.get("/api/templates").then((r) => r.json() as Promise<{ templates: { slots: unknown[] }[] }>);
     const total = templates.templates[0].slots.length;
 
     // satu foto terisi, sisa slot kosong
-    await expect(page.getByText(`1 of ${total} frames filled`)).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(`1 dari ${total} bingkai terisi`)).toBeVisible({ timeout: 15000 });
 
     // kamera tidak pernah dinyalakan
     const cameraStreams = await page.evaluate(() => (window as unknown as { __cameraStreams?: MediaStream[] }).__cameraStreams?.length ?? 0);
     expect(cameraStreams).toBe(0);
 
     // tambah foto lagi lewat galeri, tanpa kamera
-    const fillInput = page.locator('input[type="file"][aria-label="Add portrait from gallery"]');
+    const fillInput = page.locator('input[type="file"][aria-label="Tambah foto dari galeri"]');
     await fillInput.setInputFiles(Array.from({ length: total - 1 }, () => IMAGE));
 
     // semua slot terisi -> langsung ke review
-    await expect(page.getByRole("heading", { name: "Your Keepsake" })).toBeVisible({ timeout: 30000 });
+    await expect(page.getByRole("heading", { name: "Strip kamu" })).toBeVisible({ timeout: 30000 });
     const cameraAfter = await page.evaluate(() => (window as unknown as { __cameraStreams?: MediaStream[] }).__cameraStreams?.length ?? 0);
     expect(cameraAfter).toBe(0);
+    const strip = page.locator(".strip-printer canvas");
+    await expect(strip).toBeVisible();
+    await expect(strip).toHaveCSS("animation-name", "strip-print");
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await expect(strip).toHaveCSS("animation-name", "none");
+    for (const width of [390,1280]) {
+      await page.setViewportSize({width,height:844});
+      await page.screenshot({path:"test-results/strip-"+width+".png",fullPage:true});
+    }
+    await page.getByRole("button",{name:"Bagikan lewat QR"}).click();
+    await expect(page.getByText(/Unggah strip ini/)).toBeVisible();
+    expect(uploads).toBe(0);
+    await page.getByRole("button",{name:"Unggah dan buat QR"}).click();
+    await expect(page.getByRole("link",{name:"Buka tautan"})).toBeVisible();
+    expect(uploads).toBe(1);
   });
 });

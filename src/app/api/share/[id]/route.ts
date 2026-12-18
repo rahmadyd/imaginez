@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { deleteShareRecord, downloadShareObject, getShareRecord, removeShareObject } from "@/lib/share-store";
+import { downloadShareObject, getShareRecord } from "@/lib/share-store";
 
 export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
@@ -7,18 +7,10 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
   const rec = await getShareRecord(id);
   if (!rec) return new NextResponse("Not found", { status: 404 });
 
-  const expired = new Date(rec.expires_at).getTime() <= Date.now();
-  if (expired) {
-    try { await removeShareObject(rec.storage_key); } catch { /* ignore */ }
-    try { await deleteShareRecord(id); } catch { /* ignore */ }
-    return new NextResponse("Link expired", { status: 410 });
-  }
-
+  const active = () => Date.parse(rec.expires_at) > Date.now();
+  if (!active() || !rec.storage_key.startsWith("qr/")) return new NextResponse("Link expired", { status: 410 });
   const buf = await downloadShareObject(rec.storage_key);
-  if (!buf) {
-    try { await deleteShareRecord(id); } catch { /* ignore */ }
-    return new NextResponse("Not found", { status: 404 });
-  }
+  if (!buf || !active()) return new NextResponse("Gone", { status: 410 });
 
   return new NextResponse(new Uint8Array(buf), {
     headers: {

@@ -4,11 +4,11 @@
 
 ## 1. Ringkasan
 
-Aplikasi web photobooth. **Admin** membuat dan mengunggah template photo strip (mis. 6 kotak) lewat dashboard admin. **User** memilih template, mengambil foto lewat kamera, mengulas hasilnya, lalu mengunduh. **Foto user tidak pernah dikirim ke server** dan hilang saat sesi selesai.
+Aplikasi web photobooth. **Admin** membuat dan mengunggah template photo strip (mis. 6 kotak) lewat dashboard admin. **User** memilih template, mengambil foto lewat kamera, mengulas hasilnya, lalu mengunduh. Foto tetap lokal kecuali strip akhir yang dibagikan melalui QR dengan persetujuan pengguna.
 
 ## 2. Prinsip produk
 
-1. **Privasi by design.** Foto hanya hidup di memori browser user. Tidak ada upload, tidak ada penyimpanan. Ini bukan fitur, ini fondasi.
+1. Foto tetap lokal kecuali pengguna mengonfirmasi QR Share. Hanya strip akhir boleh dikirim ke POST /api/share. Akses berakhir setelah 5 menit dan penghapusan otomatis dijadwalkan saat itu.
 2. **Template adalah bintangnya.** UI bersifat mendukung. Desain admin yang harus paling menonjol di hasil akhir.
 3. **Satu layar, satu tugas.** Tidak ada layar yang meminta user memutuskan lebih dari satu hal.
 4. **Mobile-first.** Mayoritas user memakai HP. Desktop harus tetap nyaman.
@@ -41,7 +41,7 @@ Aplikasi web photobooth. **Admin** membuat dan mengunggah template photo strip (
 ## 5. Non-goals (tidak dikerjakan di MVP)
 
 - Akun user, galeri, riwayat foto
-- Upload atau penyimpanan foto user dalam bentuk apa pun (termasuk QR/link share)
+- Unggah foto mentah atau penyimpanan permanen strip
 - Stiker, AR, filter lanjutan, video/GIF
 - Multi-admin atau role
 - Pembayaran
@@ -63,7 +63,7 @@ Landing → Pilih template → Izin kamera → Capture (N foto) → Review → U
 | FR-U1 | Menampilkan template berstatus published, urut `sort`, dengan preview strip. |
 | FR-U2 | Memilih template menentukan jumlah slot dan rasio aspek tiap slot. |
 | FR-U3 | Sebelum prompt izin browser, tampilkan penjelasan singkat bahwa foto tidak disimpan. |
-| FR-U4 | Capture berurutan: countdown (default 3 detik), flash, jeda A�1,2 detik antar foto, sampai semua slot terisi. |
+| FR-U4 | Capture berurutan: countdown (default 3 detik), flash, jeda ±1,2 detik antar foto, sampai semua slot terisi. |
 | FR-U5 | Preview kamera dipotong sesuai rasio slot yang sedang diisi, supaya apa yang terlihat = apa yang masuk strip. |
 | FR-U6 | Review menampilkan strip hasil penuh. User bisa mengulang satu slot atau semua slot. |
 | FR-U7 | Unduh PNG pada resolusi penuh template. Pakai Web Share jika tersedia (penting untuk iOS). |
@@ -97,7 +97,7 @@ Landing → Pilih template → Izin kamera → Capture (N foto) → Review → U
 ## 9. Kriteria selesai MVP
 
 - [ ] User bisa menyelesaikan alur penuh di iOS Safari dan Chrome Android
-- [ ] Tidak ada request jaringan yang membawa data foto user (diverifikasi test otomatis)
+- [ ] Tanpa persetujuan QR tidak ada request jaringan yang membawa data foto user (diverifikasi test otomatis)
 - [ ] Setelah "Selesai", storage browser kosong dan memori foto dilepas
 - [ ] Admin bisa membuat template baru dari PNG sampai terbit tanpa menyentuh kode
 - [ ] Lolos checklist `AI-SLOP.md`

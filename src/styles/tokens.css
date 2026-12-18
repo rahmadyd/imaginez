@@ -23,3 +23,10 @@
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-snap: cubic-bezier(0.3, 1.6, 0.5, 1);
 }
+
+:root {
+  --printer-duration: 1.8s;
+  --printer-slot: 0.5rem;
+  --printer-lip: 1px;
+  --printer-shadow: 0 0.3rem 0.5rem var(--paper);
+}

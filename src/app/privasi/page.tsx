@@ -10,8 +10,7 @@ export default function PrivasiPage() {
         <div className="border-2 border-ink bg-paper-2 p-4 shadow-[4px_4px_0_var(--ink)] font-body leading-relaxed flex flex-col gap-3">
           <p>{copy.privasi.body}</p>
           <p>Tidak ada akun. Kamera hanya digunakan di tab ini untuk mengambil gambar.</p>
-          <p>Secara default foto tidak diunggah. Jika Anda memilih fitur QR Share, hanya foto hasil ekspor yang diunggah ke penyimpanan sementara agar bisa diunduh lewat tautan/QR publik, lalu dihapus otomatis sekitar 5 menit (atau saat kedaluwarsa).</p>
-          <p>Data foto lokal dihapus saat Anda menekan &quot;Selesai&quot;, saat sesi tidak aktif, atau saat halaman ditutup.</p>
+          <p>Data foto lokal dihapus saat kamu menekan &quot;Selesai&quot;, saat sesi tidak aktif, atau saat halaman ditutup.</p>
         </div>
       </article>
     </main>

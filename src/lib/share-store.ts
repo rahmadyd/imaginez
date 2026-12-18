@@ -1,4 +1,5 @@
-﻿import { getBucket, getSupabase, isSupabaseConfigured } from "./db";
+import { bucket } from "./qr-cleanup";
+import { getSupabase, isSupabaseConfigured } from "./db";
 
 export type ShareRecord = {
   id: string;
@@ -21,25 +22,15 @@ export async function getShareRecord(id: string): Promise<ShareRecord | null> {
   return data as ShareRecord;
 }
 
-export async function deleteShareRecord(id: string): Promise<void> {
-  if (!isSupabaseConfigured()) return;
-  await getSupabase().from("photo_shares").delete().eq("id", id);
-}
-
 export async function uploadShareObject(key: string, body: Buffer, contentType: string): Promise<void> {
   if (!isSupabaseConfigured()) throw new Error("Supabase not configured");
-  const { error } = await getSupabase().storage.from(getBucket()).upload(key, body, { contentType, upsert: true });
+  const { error } = await getSupabase().storage.from(bucket).upload(key, body, { contentType, upsert: false, cacheControl: "0" });
   if (error) throw error;
 }
 
 export async function downloadShareObject(key: string): Promise<Buffer | null> {
   if (!isSupabaseConfigured()) return null;
-  const { data, error } = await getSupabase().storage.from(getBucket()).download(key);
+  const { data, error } = await getSupabase().storage.from(bucket).download(key);
   if (error || !data) return null;
   return Buffer.from(await data.arrayBuffer());
-}
-
-export async function removeShareObject(key: string): Promise<void> {
-  if (!isSupabaseConfigured()) return;
-  await getSupabase().storage.from(getBucket()).remove([key]);
 }

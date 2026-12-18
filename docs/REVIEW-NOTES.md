@@ -147,3 +147,8 @@ Catatan audit dan verifikasi visual untuk setiap layar dan komponen UI sesuai at
   - **konkret:** Lolos. Print benar-benar membuka dialog cetak berisi strip, bukan tombol dekoratif.
   - **state:** Lolos. Tombol nonaktif saat canvas belum siap atau sedang menyiapkan blob; URL dibersihkan setelah cetak.
 - **Catatan atau perbaikan:** `pnpm lint`, `pnpm typecheck`, `pnpm test` lulus (18 file, 165 tes). Uji cetak manual: Print memunculkan pratinjau berisi hanya strip pada latar putih, halaman aplikasi tidak ikut tercetak.
+
+## Hasil cetak dan QR — 2026-12-18
+- Konsep: strip turun bertahap dari celah kuningan pada tiket bilik analog.
+- Review 390 dan 1280 piksel dengan strip sintetis: bingkai, kontras, ritme dan tombol terbaca. Celah menggunakan token kertas dan kuningan. Gerak hanya pada hasil akhir. Mode reduced motion menampilkan hasil langsung.
+- Playwright memeriksa persetujuan sebelum unggah dan tampilan QR dengan respons simulasi. Screenshot lokal tersedia di test-results/strip-390.png dan strip-1280.png setelah tes galeri. Font dev memakai fallback saat unduhan diblokir.

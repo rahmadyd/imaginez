@@ -1,4 +1,4 @@
-﻿# TASKS â€” Web Photobooth
+# TASKS — Web Photobooth
 
 > Kerjakan berurutan, satu tugas per giliran. Centang `[x]` setelah **AC** terpenuhi dan terbukti. Aturan kerja ada di `AGENTS.md`.
 
@@ -6,14 +6,14 @@ Legenda: **AC** = acceptance criteria.
 
 ---
 
-## Fase 0 â€” Fondasi
+## Fase 0 — Fondasi
 
 - [x] **T0.1 Inisialisasi proyek**
   Next.js (App Router), TypeScript strict, Tailwind, ESLint, Prettier, pnpm, Vitest, Playwright.
   **AC:** `pnpm dev`, `build`, `lint`, `typecheck`, `test` semuanya jalan tanpa error.
 
 - [x] **T0.2 Design tokens dan font**
-  Buat `src/styles/tokens.css` sesuai `DESIGN.md` Â§2. Muat Fraunces, Archivo, IBM Plex Mono lewat `next/font`. Petakan token ke tema Tailwind dan nonaktifkan palet bawaan.
+  Buat `src/styles/tokens.css` sesuai `DESIGN.md` §2. Muat Fraunces, Archivo, IBM Plex Mono lewat `next/font`. Petakan token ke tema Tailwind dan nonaktifkan palet bawaan.
   **AC:** halaman uji menampilkan ketiga font dan kelima warna. `grep` palet Tailwind bawaan di `src/` kosong.
 
 - [x] **T0.3 Template seed**
@@ -21,12 +21,12 @@ Legenda: **AC** = acceptance criteria.
   **AC:** kedua JSON lolos validasi Zod (dibuat di T2.1) dan semua slot berada dalam canvas.
 
 - [x] **T0.4 Header keamanan**
-  Terapkan CSP, Permissions-Policy, Referrer-Policy sesuai `ARCHITECTURE.md` Â§8.
+  Terapkan CSP, Permissions-Policy, Referrer-Policy sesuai `ARCHITECTURE.md` §8.
   **AC:** respons memuat semua header. Halaman tetap berfungsi (font, gambar, kamera) dengan CSP aktif.
 
 ---
 
-## Fase 1 â€” Kamera dan capture
+## Fase 1 — Kamera dan capture
 
 - [x] **T1.1 `useCamera`**
   Start/stop, `facingMode`, ganti kamera, status, dan error bertipe (`denied`, `not-found`, `in-use`, `insecure-context`, `unknown`).
@@ -37,19 +37,19 @@ Legenda: **AC** = acceptance criteria.
   **AC:** unit test untuk beberapa kombinasi rasio (video 16:9, 4:3, 9:16 terhadap slot 2:1, 1:1, 3:4). Sisi terpanjang tidak melebihi `maxSide`.
 
 - [x] **T1.3 Fallback galeri**
-  Input file â†’ `ImageBitmap` dipotong sesuai rasio slot. File dibaca lokal.
+  Input file → `ImageBitmap` dipotong sesuai rasio slot. File dibaca lokal.
   **AC:** tidak ada request jaringan saat memilih file (dibuktikan di e2e nanti).
 
 ---
 
-## Fase 2 â€” Compositor
+## Fase 2 — Compositor
 
 - [x] **T2.1 Tipe dan skema template**
   `Template`, `Slot`, skema Zod, helper `slotAspect`.
-  **AC:** skema menolak slot di luar canvas, `w/h â‰¤ 0`, dan template tanpa slot.
+  **AC:** skema menolak slot di luar canvas, `w/h ≤ 0`, dan template tanpa slot.
 
 - [x] **T2.2 `renderStrip`**
-  Urutan layer: background â†’ foto per slot (rotasi, clip, cover-crop) â†’ overlay.
+  Urutan layer: background → foto per slot (rotasi, clip, cover-crop) → overlay.
   **AC:** pembanding piksel pada template seed dengan foto warna solid menghasilkan hasil sesuai (toleransi kecil). Slot kosong tampil sebagai area background.
 
 - [x] **T2.3 Ekspor dan unduh**
@@ -66,12 +66,12 @@ Legenda: **AC** = acceptance criteria.
 
 - [x] **T3.1 State machine sesi**
   idle -> choosing -> permission -> capturing -> reviewing -> done, store hanya di memori.
-  **AC:** transisi ilegal ditolak. Unit test pada semua transisi. (	ests/unit/session-machine.test.ts)
+  **AC:** transisi ilegal ditolak. Unit test pada semua transisi. (tests/unit/session-machine.test.ts)
 
 - [x] **T3.2 wipe() dan idle timer**
   Lepas semua ImageBitmap, blob URL, canvas, stream, dan reset store. Pemicu: Selesai, idle (default 3 menit), pagehide, mulai ulang.
   **AC:** unit test memverifikasi close() dan 
-evokeObjectURL dipanggil. Idle timer ter-reset oleh interaksi. (	ests/unit/session-wipe.test.ts, 	ests/unit/session-idle.test.ts)
+evokeObjectURL dipanggil. Idle timer ter-reset oleh interaksi. (tests/unit/session-wipe.test.ts, tests/unit/session-idle.test.ts)
 
 - [x] **T3.3 S0 Landing + transisi tirai** *(ritual AI-SLOP)*
   **AC:** sesuai DESIGN.md S0. Tirai membuka 600 ms. prefers-reduced-motion memakai fade. (src/app/page.tsx)
@@ -92,7 +92,7 @@ evokeObjectURL dipanggil. Idle timer ter-reset oleh interaksi. (	ests/unit/sessi
   **AC:** mengulang satu slot hanya mengubah slot itu. File unduhan benar berukuran canvas template. (src/features/compositor/render.ts)
 
 - [x] **T3.8 S5 Selesai + e2e privasi**
-  **AC:** Playwright (kamera palsu) menjalankan alur penuh dan membuktikan: (a) tidak ada request keluar dengan body gambar, (b) setelah "Selesai", localStorage, sessionStorage, IndexedDB, dan Cache Storage tidak memuat data foto, (c) kamera mati di halaman hasil (0 track video `live`). (	ests/e2e/privacy.spec.ts)
+  **AC:** Playwright (kamera palsu) menjalankan alur penuh dan membuktikan: (a) tidak ada request keluar dengan body gambar, (b) setelah "Selesai", localStorage, sessionStorage, IndexedDB, dan Cache Storage tidak memuat data foto, (c) kamera mati di halaman hasil (0 track video `live`). (tests/e2e/privacy.spec.ts)
 
 - [x] **T3.9 Alur galeri pra-sesi** *(ritual AI-SLOP)*
   User boleh memilih foto dari galeri di layar izin (kamera tetap mati), mengisi slot satu per satu di layar pengisian, atau alih ke kamera kapan saja. Retake hasil galeri kembali ke layar pengisian.
@@ -101,9 +101,11 @@ evokeObjectURL dipanggil. Idle timer ter-reset oleh interaksi. (	ests/unit/sessi
 
 ## Fase 4 - Admin
 
-- [x] **T4.1 Skema D1 dan repository**
+Catatan historis untuk T4.1–T4.2. D1 dan R2 telah diganti Supabase Postgres dan Storage.
+
+- [x] **T4.1 Skema awal D1 dan repository**
   Migrasi sesuai ARCHITECTURE.md A5, fungsi CRUD bertipe.
-  **AC:** migrasi berjalan di lokal. Test repository lulus. (migrations/0001_init.sql, src/lib/cf-types.ts, src/lib/db.ts + local D1/R2 fallback, src/lib/templates-repo.ts, 	ests/unit/templates-repo.test.ts)
+  **AC:** migrasi berjalan di lokal. Test repository lulus. (migrations/0001_init.sql, src/lib/cf-types.ts, src/lib/db.ts + local D1/R2 fallback, src/lib/templates-repo.ts, tests/unit/templates-repo.test.ts)
 
 - [x] **T4.2 Upload R2 dan rute overlay**
   Validasi MIME, magic bytes PNG, alpha, ukuran, dimensi.
@@ -111,7 +113,7 @@ evokeObjectURL dipanggil. Idle timer ter-reset oleh interaksi. (	ests/unit/sessi
 
 - [x] **T4.3 Autentikasi admin**
   Login, cookie sesi, middleware, rate limit.
-  **AC:** /admin/* dan /api/admin/* mengembalikan 401/redirect tanpa sesi. Percobaan ke-6 dalam 10 menit ditolak. (src/lib/auth.ts, src/lib/rate-limit.ts, src/proxy.ts, src/app/api/admin/login|logout, 	ests/unit/admin-auth.test.ts)
+  **AC:** /admin/* dan /api/admin/* mengembalikan 401/redirect tanpa sesi. Percobaan ke-6 dalam 10 menit ditolak. (src/lib/auth.ts, src/lib/rate-limit.ts, src/proxy.ts, src/app/api/admin/login|logout, tests/unit/admin-auth.test.ts)
 
 - [x] **T4.4 Daftar template admin** *(ritual AI-SLOP)*
   Toggle publish, drag reorder, hapus dengan konfirmasi.
@@ -126,7 +128,7 @@ evokeObjectURL dipanggil. Idle timer ter-reset oleh interaksi. (	ests/unit/sessi
 
 - [x] **T4.7 Deteksi slot otomatis**
   Sesuai ARCHITECTURE.md A7.5.
-  **AC:** unit test pada gambar sintetis (strip 1A-6, grid 2A-3, satu lubang miring). Bintik kecil diabaikan. Hasil terurut reading order. (src/features/admin/auto-detect.ts, 	ests/unit/auto-detect.test.ts)
+  **AC:** unit test pada gambar sintetis (strip 1A-6, grid 2A-3, satu lubang miring). Bintik kecil diabaikan. Hasil terurut reading order. (src/features/admin/auto-detect.ts, tests/unit/auto-detect.test.ts)
 
 - [x] **T4.8 Preview dummy, simpan, peringatan perubahan**
   **AC:** toggle preview menampilkan foto dummy di semua slot. Keluar halaman dengan perubahan belum tersimpan memunculkan peringatan. (/admin/templates/[id]: eforeunload, dirty flag)
@@ -140,18 +142,18 @@ evokeObjectURL dipanggil. Idle timer ter-reset oleh interaksi. (	ests/unit/sessi
   **AC:** e2e membuktikan /admin dan sub-rute dialihkan ke /login tanpa sesi, prefetch tidak membocorkan isi dashboard, /api/admin/* menjawab 401, dan siklus login → logout menutup akses kembali. (src/proxy.ts, src/app/admin/layout.tsx, tests/e2e/admin-auth.spec.ts)
 
 - [x] **T4.9 Ganti seed dengan data nyata**
-  Sisi user membaca /api/templates dari D1.
-  **AC:** template yang dipublish admin muncul di S1 tanpa deploy ulang. Draft tidak muncul. (GET /api/templates prioritas DB published, fallback seed bila kosong; overlay route DB/R2 lalu seed)
+  Sisi user membaca /api/templates dari Supabase.
+  **AC:** template yang dipublish admin muncul di S1 tanpa deploy ulang. Draft tidak muncul. (GET /api/templates prioritas DB published, fallback seed bila kosong; overlay route Supabase lalu seed)
 ---
 
-## Fase 5 â€” Polish
+## Fase 5 — Polish
 
-- [ ] **T5.1 Gerak** â€” tirai, countdown, thumbnail terbang, strip tercetak, tombol tekan. Semua punya varian reduced-motion.
-- [ ] **T5.2 Suara dan haptic** â€” klik rana dan tik countdown via WebAudio, tombol bisu, `vibrate(15)`.
-- [ ] **T5.3 Audit aksesibilitas** â€” kontras AA, fokus terlihat, keyboard (Spasi/Enter/Esc), `aria-live` countdown, pengelolaan fokus antar layar.
-- [ ] **T5.4 Microcopy dan state** â€” seluruh teks lewat `copy.ts`, semua loading/kosong/error terisi sesuai `DESIGN.md` Â§8.
-- [ ] **T5.5 Review anti-slop menyeluruh** â€” jalankan semua tes `AI-SLOP.md` Â§3 pada semua layar. **AC:** `docs/REVIEW-NOTES.md` terisi untuk setiap layar, dengan screenshot mobile 390 px dan desktop 1280 px.
-- [ ] **T5.6 Matriks perangkat** â€” uji alur penuh dan catat hasil:
+- [ ] **T5.1 Gerak** — tirai, countdown, thumbnail terbang, strip tercetak, tombol tekan. Semua punya varian reduced-motion.
+- [ ] **T5.2 Suara dan haptic** — klik rana dan tik countdown via WebAudio, tombol bisu, `vibrate(15)`.
+- [ ] **T5.3 Audit aksesibilitas** — kontras AA, fokus terlihat, keyboard (Spasi/Enter/Esc), `aria-live` countdown, pengelolaan fokus antar layar.
+- [ ] **T5.4 Microcopy dan state** — seluruh teks lewat `copy.ts`, semua loading/kosong/error terisi sesuai `DESIGN.md` §8.
+- [ ] **T5.5 Review anti-slop menyeluruh** — jalankan semua tes `AI-SLOP.md` §3 pada semua layar. **AC:** `docs/REVIEW-NOTES.md` terisi untuk setiap layar, dengan screenshot mobile 390 px dan desktop 1280 px.
+- [ ] **T5.6 Matriks perangkat** — uji alur penuh dan catat hasil:
 
 | Perangkat | Kamera | Unduh | Share | Catatan |
 |---|---|---|---|---|
@@ -163,16 +165,16 @@ evokeObjectURL dipanggil. Idle timer ter-reset oleh interaksi. (	ests/unit/sessi
 
 ---
 
-## Fase 6 â€” Rilis
+## Fase 6 — Rilis
 
-- [ ] **T6.1 Deploy** — Vercel + Supabase (env/binding/domain). **AC:** alur penuh jalan di HTTPS produksi. *(butuh kredensial/env dari Anda)*
+- [ ] **T6.1 Deploy** — Cloudflare Workers + Supabase (env/binding/domain). **AC:** alur penuh jalan di HTTPS produksi. *(butuh kredensial/env dari Anda)*
 - [x] **T6.2 Halaman privasi** — `/privasi`, bahasa sederhana: apa yang diproses, di mana, kapan dihapus. (`src/app/privasi/page.tsx`)
-- [ ] **T6.3 Verifikasi privasi akhir** â€” jalankan e2e privasi di URL produksi, cek tab Network manual, pastikan CSP `connect-src 'self'` aktif.
+- [ ] **T6.3 Verifikasi privasi akhir** — jalankan e2e privasi di URL produksi, cek tab Network manual, pastikan CSP `connect-src 'self'` aktif.
 - [x] **T6.4 README** — cara menjalankan, cara membuat template baru (untuk admin), cara menambah admin credential. (`README.md`)
 
 ---
 
-## Fase 10 — Pilihan kamera
+## Pilihan kamera — penomoran lama T10, terpisah dari urutan rilis
 
 - [x] **T10.1 Deteksi mode dan daftar kamera** (`features/camera`)
   Mode "mobile" jika `matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 0`, selain itu "desktop" (bukan user agent). Fungsi murni + unit test. Jika stream aktif tapi `track.getSettings().facingMode` kosong, perlakukan sebagai "desktop" (pemilih daftar). Tombol depan/belakang hanya jika >1 kamera. Perluas `useCamera`: `mode`, `facing` ("user"|"environment"), `devices` (videoinput), `activeDeviceId`, `switchFacing()`, `selectDevice(id)`, `refreshDevices()`. `enumerateDevices` setelah izin; label kosong → "Kamera 1", "Kamera 2", dst. Dengarkan `devicechange`; jika kamera aktif hilang fallback ke default + toast.
@@ -196,10 +198,15 @@ evokeObjectURL dipanggil. Idle timer ter-reset oleh interaksi. (	ests/unit/sessi
 
 ---
 
+## Perubahan atas permintaan pemilik
+
+- [x] Pisahkan layar booth, selaraskan bahasa, tambah animasi cetak dan dukungan reduced motion.
+- [x] QR dengan persetujuan, bucket privat, alarm penghapusan dan pemulihan berkala.
+- [ ] Verifikasi produksi dengan gambar uji setelah migrasi dan deploy, termasuk tanpa pemindaian QR.
+
 ## Backlog (jangan dikerjakan sebelum MVP selesai)
 
 - Filter sederhana (Normal, B&W, Hangat)
-- Link/QR berbagi dengan penyimpanan sementara ber-TTL pendek (butuh keputusan privasi baru)
 - Mode kiosk (layar penuh, tanpa navigasi, auto-reset)
 - Kategori template
 - Statistik agregat tanpa identitas (template terpopuler)

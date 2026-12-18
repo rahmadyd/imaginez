@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -92,9 +92,8 @@ export default function Home() {
           </div>
         </div>
         <p className="font-mono text-[11px] text-ink-2 tracking-wide">{copy.s0.note}</p>
-        <Link href="/privasi" className="font-body text-xs uppercase tracking-[0.18em] underline underline-offset-4 text-ink-2 hover:text-ink">Privacy</Link>
+        <Link href="/privasi" className="font-body text-xs uppercase tracking-[0.18em] underline underline-offset-4 text-ink-2 hover:text-ink">{copy.privasi.title}</Link>
       </div>
     </main>
   );
 }
-

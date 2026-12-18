@@ -10,14 +10,14 @@
 | Styling | Tailwind CSS, dipetakan ke design tokens (`DESIGN.md`) |
 | State sesi | Zustand atau `useReducer`, **hanya di memori** |
 | Validasi | Zod |
-| Metadata template | Cloudflare D1 (SQLite) |
-| File template | Cloudflare R2 |
-| Deploy | Cloudflare (Workers/Pages via `@opennextjs/cloudflare`). Alternatif: Vercel + Supabase jika Cloudflare menyulitkan |
+| Metadata template | Supabase Postgres |
+| File template | Supabase Storage |
+| Deploy | Cloudflare Workers melalui OpenNext |
 | Test | Vitest (unit), Playwright (e2e, kamera palsu) |
 
 ## 2. Aturan privasi (HARD RULES)
 
-1. **Tidak ada request jaringan yang membawa data foto user.** Tidak ada `fetch`/`XHR`/`sendBeacon`/WebSocket dengan body berisi gambar dari kamera atau galeri user.
+1. Foto tetap lokal kecuali pengguna mengonfirmasi QR Share. Hanya strip akhir boleh dikirim ke POST /api/share. Akses berakhir setelah 5 menit dan penghapusan otomatis dijadwalkan saat itu.
 2. **Tidak ada persistensi foto.** Dilarang menyimpan foto atau turunannya (blob URL, dataURL, ImageBitmap) ke `localStorage`, `sessionStorage`, `IndexedDB`, Cache API, cookie, atau service worker.
 3. **Tidak ada kebocoran lewat tooling.** Logging, error reporting, dan analitik dilarang memuat data gambar atau blob URL. Analitik (jika ada) hanya hitungan agregat tanpa identitas, mis. "template X dipilih".
 4. **Pelepasan memori eksplisit.** Lihat modul `session/wipe.ts` di bagian 7.
@@ -42,8 +42,8 @@ Satu-satunya hal yang boleh disimpan di `localStorage`: preferensi non-foto (mis
                 └───────────────▲──────────────────────────────────────────────┘
                                 │ hanya GET template (JSON + PNG overlay)
                       ┌─────────┴──────────┐
-                      │  Next.js (Edge)    │──── D1 (metadata)
-                      │  /api/*            │──── R2 (PNG overlay)
+                      │  Next.js (Edge)    │──── Postgres (metadata)
+                      │  /api/*            │──── Supabase Storage (PNG overlay)
                       └─────────▲──────────┘
                                 │ (cookie sesi, HTTPS)
                          ┌──────┴───────┐
@@ -57,7 +57,7 @@ Satu-satunya hal yang boleh disimpan di `localStorage`: preferensi non-foto (mis
 /
 ├─ AGENTS.md
 ├─ docs/                      SPEC, ARCHITECTURE, DESIGN, AI-SLOP, TASKS
-├─ migrations/                SQL D1
+├─ migrations/                SQL Postgres
 ├─ public/seed/               template contoh untuk dev
 ├─ scripts/                   make-seed.ts, dll
 ├─ src/
@@ -80,7 +80,7 @@ Satu-satunya hal yang boleh disimpan di `localStorage`: preferensi non-foto (mis
 │  │  ├─ templates/           types.ts, schema.ts, client.ts
 │  │  └─ admin/               slot-editor/, auto-detect.ts
 │  ├─ components/             UI bersama
-│  ├─ lib/                    db.ts, r2.ts, auth.ts
+│  ├─ lib/                    db.ts, share-store.ts, auth.ts
 │  └─ styles/tokens.css
 └─ tests/                     unit/, e2e/
 ```
@@ -112,45 +112,26 @@ export type Template = {
 };
 ```
 
-### D1
+### Supabase
 
-```sql
-CREATE TABLE templates (
-  id             TEXT PRIMARY KEY,
-  name           TEXT NOT NULL,
-  canvas_w       INTEGER NOT NULL,
-  canvas_h       INTEGER NOT NULL,
-  slots_json     TEXT NOT NULL,
-  overlay_key    TEXT NOT NULL,
-  base_layer_key TEXT,
-  bleed          INTEGER NOT NULL DEFAULT 0,
-  background     TEXT NOT NULL DEFAULT '#ffffff',
-  published      INTEGER NOT NULL DEFAULT 0,
-  sort           INTEGER NOT NULL DEFAULT 0,
-  created_at     TEXT NOT NULL,
-  updated_at     TEXT NOT NULL
-);
-CREATE INDEX idx_templates_pub_sort ON templates (published, sort);
-```
-
-Kolom `base_layer_key` dan `bleed` ditambahkan untuk mode template-di-depan; migrasi harus backward-compatible (`ALTER TABLE ... ADD COLUMN` / default).
+Lihat migrasi Supabase di folder migrations dan panduan QR di README.md.
 
 ## 6. API
 
 | Method | Path | Auth | Fungsi |
 |---|---|---|---|
 | GET | `/api/templates` | publik | Daftar template published (tanpa data admin) |
-| GET | `/api/templates/:id/overlay` | publik | Stream PNG overlay dari R2, `Cache-Control: public, max-age=3600` |
+| GET | `/api/templates/:id/overlay` | publik | Stream PNG overlay dari Supabase Storage, `Cache-Control: public, max-age=3600` |
 | POST | `/api/admin/login` | — | Login, set cookie `httpOnly; Secure; SameSite=Lax` |
 | POST | `/api/admin/logout` | admin | Hapus sesi |
 | GET | `/api/admin/templates` | admin | Semua template termasuk draft |
 | POST | `/api/admin/templates` | admin | Buat template (multipart: PNG + JSON) |
 | PUT | `/api/admin/templates/:id` | admin | Ubah metadata/slot, atau ganti PNG |
 | PATCH | `/api/admin/templates/reorder` | admin | Simpan urutan |
-| DELETE | `/api/admin/templates/:id` | admin | Hapus template + objek R2 |
+| DELETE | `/api/admin/templates/:id` | admin | Hapus template + objek Supabase Storage |
 
 Catatan penting:
-- **Overlay wajib disajikan same-origin** lewat rute di atas. Jika PNG dimuat dari domain lain tanpa CORS, canvas menjadi *tainted* dan `toBlob()` gagal. Jangan arahkan klien langsung ke URL R2.
+- **Overlay wajib disajikan same-origin** lewat rute di atas. Jika PNG dimuat dari domain lain tanpa CORS, canvas menjadi *tainted* dan `toBlob()` gagal. Jangan arahkan klien langsung ke URL Supabase Storage.
 - Semua input admin divalidasi dengan Zod di server. Validasi file: MIME + magic bytes PNG, ada kanal alpha, ukuran ≤ 8 MB, dimensi ≤ 4000×6000.
 - Login dibatasi rate (mis. 5 percobaan / 10 menit / IP).
 
@@ -250,7 +231,7 @@ SUPABASE_URL=
 SUPABASE_SECRET_KEY=
 SUPABASE_PUBLISHABLE_KEY=
 ADMIN_EMAIL=
-# Binding Cloudflare (wrangler.toml): DB (D1), TEMPLATES_BUCKET (R2)
+# Binding Cloudflare (wrangler.toml): DB (Postgres), TEMPLATES_BUCKET (Supabase Storage)
 ```
 
 ## 10. Strategi test
@@ -259,6 +240,6 @@ ADMIN_EMAIL=
 - **Compositor:** pembanding piksel (toleransi kecil) untuk template seed.
 - **E2E (Playwright, Chromium dengan `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`):**
   - Alur penuh sampai unduh.
-  - Selama alur, tidak ada request dengan body gambar.
+  - Tanpa QR, tidak ada request dengan body gambar.
   - Setelah "Selesai": `localStorage`, `sessionStorage`, IndexedDB, Cache Storage kosong dari data foto.
 - **Manual:** matriks perangkat di `TASKS.md` T5.6.

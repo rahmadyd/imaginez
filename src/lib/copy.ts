@@ -5,7 +5,7 @@
     title: "IMAGINE Z",
     subtitle: "Ekspresikan dirimu sekarang, jangan nanti",
     cta: "Masuk",
-    note: "Diproses di perangkatmu. Tidak diunggah.",
+    note: "Foto tetap di perangkatmu kecuali kamu menyetujui unggahan QR.",
   },
   s1: {
     header: "Pilih strip",
@@ -23,8 +23,8 @@
   s2: {
     title: "Sebelum tirai terbuka",
     line1: "Kamera hanya jalan di tab ini.",
-    line2: "Fotomu tidak dikirim ke mana pun.",
-    line3: "Semua hilang saat kamu tekan Selesai.",
+    line2: "Hanya QR yang memerlukan unggahan strip.",
+    line3: "Selesai menghapus foto dari memori bilik.",
     allow: "Izinkan kamera",
     gallery: "Pakai foto dari galeri",
     denied: "Kameranya belum diizinkan. Buka pengaturan browser, izinkan kamera, lalu coba lagi.",
@@ -46,7 +46,7 @@
     backCamera: "Kamera belakang",
     flipCamera: "Balik kamera",
     chooseCamera: "Pilih kamera",
-    mirrorPreview: "Cermin preview",
+    mirrorPreview: "Cerminkan pratinjau",
     cameraInUse: "Kameranya lagi dipakai aplikasi lain. Tutup dulu, lalu coba lagi.",
     tryOtherCamera: "Coba kamera lain",
     chooseOtherCamera: "Pilih kamera lain",
@@ -57,8 +57,8 @@
     soundOn: "Suara nyala",
     soundOff: "Suara mati",
     shutter: "Ambil foto",
-    lowLight: "Low Light",
-    flawless: "Flawless",
+    lowLight: "Cahaya redup",
+    flawless: "Haluskan",
   },
   s3g: {
     title: "Isi bingkai",
@@ -72,12 +72,14 @@
   },
   s4: {
     download: "Unduh",
-    print: "Print",
+    print: "Cetak",
     share: "Bagikan",
-    qrShare: "QR Share",
-    qrTitle: "QR Download",
+    qrShare: "Bagikan lewat QR",
+    qrTitle: "Unduh lewat QR",
+    qrConsent: "Unggah strip ini ke penyimpanan sementara? Siapa pun dengan tautannya bisa mengunduh selama 5 menit. Setelah itu akses ditutup dan penghapusan berjalan otomatis.",
+    qrConfirm: "Unggah dan buat QR",
     qrCreating: "Membuat tautan sementara...",
-    qrNote: "Scan untuk unduh foto ini. Tautan kadaluarsa ±5 menit.",
+    qrNote: "Pindai untuk mengunduh. Tautan berlaku 5 menit.",
     qrError: "Gagal buat QR.",
     qrOpenLink: "Buka tautan",
     retakeAll: "Ulang semua",
@@ -89,8 +91,8 @@
     slots: (count: number) => `${count} ${count === 1 ? "slot" : "slots"}`,
   },
   s5: {
-    title: "Sudah terhapus.",
-    note: "0 foto tersimpan di server.",
+    title: "Sesi selesai.",
+    note: "Foto lokal sudah dibersihkan. Tautan QR tetap berlaku hingga 5 menit sejak dibuat.",
     again: "Foto lagi",
   },
   common: {
@@ -105,6 +107,6 @@
   },
   privasi: {
     title: "Privasi",
-    body: "Foto diproses di perangkatmu. Defaultnya tidak diunggah. Kalau pilih QR Share, foto diekspor ke penyimpanan sementara supaya bisa diunduh lewat tautan/QR dan dihapus ~5 menit (atau saat kadaluarsa). Data gambar lokal dibersihkan dari memori saat kamu tekan Selesai & hapus, tutup tab, atau sesi tidak aktif.",
+    body: "Foto diproses di perangkatmu. Hanya jika kamu menyetujui pembuatan QR, strip hasil akhir diunggah ke penyimpanan privat. Siapa pun yang memiliki tautan dapat mengunduhnya selama 5 menit. Setelah itu akses ditutup dan sistem menghapus strip secara otomatis. Jika layanan terganggu, sistem mencoba lagi. Salinan yang sudah diunduh tetap ada di perangkat penerima.",
   },
 } as const;
