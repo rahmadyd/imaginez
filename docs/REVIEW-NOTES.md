@@ -151,4 +151,4 @@ Catatan audit dan verifikasi visual untuk setiap layar dan komponen UI sesuai at
 ## Hasil cetak dan QR — 2026-12-18
 - Konsep: strip turun bertahap dari celah kuningan pada tiket bilik analog.
 - Review 390 dan 1280 piksel dengan strip sintetis: bingkai, kontras, ritme dan tombol terbaca. Celah menggunakan token kertas dan kuningan. Gerak hanya pada hasil akhir. Mode reduced motion menampilkan hasil langsung.
-- Playwright memeriksa persetujuan sebelum unggah dan tampilan QR dengan respons simulasi. Screenshot lokal tersedia di test-results/strip-390.png dan strip-1280.png setelah tes galeri. Font dev memakai fallback saat unduhan diblokir.
+- Playwright memeriksa tidak ada unggahan sebelum tombol QR Share ditekan dan tampilan QR dengan respons simulasi. Screenshot lokal tersedia di test-results/strip-390.png dan strip-1280.png setelah tes galeri. Font dev memakai fallback saat unduhan diblokir.

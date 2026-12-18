@@ -201,8 +201,8 @@ Catatan historis untuk T4.1–T4.2. D1 dan R2 telah diganti Supabase Postgres da
 ## Perubahan atas permintaan pemilik
 
 - [x] Pisahkan layar booth, selaraskan bahasa, tambah animasi cetak dan dukungan reduced motion.
-- [x] QR dengan persetujuan, bucket privat, alarm penghapusan dan pemulihan berkala.
-- [ ] Verifikasi produksi dengan gambar uji setelah migrasi dan deploy, termasuk tanpa pemindaian QR.
+- [x] QR Share satu klik menggunakan konfigurasi Supabase yang sudah ada.
+- [ ] Verifikasi produksi dengan gambar uji setelah deploy, termasuk tanpa pemindaian QR.
 
 ## Backlog (jangan dikerjakan sebelum MVP selesai)
 

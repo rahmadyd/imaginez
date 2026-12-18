@@ -166,18 +166,15 @@ export function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRe
         <div className="flex gap-4 justify-center flex-wrap font-body text-xs uppercase tracking-[0.14em] text-ink-2">
           <button onClick={() => doDownload("jpeg")} className="underline underline-offset-4 hover:text-ink">{copy.s4.jpg}</button>
           {canShare && <button onClick={doShare} className="underline underline-offset-4 hover:text-ink">{copy.s4.share}</button>}
-          <button onClick={() => { setQrOpen(true); setQrError(null); setQrDataUrl(null); }} disabled={qrBusy || !canvasEl} className="underline underline-offset-4 hover:text-ink disabled:opacity-50">{copy.s4.qrShare}</button>
+          <button onClick={doQrShare} disabled={qrBusy || !canvasEl} className="underline underline-offset-4 hover:text-ink disabled:opacity-50">{copy.s4.qrShare}</button>
         </div>
+        <p className="text-center font-body text-xs text-ink-2">{copy.s4.qrConsent}</p>
         <Button variant="secondary" onClick={doPrint} disabled={printing || !canvasEl} className="w-full">{copy.s4.print}</Button>
         <Button variant="secondary" onClick={onRetakeAll} className="w-full">{copy.s4.retakeAll}</Button>
         <button onClick={onDone} className="font-body text-xs uppercase tracking-[0.16em] underline underline-offset-4 py-2 text-ink-2 hover:text-ink">{copy.s4.done}</button>
       </div>
       <Dialog open={qrOpen} title={copy.s4.qrTitle} onClose={() => setQrOpen(false)}>
         <div className="flex flex-col gap-3 items-center text-center">
-          {!qrBusy && !qrDataUrl && <>
-            <p className="font-body text-sm">{copy.s4.qrConsent}</p>
-            <Button onClick={doQrShare}>{copy.s4.qrConfirm}</Button>
-          </>}
           {qrBusy && <p className="font-body text-sm text-ink-2">{copy.s4.qrCreating}</p>}
           {!qrBusy && qrError && <p className="font-body text-sm text-gold">{qrError}</p>}
           {!qrBusy && !qrError && qrDataUrl && (

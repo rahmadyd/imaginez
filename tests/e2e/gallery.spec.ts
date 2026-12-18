@@ -61,10 +61,8 @@ test.describe("alur galeri", () => {
       await page.setViewportSize({width,height:844});
       await page.screenshot({path:"test-results/strip-"+width+".png",fullPage:true});
     }
-    await page.getByRole("button",{name:"Bagikan lewat QR"}).click();
-    await expect(page.getByText(/Unggah strip ini/)).toBeVisible();
     expect(uploads).toBe(0);
-    await page.getByRole("button",{name:"Unggah dan buat QR"}).click();
+    await page.getByRole("button",{name:"QR Share"}).click();
     await expect(page.getByRole("link",{name:"Buka tautan"})).toBeVisible();
     expect(uploads).toBe(1);
   });

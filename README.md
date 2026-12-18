@@ -86,11 +86,6 @@ docs/           spesifikasi, arsitektur, desain, dan catatan review
 - `docs/REVIEW-NOTES.md` — catatan review tiap perubahan UI.
 - `AGENTS.md` — aturan kerja untuk contributor dan agent.
 
-## QR Share di Cloudflare Workers
+## QR Share
 
-1. Terapkan migrations/supabase_photo_shares.sql di Supabase sebelum deploy, termasuk pada instalasi lama. Pastikan tidak ada policy Storage yang memberi akses umum ke qr-private.
-2. Atur SUPABASE_URL dan SUPABASE_SECRET_KEY sebagai secret server serta variabel autentikasi di atas. Pertahankan SUPABASE_STORAGE_BUCKET untuk template dan pembersihan shares/ lama.
-3. Jalankan pnpm deploy dari root menggunakan wrangler.toml. Entry worker.js meneruskan fetch ke OpenNext dan menyediakan QR_EXPIRY serta cron tiap menit. Jangan deploy .open-next/worker.js secara langsung. Next dev tanpa binding tidak dapat membuat QR.
-4. Uji dengan strip sintetis. Catat expires_at di photo_shares, jangan buka tautannya. Pastikan objek qr-private dan baris metadata hilang setelah waktu tersebut. Uji tautan kedua sebelum dan sesudah kedaluwarsa (410 atau 404). Periksa kegagalan alarm dan cron di Cloudflare bila masih ada baris kedaluwarsa.
-
-Alarm per strip dijadwalkan sebelum unggah. API menolak akses mulai detik ke-300 meskipun alarm terlambat. Cron memproses hingga 100 baris kedaluwarsa per menit termasuk shares/ lama. Jika Storage gagal, baris tetap tersedia untuk percobaan berikutnya. Periksa objek lama tanpa baris secara terpisah sebelum migrasi.
+Tombol QR Share mengunggah strip akhir ke folder shares/ di bucket SUPABASE_STORAGE_BUCKET dan mencatatnya di photo_shares. Tautan berlaku lima menit. Pembersihan otomatis mengikuti konfigurasi Supabase yang sudah ada. Aplikasi juga mencoba menghapus foto saat tautan kedaluwarsa diakses.
