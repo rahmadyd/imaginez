@@ -176,3 +176,10 @@ Catatan audit dan verifikasi visual untuk setiap layar dan komponen UI sesuai at
 - Swap, squint, palet, font, copy, ritme, konkret, state. Tirai dan deret lampu membingkai cetakan, nama mono dipisahkan garis perforasi. Garis terang dan centang merah membedakan pilihan. Pada lebar 390 px dua kolom, pada 1280 px tiga kolom. Total dan filter tetap satu kelompok. Tombol di bawah menampilkan nama pilihan di sebelahnya.
 - Dropdown mengikuti tema pada browser dengan dukungan base-select. Browser lain mempertahankan menu sistem. Pengujian Chromium memakai template uji untuk 3 dan 6 foto, termasuk pilihan tersembunyi, kondisi kosong, gagal, coba lagi, batal dan konfirmasi LDR.
 - Screenshot lokal di test-results/frames-390.png, frames-1280.png dan frames-filter.png.
+
+## Dashboard admin - 2026-12-20
+
+- Konsep: Meja kerja studio dengan menu tetap agar operator bisa berpindah bagian dari posisi mana pun.
+- Lolos: swap / squint / palette / font / copy / ritme / konkret / state.
+- Tinjauan Chromium dengan data simulasi 21 frame di 1280 x 720 dan 390 x 844. Lima menu tetap terjangkau tanpa gulir horizontal. Ringkasan dan daftar lima frame muat di laptop. Di HP, daftar panjang bergulir di atas navigasi bawah. Nomor urut memungkinkan pemindahan lintas halaman tanpa menyeret.
+- Periksa menu Frame, buka halaman kedua, cari Senja dan pilih status Tersembunyi. Hasil simulasi menyusut dari tiga menjadi satu. Sesi admin asli dan perubahan data produksi tidak diuji.

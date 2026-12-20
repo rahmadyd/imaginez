@@ -202,13 +202,13 @@ export default function TemplateEditorPage() {
   const onPointerUp = () => setDrag(null);
 
   if (loading) return <main className="min-h-[100dvh] bg-paper text-ink p-6 font-mono">Memuat...</main>;
-  if (error || !tpl) return <main className="min-h-[100dvh] bg-paper text-ink p-6"><p className="text-gold">{error || "Tidak ditemukan"}</p><Link href="/admin" className="underline text-ink-2 hover:text-ink">Kembali</Link></main>;
+  if (error || !tpl) return <main className="min-h-[100dvh] bg-paper text-ink p-6"><p className="text-gold">{error || "Tidak ditemukan"}</p><Link href="/admin?view=frames" className="underline text-ink-2 hover:text-ink">Kembali</Link></main>;
 
   return (
     <main className="min-h-[100dvh] bg-paper text-ink flex flex-col">
       <header className="border-b border-brass/50 p-3 flex items-center justify-between gap-2 flex-wrap bg-paper-2/40">
         <div className="flex items-center gap-3">
-          <Link href="/admin" className="font-body text-xs uppercase tracking-[0.14em] text-ink-2 underline underline-offset-4 hover:text-ink">Daftar</Link>
+          <Link href="/admin?view=frames" className="font-body text-xs uppercase tracking-[0.14em] text-ink-2 underline underline-offset-4 hover:text-ink">Daftar</Link>
           <h1 className="font-display text-xl font-semibold text-gold">Editor</h1>
           {dirty && <span className="font-mono text-xs text-gold">Belum disimpan</span>}
         </div>

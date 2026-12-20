@@ -85,3 +85,17 @@
   --frame-portrait: #715144;
   --frame-shadow: 0 .25rem .75rem var(--paper);
 }
+
+:root {
+ --admin-nav: 14rem;
+ --admin-line: color-mix(in srgb, var(--ink-2) 22%, transparent);
+ --admin-series: #ec9285;
+ --admin-panel: color-mix(in srgb, var(--paper-2) 96%, var(--ink));
+ --admin-pad: clamp(1rem,2.4vw,2.25rem);
+ --admin-gap: 1rem;
+ --admin-target: 2.75rem;
+ --admin-limit: 90rem;
+ --admin-nav-h: calc(4rem + env(safe-area-inset-bottom));
+ --admin-switch: 1.875rem;
+ --admin-thumb: 3rem;
+}

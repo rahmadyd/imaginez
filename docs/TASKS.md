@@ -228,3 +228,7 @@ Catatan historis untuk T4.1–T4.2. D1 dan R2 telah diganti Supabase Postgres da
 ## Pemilihan strip
 
 - [x] Galeri solo dan LDR dengan pratinjau slot, klasifikasi jumlah foto, total strip per pilihan dan konfirmasi yang mengikuti filter aktif. Bukti di tests/e2e/frame-picker.spec.ts.
+
+## Navigasi admin
+
+- [x] Pisahkan lima menu admin dengan navigasi tetap. Ringkas daftar frame dengan pencarian, filter status, halaman dan urutan lintas halaman. Bukti di tests/unit/admin-navigation.test.ts dan REVIEW-NOTES.md.

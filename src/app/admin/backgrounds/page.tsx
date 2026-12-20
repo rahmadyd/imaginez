@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+
 import { useState, useEffect } from "react";
 import { copy } from "@/lib/copy";
 import { Button } from "@/components/Button";
@@ -14,7 +14,7 @@ export default function Backgrounds() {
       set(await res.json());
       show("");
     } catch {
-      show(t.error);
+      show(copy.admin.backgroundError);
     }
   }
   useEffect(() => {
@@ -39,47 +39,50 @@ export default function Backgrounds() {
     }
   }
   return (
-    <main className="ldr">
-      <Link href="/admin">{t.adminBack}</Link>
-      <h1>{t.manage}</h1>
-      <form
-        className="ldr-panel"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void change(undefined, e.currentTarget);
-        }}
-      >
-        <label>
-          {t.name}
-          <input
-            name="name"
-            required
-            pattern={"[A-Za-z0-9 \\-]+"}
-            maxLength={48}
-          />
-        </label>
-        <label>
-          {t.file}
-          <input type="file" name="file" accept="image/png" required />
-        </label>
-        <Button type="submit" disabled={status === copy.common.loading}>
-          {t.upload}
-        </Button>
-      </form>
-      <p role="status">{status || (!items.length ? t.empty : "")}</p>
-      <div className="grid gap-4 sm:grid-cols-3">
-        {items.map((id) => (
-          <article className="ldr-panel" key={id}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={"/api/backgrounds?id=" + id}
-              alt={id.slice(37, -4)}
-              className="w-full aspect-video object-cover"
+    <main className="admin-page">
+      <header className="admin-heading">
+        <h1>{t.manage}</h1>
+      </header>
+      <div className="admin-scroll">
+        <form
+          className="admin-panel admin-bg"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void change(undefined, e.currentTarget);
+          }}
+        >
+          <label>
+            {t.name}
+            <input
+              name="name"
+              required
+              pattern={"[A-Za-z0-9 \\-]+"}
+              maxLength={48}
             />
-            <p>{id.slice(37, -4)}</p>
-            <button onClick={() => change(id)}>{t.remove}</button>
-          </article>
-        ))}
+          </label>
+          <label>
+            {t.file}
+            <input type="file" name="file" accept="image/png" required />
+          </label>
+          <Button type="submit" disabled={status === copy.common.loading}>
+            {t.upload}
+          </Button>
+        </form>
+        <p role="status">{status || (!items.length ? t.empty : "")}</p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {items.map((id) => (
+            <article className="admin-panel admin-bg" key={id}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={"/api/backgrounds?id=" + id}
+                alt={id.slice(37, -4)}
+                className="w-full aspect-video object-cover"
+              />
+              <p>{id.slice(37, -4)}</p>
+              <button onClick={() => change(id)}>{t.remove}</button>
+            </article>
+          ))}
+        </div>
       </div>
     </main>
   );
