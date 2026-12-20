@@ -12,8 +12,11 @@ import { trackEvent } from "@/lib/track-client";
 import { StripPreview } from "@/features/booth/StripPreview";
 
 export function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRetakeAll, onDone }: {
-  template: ClientTemplate; photos: ImageBitmap[]; sessionCode: string; onRetakeSlot: (s: number) => void; onRetakeAll: () => void; onDone: () => void;
+  template: ClientTemplate; photos: ImageBitmap[]; sessionCode?: string; onRetakeSlot?: (s: number) => void; onRetakeAll: () => void; onDone: () => void;
 }) {
+  const duo = !onRetakeSlot;
+  const label = duo ? copy.s4.pair : copy.s4.single;
+  const [expanded, expand] = useState(false);
   const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null);
   const setPreviewCanvas = useCallback((c: HTMLCanvasElement | null) => setCanvasEl(c), []);
   const [serial] = useState(() => String(Math.floor(Math.random() * 9000) + 1000));
@@ -74,6 +77,7 @@ export function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRe
   };
 
   const trackDownloadEvent = (exportMethod: "png" | "jpg" | "share" | "qr") => {
+    if (!sessionCode) return;
     trackEvent({
       event_type: "photo_downloaded",
       template_id: template.id,
@@ -86,7 +90,7 @@ export function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRe
     if (!canvasEl) return;
     trackDownloadEvent(fmt === "jpeg" ? "jpg" : "png");
     const blob = await exportBlob(canvasEl, fmt, 0.92);
-    downloadBlob(blob, `photobooth-${template.id}.${fmt === "jpeg" ? "jpg" : "png"}`);
+    downloadBlob(blob, duo ? `imaginez-ldr.${fmt === "jpeg" ? "jpg" : "png"}` : `photobooth-${template.id}.${fmt === "jpeg" ? "jpg" : "png"}`);
   };
   const doShare = async () => {
     if (!canvasEl) return;
@@ -124,27 +128,27 @@ export function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRe
   };
 
   return (
-    <main className="min-h-[100dvh] bg-paper text-ink p-4 flex justify-center relative overflow-hidden">
+    <main className="min-h-[100dvh] bg-paper text-ink p-4 flex justify-center relative overflow-clip">
       <Sunburst className="opacity-60" />
       <SpotlightBeams />
       <GrainOverlay />
       <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 50% 40% at 50% 30%, rgba(212,175,55,0.09) 0%, transparent 70%)" }} />
-      <div className="relative w-full strip-stage flex flex-col gap-4">
-        <header className="text-center mb-1 flex flex-col items-center gap-2">
+      <div className="relative w-full review-stage grid gap-4">
+        <header className="text-center flex flex-col items-center gap-2 col-span-full">
           <RibbonBadge>Babak III</RibbonBadge>
-          <h1 className="font-display text-xl text-gold tracking-wide">{copy.s4.keepsake}</h1>
+          <h1 className="font-display text-3xl text-gold tracking-wide">{copy.s4.keepsake}</h1>
           <TheatreDivider className="max-w-[260px]" />
         </header>
-        <div className="relative border border-brass p-[2px] bg-paper-2/50">
+        <div className={`review-ticket relative border border-brass p-1 bg-paper-2/50 ${expanded?"expanded":""}`}>
           <FiligreeCorners size={30} inset="inset-1" />
           <div className="border border-brass/40 p-3 relative">
             <div className="flex gap-3">
               <div className="hidden sm:flex items-center justify-center border-r border-dashed border-brass/40 pr-3">
-                <span className="font-body text-[10px] uppercase tracking-[0.3em] text-gold/80" style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}>SATU ORANG ★ SATU ORANG</span>
+                <span className="font-body text-[10px] uppercase tracking-[0.3em] text-gold/80" style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}>{label} / {label}</span>
               </div>
               <div className="flex-1 min-w-0">
                 <div className="border-b border-dashed border-brass/50 pb-2 mb-3 flex justify-between font-mono text-[11px] text-ink-2">
-                  <span>SATU ORANG · No. {serial}</span>
+                  <span>{label} · No. {serial}</span>
                   <span>{dateLabel}</span>
                 </div>
                 <MarqueeStrip count={8} className="mb-2 px-1" />
@@ -157,12 +161,14 @@ export function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRe
             </div>
           </div>
         </div>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="review-actions flex flex-col gap-3">
+        <button className="action action-secondary" aria-pressed={expanded} onClick={()=>expand(v=>!v)}>{expanded?copy.s4.fit:copy.s4.enlarge}</button>
+        {onRetakeSlot && <div className="grid grid-cols-3 gap-2">
           {photos.map((_, i) => (
             <button key={i} onClick={() => onRetakeSlot(i)} className="action action-secondary action-compact flex-1">{copy.s4.retakeOne} {i + 1}</button>
           ))}
-        </div>
-        <Button disabled={!canvasEl} onClick={() => doDownload("png")} className="w-full">{copy.s4.download}</Button>
+        </div>}
+        <Button disabled={!canvasEl} onClick={() => doDownload("png")} className="w-full">{duo?copy.ldr.download:copy.s4.download}</Button>
         <div className="flex gap-2 justify-center flex-wrap">
           <button onClick={() => doDownload("jpeg")} className="action action-secondary action-compact flex-1">{copy.s4.jpg}</button>
           {canShare && <button onClick={doShare} className="action action-secondary action-compact flex-1">{copy.s4.share}</button>}
@@ -170,8 +176,9 @@ export function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRe
         </div>
         <p className="text-center font-body text-xs text-ink-2">{copy.s4.qrConsent}</p>
         <Button variant="secondary" onClick={doPrint} disabled={printing || !canvasEl} className="w-full">{copy.s4.print}</Button>
-        <Button variant="secondary" onClick={onRetakeAll} className="w-full">{copy.s4.retakeAll}</Button>
+        <Button variant="secondary" onClick={onRetakeAll} className="w-full">{duo?copy.ldr.again:copy.s4.retakeAll}</Button>
         <button onClick={onDone} className="action action-tertiary">{copy.s4.done}</button>
+        </div>
       </div>
       <Dialog open={qrOpen} title={copy.s4.qrTitle} onClose={() => setQrOpen(false)}>
         <div className="flex flex-col gap-3 items-center text-center">

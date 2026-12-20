@@ -236,3 +236,7 @@ Catatan historis untuk T4.1–T4.2. D1 dan R2 telah diganti Supabase Postgres da
 ## Tombol lintas layar
 
 - [x] Selaraskan hierarki, ukuran, interaksi dan fokus tombol bilik, LDR, unduhan dan admin. Bukti di tests/e2e/frame-picker.spec.ts dan REVIEW-NOTES.md.
+
+## Alur foto berdua dan hasil
+
+- [x] Pilih gaya di dialog sebelum galeri strip, pertahankan persetujuan kedua peserta dan gunakan layar hasil solo dengan opsi perbesar. Bukti di tests/e2e/frame-picker.spec.ts, ldr.spec.ts dan gallery.spec.ts.

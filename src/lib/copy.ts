@@ -7,7 +7,7 @@ export const copy = {
     nav: "Navigasi admin",
     overview: "Ringkasan",
     frames: "Frame",
-    backgrounds: "Latar LDR",
+    backgrounds: "Latar berdua",
     locations: "Lokasi",
     activity: "Aktivitas",
     home: "Buka bilik",
@@ -81,11 +81,14 @@ export const copy = {
     drag: "Geser dirimu di bingkai atau atur dengan penggeser.",
   },
   ldr: {
-    title: "Foto berdua · LDR",
+    title: "Foto berdua",
+    choose: "Pilih gaya foto berdua",
+    separate: "Dua sisi, masing-masing dengan latar sendiri.",
+    sharedPose: "Satu latar bersama. Atur ukuran dan posisimu.",
     side: "Side by Side",
     together: "Together",
     adminBack: "Kembali ke dasbor",
-    manage: "Latar LDR",
+    manage: "Latar berdua",
     invalidBackground:
       "Latar tidak bisa dibuka. Pilih gambar PNG, JPEG atau WebP hingga 8 MB.",
     name: "Nama latar",
@@ -97,7 +100,7 @@ export const copy = {
     failed:
       "Gagal menyimpan. Gunakan PNG dan nama berisi huruf, angka atau spasi.",
     consent:
-      "Dengan masuk, kamu mengizinkan tampilan kamera tanpa suara dan foto bersama dikirim ke pasangan lewat WebRTC terenkripsi, langsung atau lewat relai. Pasangan dapat menyimpan hasilnya. Server tidak menyimpan foto LDR.",
+      "Dengan masuk, kamu mengizinkan tampilan kamera tanpa suara dan foto bersama dikirim ke pasangan lewat WebRTC terenkripsi, langsung atau lewat relai. Pasangan dapat menyimpan hasilnya. Server tidak menyimpan foto berdua.",
     join: "Setuju dan masuk",
     start: "Setuju dan buat bilik",
     link: "Salin undangan",
@@ -148,7 +151,7 @@ export const copy = {
     title: "IMAGINE Z",
     subtitle: "Ekspresikan dirimu sekarang, jangan nanti",
     cta: "Masuk",
-    note: "Foto solo tetap lokal kecuali saat dibagikan lewat QR. Mode LDR mengirim tampilan kamera ke pasangan.",
+    note: "Foto solo tetap lokal kecuali saat dibagikan lewat QR. Mode foto berdua mengirim tampilan kamera ke pasangan.",
   },
   s1: {
     header: "Pilih strip",
@@ -222,6 +225,10 @@ export const copy = {
     failed: "File tak terbaca. Pilih file gambar.",
   },
   s4: {
+    single: "SATU ORANG",
+    pair: "DUA ORANG",
+    enlarge: "Perbesar strip",
+    fit: "Lihat strip utuh",
     download: "Unduh",
     print: "Cetak",
     share: "Bagikan",

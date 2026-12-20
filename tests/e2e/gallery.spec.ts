@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import path from "path";
 
 const IMAGE = path.join(process.cwd(), "public", "seed", "strip-1x6.png");
@@ -16,6 +17,12 @@ test.describe("alur galeri", () => {
       };
     });
 
+    const seed = JSON.parse(await readFile("public/seed/strip-1x6.json", "utf8"));
+    const total = seed.slots.length;
+    await page.route("**/api/templates", route => route.fulfill({ json: { templates: [seed] } }));
+    await page.route("**/api/templates/strip-1x6/overlay", route =>
+      route.fulfill({ path: IMAGE, contentType: "image/png" })
+    );
     let uploads = 0;
     await page.route("**/api/share", route => {
       uploads++;
@@ -33,9 +40,6 @@ test.describe("alur galeri", () => {
     // langsung ke layar pengisian slot, bukan viewfinder kamera
     await expect(page.getByRole("heading", { name: "Isi bingkai" })).toBeVisible({ timeout: 15000 });
     await expect(page.getByLabel("Ambil foto")).toHaveCount(0);
-
-    const templates = await page.request.get("/api/templates").then((r) => r.json() as Promise<{ templates: { slots: unknown[] }[] }>);
-    const total = templates.templates[0].slots.length;
 
     // satu foto terisi, sisa slot kosong
     await expect(page.getByText(`1 dari ${total} bingkai terisi`)).toBeVisible({ timeout: 15000 });

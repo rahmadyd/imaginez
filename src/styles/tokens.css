@@ -107,3 +107,10 @@
   --action-focus: calc(2 * var(--line));
   --action-muted: .65;
 }
+
+:root {
+  --review-width: 72rem;
+  --review-actions: 23rem;
+  --review-height: 65dvh;
+  --review-gap: clamp(1rem, 3vw, 3rem);
+}

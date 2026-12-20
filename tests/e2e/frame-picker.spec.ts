@@ -64,19 +64,22 @@ test("klasifikasi jumlah foto dan pilihan terlihat di dua ukuran layar", async (
 test("LDR menyimpan pilihan hanya setelah dikonfirmasi", async ({ page }) => {
   await page.goto("/ldr");
   await page.getByRole("button", { name: "Together" }).click();
+  await page.getByRole("button", { name: /Strip Klasik/ }).click();
+  await page.getByRole("button", { name: "Pakai strip" }).click();
   const picker = page.getByRole("button", { name: /Ganti strip/ });
   await picker.click();
   await page.getByRole("button", { name: /Tiga pose/ }).click();
   await page.getByRole("button", { name: "Kembali" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: "Together" }).click();
+  await page.getByRole("button", { name: /Strip Klasik/ }).click();
+  await page.getByRole("button", { name: "Pakai strip" }).click();
   await expect(picker).not.toContainText("Tiga pose");
   await picker.click();
   await page.getByRole("button", { name: /Tiga pose/ }).click();
   await page.getByRole("button", { name: "Pakai strip" }).click();
   await expect(picker).toContainText("Tiga pose");
-  await expect(page.getByRole("button", { name: "Together" })).toHaveAttribute(
-    "aria-pressed",
-    "true"
-  );
+  await expect(page.getByRole("heading", { name: "Together" })).toBeVisible();
 });
 
 test("galeri kosong, gagal dan coba lagi", async ({ page }) => {
@@ -98,6 +101,8 @@ test("tombol mode sejajar dan fokus keyboard terlihat", async ({ page }) => {
   const together = page.getByRole("button", { name: "Together" });
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 720 });
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.screenshot({ path: "test-results/style-" + width + ".png" });
     await side.focus();
     await page.keyboard.press("Tab");
     await expect(together).toBeFocused();
@@ -106,10 +111,10 @@ test("tombol mode sejajar dan fokus keyboard terlihat", async ({ page }) => {
     const second = await together.boundingBox();
     expect(first?.height).toBeGreaterThanOrEqual(44);
     expect(second?.height).toBe(first?.height);
-    expect(second?.y).toBe(first?.y);
+    if (width >= 640) expect(second?.y).toBe(first?.y);
+    else expect(second?.x).toBe(first?.x);
     await page.keyboard.press("Enter");
-    await expect(together).toHaveAttribute("aria-pressed", "true");
-    await expect(side).toHaveAttribute("aria-pressed", "false");
-    await side.click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.getByRole("button", { name: "Kembali" }).click();
   }
 });

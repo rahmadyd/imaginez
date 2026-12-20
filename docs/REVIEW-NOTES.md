@@ -190,3 +190,10 @@ Catatan audit dan verifikasi visual untuk setiap layar dan komponen UI sesuai at
 - Lolos: swap / squint / palette / font / copy / ritme / konkret / state.
 - Tinjauan Chromium 390 x 844 dan 1280 x 720 pada kamera, pemilihan strip, mode, LDR dan login. Rana tetap bulat. Tombol utama setinggi minimal 48 px, aksi ringkas minimal 44 px. Tes Tab dan Enter memeriksa fokus, tinggi, kesejajaran dan status pilihan LDR.
 - Tes kamera lolos saat diulang tersendiri. Kedua mode LDR mengalami timeout saat penyambungan di server pengembangan dan lulus di Worker lokal. Login admin asli dilewati karena kredensial tidak tersedia.
+
+## Pilihan foto berdua dan hasil strip - 2026-12-20
+
+- Konsep: Dua ilustrasi pasangan membuka galeri strip yang sama, lalu tiket hasil keluar dari printer dengan kontrol di sampingnya pada layar lebar.
+- Lolos: swap / squint / palette / font / copy / ritme / konkret / state.
+- Chromium 390 x 844 dan 1280 x 720. Pilihan gaya disusun vertikal di HP dan berdampingan di laptop. Tab dan Enter memilih gaya. Tamu membuka persetujuan tanpa perlu memilih ulang. Tombol Perbesar strip menampilkan detail, Lihat strip utuh mengembalikan skala awal.
+- Tes dua browser dengan kamera simulasi membandingkan unduhan kedua peserta untuk Side by Side dan Together. Sesi baru menggantikan pengulangan per slot khusus foto berdua karena sambungan sudah berakhir. QR hanya aktif atas tindakan pengguna.

@@ -83,6 +83,8 @@ for (const mode of ["Side by Side", "Together"]) {
       }
       await page.goto("/ldr");
       await page.getByRole("button", { name: mode }).click();
+      await page.getByRole("button", { name: /Strip Klasik/ }).click();
+      await page.getByRole("button", { name: "Pakai strip" }).click();
       await page.getByText("Setuju dan buat bilik").click();
       const invite = page.getByLabel("Tautan undangan");
       await expect(invite).toBeVisible({ timeout: 25000 });
@@ -138,6 +140,18 @@ for (const mode of ["Side by Side", "Together"]) {
       for (const p of [page, b]) {
         const btn = p.getByRole("button", { name: "Unduh strip" });
         await expect(btn).toBeEnabled({ timeout: 30000 });
+        await expect(
+          p.getByRole("heading", { name: "Strip kamu" })
+        ).toBeVisible();
+        await expect(p.getByText(/DUA ORANG .*No/)).toBeVisible();
+        await expect(p.getByRole("button", { name: "QR Share" })).toBeVisible();
+        await p.emulateMedia({ reducedMotion: "reduce" });
+        await p.screenshot({
+          path: "test-results/review-" + p.viewportSize()?.width + ".png",
+          fullPage: true,
+        });
+        await p.getByRole("button", { name: "Perbesar strip" }).click();
+        await p.getByRole("button", { name: "Lihat strip utuh" }).click();
         const [download] = await Promise.all([
           p.waitForEvent("download"),
           btn.click(),

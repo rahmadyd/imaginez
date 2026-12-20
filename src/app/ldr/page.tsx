@@ -16,8 +16,8 @@ import { fetchPublishedTemplates } from "@/features/templates/client";
 import type { ClientTemplate } from "@/features/templates/schema";
 import { session, type View } from "@/features/ldr/session";
 import { ChooseScreen } from "@/features/booth/ChooseScreen";
-import { StripPreview } from "@/features/booth/StripPreview";
-import { downloadBlob, exportBlob } from "@/features/compositor/render";
+import { StyleDialog } from "@/features/ldr/StyleDialog";
+import { ReviewScreen } from "@/features/booth/ReviewScreen";
 
 const t = copy.ldr;
 export default function LdrPage() {
@@ -33,14 +33,20 @@ export default function LdrPage() {
   const [s, set] = useState<View | null>(null);
   const [error, show] = useState<string>("");
   const [copied, mark] = useState(false);
-  const [strip, output] = useState<HTMLCanvasElement | null>(null);
+  const [step, stage] = useState<"loading" | "style" | "frame" | "consent">(
+    "loading"
+  );
   const drag = useRef<{ x: number; y: number } | null>(null);
   useEffect(() => {
     const hash = location.hash.slice(1);
+    const frame = requestAnimationFrame(() => {
+      invite(hash);
+      stage(hash ? "consent" : "style");
+    });
     fetchPublishedTemplates()
       .then((list) => {
         if (!list.length) throw Error();
-        invite(hash);
+
         setTemplates(list);
       })
       .catch(() => show(t.error));
@@ -52,10 +58,10 @@ export default function LdrPage() {
       client.current?.dispose();
       client.current = null;
       set(null);
-      output(null);
     }
     window.addEventListener("pagehide", leave);
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener("pagehide", leave);
       client.current?.dispose();
     };
@@ -98,20 +104,42 @@ export default function LdrPage() {
     client.current?.dispose();
     window.location.replace("/");
   }
-  if (draft !== null && !s)
+  if (s?.done)
     return (
-      <ChooseScreen
-        loadState="ready"
-        templates={templates}
-        selectedId={draft}
-        onSelect={setDraft}
-        onBack={() => setDraft(null)}
-        onNext={() => {
-          select(templates.findIndex((item) => item.id === draft));
-          setDraft(null);
+      <ReviewScreen
+        template={s.template}
+        photos={s.photos}
+        onRetakeAll={() => {
+          client.current?.dispose();
+          window.location.replace("/ldr");
         }}
-        onRetry={() => window.location.reload()}
+        onDone={exit}
       />
+    );
+  if (!error && !s && step !== "consent")
+    return (
+      <>
+        <ChooseScreen
+          loadState={templates.length ? "ready" : "loading"}
+          templates={templates}
+          selectedId={draft}
+          onSelect={setDraft}
+          onBack={() => stage("style")}
+          onNext={() => {
+            select(templates.findIndex((item) => item.id === draft));
+            stage("consent");
+          }}
+          onRetry={() => window.location.reload()}
+        />
+        {step === "style" && (
+          <StyleDialog
+            pick={(value) => {
+              toggle(value);
+              stage("frame");
+            }}
+          />
+        )}
+      </>
     );
   return (
     <main
@@ -129,9 +157,13 @@ export default function LdrPage() {
         </Link>
         {s?.connected && !s.done && <h1>{s.together ? t.together : t.side}</h1>}
         {s ? (
-          <button className="action action-tertiary" onClick={exit}>{t.leave}</button>
+          <button className="action action-tertiary" onClick={exit}>
+            {t.leave}
+          </button>
         ) : (
-          <Link className="action action-tertiary" href="/mode">{copy.mode.back}</Link>
+          <Link className="action action-tertiary" href="/mode">
+            {copy.mode.back}
+          </Link>
         )}
       </header>
       {!s?.connected && (
@@ -143,7 +175,9 @@ export default function LdrPage() {
       {error ? (
         <div className="ldr-panel">
           <p role="alert">{error}</p>
-          <a className="action action-secondary" href="/ldr">{t.again}</a>
+          <a className="action action-secondary" href="/ldr">
+            {t.again}
+          </a>
         </div>
       ) : (
         !s && (
@@ -152,24 +186,12 @@ export default function LdrPage() {
             <MarqueeStrip count={12} className="px-4" />
             {!invitation && (
               <>
-                <div className="grid grid-cols-2 gap-2">
-                  {[false, true].map((v) => (
-                    <Button
-                      key={String(v)}
-                      aria-pressed={v === mode}
-                      variant={v === mode ? "primary" : "secondary"}
-                      onClick={() => toggle(v)}
-                    >
-                      {v ? t.together : t.side}
-                    </Button>
-                  ))}
-                </div>
-                <p>{mode ? t.hint : t.sideHint}</p>
+                <h2>{mode ? t.together : t.side}</h2>
                 <button
                   type="button"
                   className="action action-choice"
                   disabled={!templates[index]}
-                  onClick={() => setDraft(templates[index].id)}
+                  onClick={() => stage("frame")}
                 >
                   <span className="min-w-0">
                     <span className="block text-xs text-ink-2">
@@ -319,7 +341,10 @@ export default function LdrPage() {
                           />
                         </label>
                       ))}
-                      <button className="action action-secondary action-compact" onClick={() => client.current?.front()}>
+                      <button
+                        className="action action-secondary action-compact"
+                        onClick={() => client.current?.front()}
+                      >
                         {t.front}
                       </button>
                     </div>
@@ -428,27 +453,6 @@ export default function LdrPage() {
           )}
         </div>
       </div>
-      {s?.done && (
-        <section className="ldr-panel duo-result relative mx-auto max-w-xl">
-          <FiligreeCorners size={28} />
-          <MarqueeStrip count={12} className="px-4" />
-          <h1>{t.done}</h1>
-          <Button
-            disabled={!strip}
-            onClick={async () => {
-              if (strip)
-                downloadBlob(await exportBlob(strip), "imaginez-ldr.png");
-            }}
-          >
-            {t.download}
-          </Button>
-          <StripPreview
-            template={s.template}
-            photos={s.photos}
-            onCanvas={output}
-          />
-        </section>
-      )}
     </main>
   );
 }

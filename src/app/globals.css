@@ -203,8 +203,6 @@ body {
   color:var(--gold);cursor:pointer;margin-inline-end:var(--ldr-gap);
 }
 .duo-controls .duo-upload {font-size:var(--text-xs);}
-.duo-result {margin-block:auto;}
-.duo-result canvas {max-height:var(--duo-preview);margin-inline:auto;}
 @media (max-width: 47.99rem) and (orientation:portrait) {
   .duo-layout {grid-template-columns:minmax(0,1fr);gap:var(--duo-inset);}
   .duo-view,.duo-tools,.duo-controls {gap:var(--ldr-gap);}
@@ -238,7 +236,6 @@ body {
 
 .duo-controls label.duo-upload {position:relative;}
 .duo-upload input[type=file] {position:absolute;inset:0;opacity:0;cursor:pointer;height:100%;}
-.duo-result .animate-pulse {max-height:var(--duo-preview);}
 .duo-stage:not(.duo-live) section label select {max-width:100%;}
 @media (max-height: 44rem) and (orientation:portrait) {
   .duo-controls p:not([role]) {display:none;}
@@ -402,4 +399,32 @@ body {
   .action:active:not(:disabled, :has(input:disabled)), .camera-shutter:enabled:active {
     translate: 0 var(--line);
   }
+}
+.style-dialog::backdrop { background: color-mix(in srgb, var(--paper) 85%, transparent); }
+.style-dialog { max-width: min(36rem, 100% - var(--review-gap) * 2); }
+.style-option { grid-template-columns: auto 1fr; }
+.style-option svg { width: calc(18 * var(--spacing)); }
+.review-stage {
+  max-width: var(--strip-stage-width);
+  grid-template-columns: minmax(0,1fr);
+  align-items: start;
+  align-content: center;
+}
+.review-ticket .strip-printer canvas { margin-inline: auto; }
+.review-ticket:not(.expanded) :is(canvas,.animate-pulse) {
+  max-height: var(--review-height);
+  margin-inline: auto;
+  object-fit: contain;
+}
+@media (min-width:40rem) {
+  .style-option { grid-template-columns: 1fr; text-align:center; }
+  .style-option svg { width: calc(28 * var(--spacing)); }
+}
+@media (min-width: 60rem) {
+  .review-stage {
+    max-width: var(--review-width);
+    grid-template-columns: minmax(0,1fr) var(--review-actions);
+    column-gap: var(--review-gap);
+  }
+  .review-actions { position: sticky; top: var(--review-gap); align-self:start; }
 }
