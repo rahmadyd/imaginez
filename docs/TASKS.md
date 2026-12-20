@@ -260,3 +260,7 @@ Catatan historis untuk T4.1–T4.2. D1 dan R2 telah diganti Supabase Postgres da
 ## Tautan undangan foto berdua
 
 - [x] Gunakan fragmen 22 karakter dan dukung tautan dua UUID yang masih berlaku. Bukti di tests/unit/invitation.test.ts dan tests/e2e/ldr.spec.ts.
+
+## Lettering Imagine Z
+
+- [x] Judul khusus beranda dengan huruf bulat melengkung dan nama aksesibel yang tetap sama. Bukti di REVIEW-NOTES.md.

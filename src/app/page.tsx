@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { copy } from "@/lib/copy";
+import { ImagineWordmark } from "@/components/ornaments/ImagineWordmark";
 import { Button } from "@/components/Button";
 import { Sunburst, SpotlightBeams, GrainOverlay, MarqueeStrip, TheatreDivider, FiligreeCorners, ScallopedValance } from "@/components/ornaments/TheatreOrnaments";
 import { trackEvent } from "@/lib/track-client";
@@ -80,9 +81,7 @@ export default function Home() {
           <FiligreeCorners size={34} inset="inset-1" />
           <div className="border border-brass/40 px-8 py-10 flex flex-col items-center gap-4 bg-paper-2/70 relative">
             <MarqueeStrip count={14} className="w-full mb-1" />
-            <h1 className="font-display text-[clamp(2.4rem,7vw,3.8rem)] font-semibold leading-tight text-ink">
-              {copy.s0.title}
-            </h1>
+            <ImagineWordmark />
             <TheatreDivider className="max-w-[260px]" />
             <p className="font-body text-sm lg:text-lg text-ink-2 max-w-[36ch] leading-relaxed">{copy.s0.subtitle}</p>
             <Button onClick={enter} className="mt-2 w-full max-w-[280px]">

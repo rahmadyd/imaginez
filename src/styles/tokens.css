@@ -119,3 +119,8 @@
   --review-actions: 23rem;
   --review-gap: clamp(1rem, 3vw, 3rem);
 }
+
+:root {
+  --wordmark-width: 27rem;
+  --wordmark-shadow: 0 calc(3 * var(--line)) var(--booth-red);
+}

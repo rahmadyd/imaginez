@@ -453,3 +453,10 @@ body {
 .print-options .print-sheet {display:flex;justify-self:center;height:min(22dvh,var(--review-options-height));background:var(--print-paper);aspect-ratio:2/3;}
 .print-options .paper-2x6 {aspect-ratio:1/3;}
 .print-options canvas {min-width:0;width:0;flex:1;height:100%;object-fit:contain;}
+
+.home-wordmark {
+  width:min(100%,var(--wordmark-width));
+  color:var(--ink);
+  filter:drop-shadow(var(--wordmark-shadow));
+}
+.home-wordmark svg { display:block; width:100%; }

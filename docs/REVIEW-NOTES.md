@@ -224,3 +224,9 @@ Catatan audit dan verifikasi visual untuk setiap layar dan komponen UI sesuai at
 - Chromium 390 x 844 dan 1366 x 768 untuk beranda, mode, galeri frame, dialog, privasi dan login. Admin tanpa sesi kembali ke login. Kartu persetujuan dan undangan memakai dua kolom di PC, satu di HP. Kembali tetap mempertahankan frame. Saat memilih foto dari galeri, tombol tambah foto muat di layar PC.
 - Uji kamera simulasi pada dua browser untuk manual/manual, otomatis/otomatis dan dua kombinasi campuran. Cek layar 360 x 640, 844 x 390, 390 x 844 dan 1280 x 720. Kamera pengganti diuji dengan stream tiruan, termasuk penolakan dan pelepasan perangkat.
 - Pratinjau lokal dan cetak memakai gambar utuh tanpa kontrol. Uji ukuran satu halaman Chromium 288 x 432 pt dan 144 x 432 pt. Printer fisik dan pemotong kertas belum diuji. QR simulasi diuji setelah menutup dialog cetak dengan menunggu respons unggahan dan tautan secara terpisah.
+
+## Imagine Z di beranda - 2026-12-21
+
+- Konsep: Huruf krem melengkung seperti papan sirkus vintage, dengan satu aksen wajik kecil pada titik i.
+- Lolos: swap / squint / palette / font / copy / ritme / konkret / state.
+- Chromium pada 320 x 640, 390 x 844 dan 1280 x 720. Judul satu baris, tanpa luapan horizontal atau vertikal, heading IMAGINE Z terdeteksi. Lettering SVG hanya di beranda, tanpa font eksternal tambahan atau gerak baru. Bukti lokal di test-results/wordmark-390.png dan wordmark-1280.png.
