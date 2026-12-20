@@ -224,3 +224,7 @@ Catatan historis untuk T4.1–T4.2. D1 dan R2 telah diganti Supabase Postgres da
 - [ ] Uji lapangan dua jaringan dengan TURN, segmentasi orang di perangkat fisik dan akun admin produksi.
 
 - [x] Setelah Masuk tampilkan pilihan solo atau berdua. Sesuaikan bilik LDR dengan tema teater dan pastikan kamera serta kontrol muat tanpa gulir (tests/e2e/ldr.spec.ts).
+
+## Pemilihan strip
+
+- [x] Galeri solo dan LDR dengan pratinjau slot, klasifikasi jumlah foto, total strip per pilihan dan konfirmasi yang mengikuti filter aktif. Bukti di tests/e2e/frame-picker.spec.ts.

@@ -254,3 +254,78 @@ body {
   .duo-controls,.duo-tools {gap:var(--duo-small);}
   .duo-stage:not(.duo-live) section {gap:var(--ldr-gap);}
 }
+
+/* Galeri cetakan dan filter jumlah foto */
+.frame-gallery {padding-bottom:var(--frame-footer-space);scroll-padding-bottom:var(--frame-footer-space);}
+.frame-width {width:min(var(--frame-width),100% - 2 * var(--frame-space));margin-inline:auto;}
+.frame-bar,.frame-filter,.frame-caption {
+  display:flex;justify-content:space-between;align-items:center;gap:var(--frame-inset);
+}
+.frame-bar {margin-block:var(--frame-space);}
+.frame-filter select {
+  appearance:none;color-scheme:dark;cursor:pointer;font-size:var(--text-sm);
+  background:var(--paper-2);color:var(--ink);border:var(--line) solid var(--brass);
+  padding-inline:var(--frame-inset) var(--frame-control);min-height:var(--frame-control);
+}
+.frame-filter select:hover {border-color:var(--gold);}
+.frame-filter option {background:var(--paper-2);color:var(--ink);}
+@supports (appearance:base-select) {
+  .frame-filter select,.frame-filter select::picker(select) {appearance:base-select;}
+  .frame-filter select {align-items:center;border-radius:var(--radius);}
+  .frame-filter select::picker-icon {display:none;}
+  .frame-filter select::picker(select) {
+    background:var(--paper-2);border:var(--line) solid var(--brass);
+    box-shadow:var(--frame-shadow);max-height:50dvh;overflow:auto;
+  }
+  .frame-filter option {min-height:var(--frame-control);padding-inline:var(--frame-inset);}
+  .frame-filter option:checked {background:var(--curtain);color:var(--ink);}
+  .frame-filter option:hover,.frame-filter option:focus-visible {background:var(--booth-red);}
+  .frame-filter option::checkmark {color:var(--gold);order:1;margin-inline-start:auto;}
+}
+.frame-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--frame-space);}
+.frame-ticket {
+  position:relative;display:flex;flex-direction:column;min-width:0;text-align:left;
+  background:var(--paper-2);border:var(--line) solid var(--brass);cursor:pointer;
+  transition:border-color var(--t-fast);scroll-margin-bottom:var(--frame-footer-space);
+}
+.frame-ticket:hover {border-color:var(--ink);}
+.frame-ticket:disabled {cursor:default;opacity:var(--frame-disabled);}
+.frame-ticket[aria-pressed=true] {outline:var(--frame-stroke) solid var(--ink);}
+.frame-ticket[aria-pressed=true] .frame-caption {background:var(--curtain);}
+.frame-gallery :focus-visible {outline:var(--frame-stroke) solid var(--gold);outline-offset:var(--frame-stroke);}
+.frame-window {
+  position:relative;display:grid;place-items:center;container-type:size;
+  width:100%;height:var(--frame-preview);padding:var(--frame-inset);
+  background:var(--paper);
+}
+.frame-print {position:relative;display:block;box-shadow:var(--frame-shadow);}
+.frame-check {
+  position:absolute;inset:0 0 auto auto;display:grid;place-items:center;
+  width:var(--frame-mark);height:var(--frame-mark);background:var(--booth-red);color:var(--ink);
+}
+.frame-caption {width:100%;flex:1;border-top:var(--line) dashed var(--brass);padding:var(--frame-inset);}
+.frame-footer {
+  position:fixed;inset:auto 0 0;z-index:1;border-top:var(--line) solid var(--brass);
+  padding-block:var(--frame-inset) calc(var(--frame-inset) + env(safe-area-inset-bottom));
+  background:var(--paper-2);
+}
+@media (min-width:40rem) {
+  .frame-width {width:min(var(--frame-width),100% - var(--frame-sides));}
+}
+@media (min-width:48rem) {
+  .frame-grid {grid-template-columns:repeat(3,minmax(0,1fr));}
+  .frame-grid:not(:has(> :nth-child(4))) {--frame-preview:var(--frame-large);}
+}
+@media (max-width:32rem) {
+  .frame-caption {flex-direction:column;align-items:start;gap:var(--frame-gap);}
+  .frame-gallery {--frame-preview:var(--frame-mobile);}
+}
+@media (max-width:23rem) {
+  .frame-filter {flex-direction:column;align-items:start;gap:var(--frame-gap);}
+  .frame-bar {align-items:end;}
+}
+
+.frame-caption > :first-child {overflow-wrap:anywhere;}
+.frame-filter select {max-width:100%;}
+.frame-filter {min-width:0;}
+.frame-bar > [role=status] {white-space:nowrap;}

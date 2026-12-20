@@ -65,3 +65,23 @@
   --duo-inset: .75rem;
   --duo-ticket: 7rem;
 }
+
+:root {
+  --frame-width: 58rem;
+  --frame-sides: 10rem;
+  --frame-large: clamp(14rem, 41dvh, 23rem);
+  --frame-mobile: clamp(10rem,47vw,14rem);
+  --frame-gap: .25rem;
+  --frame-disabled: .65;
+  --frame-space: clamp(.75rem, 2vw, 1.25rem);
+  --frame-inset: .75rem;
+  --frame-control: 2.875rem;
+  --frame-preview: clamp(11rem, 30dvh, 18rem);
+  --frame-footer-space: calc(6.5rem + env(safe-area-inset-bottom));
+  --frame-mark: 2rem;
+  --frame-stroke: 3px;
+  --frame-cream: #e5d7c0;
+  --frame-sepia: #ccaf8a;
+  --frame-portrait: #715144;
+  --frame-shadow: 0 .25rem .75rem var(--paper);
+}

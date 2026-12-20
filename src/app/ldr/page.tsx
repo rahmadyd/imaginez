@@ -15,6 +15,7 @@ import {
 import { fetchPublishedTemplates } from "@/features/templates/client";
 import type { ClientTemplate } from "@/features/templates/schema";
 import { session, type View } from "@/features/ldr/session";
+import { ChooseScreen } from "@/features/booth/ChooseScreen";
 import { StripPreview } from "@/features/booth/StripPreview";
 import { downloadBlob, exportBlob } from "@/features/compositor/render";
 
@@ -26,6 +27,7 @@ export default function LdrPage() {
   const [templates, setTemplates] = useState<ClientTemplate[]>([]);
   const [images, setImages] = useState<string[]>([]);
   const [invitation, invite] = useState("");
+  const [draft, setDraft] = useState<string | null>(null);
   const [index, select] = useState(0),
     [mode, toggle] = useState(false);
   const [s, set] = useState<View | null>(null);
@@ -96,6 +98,21 @@ export default function LdrPage() {
     client.current?.dispose();
     window.location.replace("/");
   }
+  if (draft !== null && !s)
+    return (
+      <ChooseScreen
+        loadState="ready"
+        templates={templates}
+        selectedId={draft}
+        onSelect={setDraft}
+        onBack={() => setDraft(null)}
+        onNext={() => {
+          select(templates.findIndex((item) => item.id === draft));
+          setDraft(null);
+        }}
+        onRetry={() => window.location.reload()}
+      />
+    );
   return (
     <main
       className={"ldr duo-stage " + (s?.connected && !s.done ? "duo-live" : "")}
@@ -148,19 +165,27 @@ export default function LdrPage() {
                   ))}
                 </div>
                 <p>{mode ? t.hint : t.sideHint}</p>
-                <label>
-                  {t.frame}
-                  <select
-                    value={index}
-                    onChange={(e) => select(+e.target.value)}
-                  >
-                    {templates.map((item, i) => (
-                      <option key={item.id} value={i}>
-                        {item.name} · {copy.s1.photoCount(item.slots.length)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <button
+                  type="button"
+                  className="flex items-center justify-between gap-3 min-h-12 text-left border border-brass py-2 px-3 bg-paper"
+                  disabled={!templates[index]}
+                  onClick={() => setDraft(templates[index].id)}
+                >
+                  <span className="min-w-0">
+                    <span className="block text-xs text-ink-2">
+                      {t.frame}
+                      {templates[index] &&
+                        " · " +
+                          copy.s1.photoCount(templates[index].slots.length)}
+                    </span>
+                    <span className="block truncate">
+                      {templates[index]?.name ?? copy.common.loading}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-brass underline underline-offset-4">
+                    {copy.s1.change}
+                  </span>
+                </button>
               </>
             )}
             <p>{t.consent}</p>

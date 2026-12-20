@@ -169,3 +169,10 @@ Catatan audit dan verifikasi visual untuk setiap layar dan komponen UI sesuai at
 - Swap, squint, palet, font, copy, ritme dan bentuk fisik ditinjau pada 390 dan 1280 px. Ilustrasi cetakan tunggal dan ganda, lampu panggung, tirai, aksen kuningan dan tombol merah menjaga hierarki visual. Pada HP tiket menjadi dua baris mendatar.
 - Keadaan menunggu, izin tamu dan hasil tetap memakai bilik yang sama. Pengaturan posisi dan latar bergantian agar tombol Siap foto tetap terlihat. Pengujian Chromium dua perangkat memakai kamera sintetis dan slot mendatar serta tegak. Pemeriksaan tanpa gulir juga mencakup kontrol posisi pada 360×640 dan 844×390.
 - Bukti lokal di test-results/mode-390.png, mode-1280.png, Together390.png, Together1280.png dan gambar Side by Side. Menu unggah latar sekarang memakai label Indonesia.
+
+## Galeri strip — 2026-12-20
+
+- Konsep: etalase cetakan bilik analog dengan contoh siluet di setiap slot dan pilihan yang ditandai seperti tiket.
+- Swap, squint, palet, font, copy, ritme, konkret, state. Tirai dan deret lampu membingkai cetakan, nama mono dipisahkan garis perforasi. Garis terang dan centang merah membedakan pilihan. Pada lebar 390 px dua kolom, pada 1280 px tiga kolom. Total dan filter tetap satu kelompok. Tombol di bawah menampilkan nama pilihan di sebelahnya.
+- Dropdown mengikuti tema pada browser dengan dukungan base-select. Browser lain mempertahankan menu sistem. Pengujian Chromium memakai template uji untuk 3 dan 6 foto, termasuk pilihan tersembunyi, kondisi kosong, gagal, coba lagi, batal dan konfirmasi LDR.
+- Screenshot lokal di test-results/frames-390.png, frames-1280.png dan frames-filter.png.
