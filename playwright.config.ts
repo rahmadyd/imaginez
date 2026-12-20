@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const worker = process.env.LDR_WORKER === "1";
+const origin = worker ? "http://127.0.0.1:8787" : "http://localhost:3000";
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
@@ -8,7 +11,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: "html",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: origin,
     trace: "on-first-retry",
   },
   projects: [
@@ -26,8 +29,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "pnpm dev",
-    url: "http://localhost:3000",
+    command: worker
+      ? "pnpm exec wrangler dev --local --port 8787 --show-interactive-dev-session=false"
+      : "pnpm dev",
+    url: origin,
     reuseExistingServer: !process.env.CI,
   },
 });

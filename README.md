@@ -1,6 +1,6 @@
-﻿# imaginez — Web Photobooth
+# imaginez — Web Photobooth
 
-Photobooth berbasis web: pilih template, ambil foto, unduh strip. Foto tetap lokal kecuali pengguna mengonfirmasi QR Share. Hanya strip akhir boleh dikirim ke POST /api/share. Akses berakhir setelah 5 menit dan penghapusan otomatis dijadwalkan saat itu.
+Photobooth berbasis web: pilih template, ambil foto, unduh strip. Foto solo tetap lokal kecuali saat memakai QR Share. Dalam LDR, kedua peserta menyetujui pertukaran gambar terenkripsi melalui WebRTC. Hanya strip akhir boleh dikirim ke POST /api/share. Akses berakhir setelah 5 menit dan penghapusan otomatis dijadwalkan saat itu.
 
 ## Fitur
 
@@ -89,3 +89,14 @@ docs/           spesifikasi, arsitektur, desain, dan catatan review
 ## QR Share
 
 Tombol QR Share mengunggah strip akhir ke folder shares/ di bucket SUPABASE_STORAGE_BUCKET dan mencatatnya di photo_shares. Tautan berlaku lima menit. Pembersihan otomatis mengikuti konfigurasi Supabase yang sudah ada. Aplikasi juga mencoba menghapus foto saat tautan kedaluwarsa diakses.
+
+## Foto berdua
+
+Buka /ldr dari beranda, pilih Side by Side atau Together dan strip. Setelah izin kamera, kirim tautan undangan ke satu orang tepercaya. Kedua peserta menekan Siap foto untuk setiap slot. Host menggabungkan gambar dan mengirim jepretan yang sama ke pasangan. Tiap browser membuat PNG sendiri. LDR tidak mengunggah strip ke QR Share.
+
+- Side by Side menampilkan kamera asli sejak koneksi terbentuk. Latar dapat diganti masing-masing, termasuk buram. Gunakan tombol berbagi latar untuk menyamakan gambar.
+- Together memakai segmentasi lokal, satu latar bersama dan dua posisi independen. Geser gambar atau gunakan slider. Koneksi langsung dapat memperlihatkan alamat IP kepada pasangan.
+- Kelola gambar PNG publik hingga 8 MB melalui /admin/backgrounds. File tersimpan di folder ldr/ dalam bucket template Supabase. Tidak ada migrasi SQL tambahan.
+- Deploy dari root dengan wrangler.toml dan entry worker.js. Binding LDR_ROOM membutuhkan Durable Objects SQLite. Jalankan pnpm dev untuk pengembangan lokal. Untuk uji Worker, jalankan pnpm build lalu LDR_WORKER=1 pnpm exec playwright test ldr. Next start sendiri tidak menyediakan binding.
+- STUN bawaan memakai Cloudflare. Tambahkan CLOUDFLARE_TURN_KEY_ID dan CLOUDFLARE_TURN_TOKEN sebagai secret server untuk jaringan yang memerlukan relai. Tanpa TURN, sebagian pasangan di jaringan berbeda mungkin gagal terhubung. Gunakan HTTPS dan atur pembatasan permintaan untuk /api/ldr/ice di Cloudflare.
+- MediaPipe Tasks Vision dipakai karena Canvas standar tidak memisahkan manusia dari latar. Build menyalin WASM dari paket ke origin aplikasi. Model selfie berasal dari https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite. Lihat LICENSE dan NOTICE di public/ldr-assets. CSP membatasi permintaan browser ke origin aplikasi.

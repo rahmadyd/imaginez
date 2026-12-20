@@ -16,11 +16,11 @@ Jika dokumen bertentangan, prioritasnya: **aturan privasi (ARCHITECTURE §2) > S
 
 ## 2. Ringkasan proyek
 
-Web photobooth. Admin mengunggah template photo strip lewat dashboard. User memilih template, foto, review, unduh. Foto tetap lokal kecuali pengguna mengonfirmasi QR Share. Hanya strip akhir boleh dikirim ke POST /api/share. Akses berakhir setelah 5 menit dan penghapusan otomatis dijadwalkan saat itu.
+Web photobooth. Admin mengunggah template photo strip lewat dashboard. User memilih template, foto, review, unduh. Foto tetap lokal kecuali QR Share atau LDR dengan persetujuan. Khusus LDR, dua peserta boleh saling mengirim tampilan kamera tanpa audio, latar pilihan dan foto hasil melalui WebRTC terenkripsi (langsung atau relai), tanpa penyimpanan server. Hanya strip akhir boleh dikirim ke POST /api/share. Akses berakhir setelah 5 menit dan penghapusan otomatis dijadwalkan saat itu.
 
 ## 3. Aturan keras (tidak boleh dilanggar)
 
-1. Foto tetap lokal kecuali pengguna mengonfirmasi QR Share. Hanya strip akhir boleh dikirim ke POST /api/share. Akses berakhir setelah 5 menit dan penghapusan otomatis dijadwalkan saat itu.
+1. Foto tetap lokal kecuali QR Share atau LDR dengan persetujuan. Khusus LDR, dua peserta boleh saling mengirim tampilan kamera tanpa audio, latar pilihan dan foto hasil melalui WebRTC terenkripsi (langsung atau relai), tanpa penyimpanan server. Hanya strip akhir boleh dikirim ke POST /api/share. Akses berakhir setelah 5 menit dan penghapusan otomatis dijadwalkan saat itu.
 2. **Jangan pernah** menyimpan foto user atau turunannya di `localStorage`, `sessionStorage`, `IndexedDB`, Cache API, cookie, atau service worker.
 3. **Jangan** memasukkan gambar, dataURL, atau blob URL ke log, error report, atau analitik.
 4. Setiap kode yang memegang foto harus punya jalur pelepasan lewat `wipe()`.

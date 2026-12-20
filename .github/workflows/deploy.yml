@@ -40,7 +40,7 @@ jobs:
         run: pnpm typecheck
 
       - name: Build for Cloudflare
-        run: pnpm opennextjs-cloudflare build
+        run: pnpm run build:cf
         env:
           USE_LOCAL_FALLBACK: "false"
 

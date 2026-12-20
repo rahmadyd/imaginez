@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { copy } from "@/lib/copy";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { AdminTemplate } from "@/features/templates/schema";
@@ -159,6 +160,7 @@ export default function AdminPage() {
             </div>
             <div className="flex flex-col sm:items-end gap-3">
               <div className="flex items-center gap-2 flex-wrap">
+                <Link className="font-body text-sm underline" href="/admin/backgrounds">{copy.ldr.manage}</Link>
                 <Link href="/" className="font-body text-xs uppercase tracking-[0.14em] text-ink-2 underline underline-offset-4 hover:text-ink">Beranda</Link>
                 <button onClick={logout} className="font-body text-xs uppercase tracking-[0.14em] text-ink-2 underline underline-offset-4 hover:text-ink">Keluar</button>
               </div>

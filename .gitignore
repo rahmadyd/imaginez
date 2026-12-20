@@ -54,3 +54,7 @@ next-env.d.ts
 /*.log
 /*.out
 /lint.txt
+
+/public/ldr-assets/vision_wasm_*
+/public/ldr-assets/LICENSE
+/public/ldr-assets/NOTICE

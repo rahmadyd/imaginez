@@ -1,4 +1,4 @@
-﻿@import "../styles/tokens.css";
+@import "../styles/tokens.css";
 @import "tailwindcss";
 
 @theme {
@@ -146,3 +146,32 @@ body {
 
 .camera-stage { max-width: var(--camera-stage-width); }
 .strip-stage { max-width: var(--strip-stage-width); }
+
+.ldr {
+  display: flex; flex-direction: column; margin-inline: auto;
+  max-width: var(--ldr-width); min-height: 100dvh;
+  gap: var(--ldr-space); padding: var(--ldr-space);
+  background: var(--paper); color: var(--ink); font-family: var(--font-body);
+}
+.ldr h1, .ldr h2 {
+  color: var(--gold); font: 600 var(--text-3xl) var(--font-display); text-align: center;
+}
+.ldr-panel {
+  display: flex; flex-direction: column; min-width: 0; width: 100%;
+  gap: var(--ldr-space); padding: var(--ldr-space); font-size: var(--text-sm);
+  border: var(--line) solid var(--brass); background: var(--paper-2);
+}
+.ldr label { display: grid; gap: var(--ldr-gap); min-width: 0; }
+.ldr output { color:var(--gold); font-family:var(--font-mono); justify-self:end; grid-row:1; grid-column:2; }
+.ldr select, .ldr input {
+  grid-column: 1/-1; min-width:0; width:100%; min-height:var(--ldr-target);
+  border: var(--line) solid var(--brass); color:var(--ink); background:var(--paper);
+  padding:var(--ldr-gap); accent-color:var(--brass);
+}
+.ldr input[type=range] { cursor:ew-resize; min-height:var(--ldr-track); }
+.ldr button:not([class]), .ldr a {
+  color:var(--gold); text-decoration:underline; text-underline-offset:var(--ldr-underline);
+  min-height:var(--ldr-target); align-content:center; cursor:pointer;
+}
+.ldr small { color: var(--ink-2); }
+.ldr fieldset:disabled { opacity:var(--ldr-disabled); }

@@ -88,6 +88,7 @@ export default function Home() {
             <Button onClick={enter} className="mt-2 w-full max-w-[280px]">
               {copy.s0.cta}
             </Button>
+            <a className="text-gold font-body underline underline-offset-4" href="/ldr">{copy.ldr.title}</a>
             <MarqueeStrip count={14} className="w-full mt-1" />
           </div>
         </div>

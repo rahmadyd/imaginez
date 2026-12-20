@@ -41,3 +41,16 @@
     --strip-stage-width: 44rem;
   }
 }
+
+:root {
+ --ldr-width: 76rem;
+ --ldr-space: clamp(1rem, 2vw, 1.5rem);
+ --ldr-gap: .5rem;
+ --ldr-target: 2.75rem;
+ --ldr-track: 1.5rem;
+ --ldr-underline: .25rem;
+ --ldr-disabled: .7;
+ --night: #343049;
+ --sea: #32515b;
+ --sunset: #efab72;
+}

@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { isAllowedAdminEmail } from "@/lib/auth";
 import { getSessionCookieOptions, getSessionEnv } from "@/lib/supabase/session";
@@ -13,7 +13,7 @@ export async function proxy(request: NextRequest) {
 
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const isDev = process.env.NODE_ENV === "development";
-  const contentSecurityPolicy = buildContentSecurityPolicy({ nonce, isDev });
+  const contentSecurityPolicy = buildContentSecurityPolicy({ nonce, isDev, ldr: pathname === "/ldr" });
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);

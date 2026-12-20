@@ -17,11 +17,11 @@
 
 ## 2. Aturan privasi (HARD RULES)
 
-1. Foto tetap lokal kecuali pengguna mengonfirmasi QR Share. Hanya strip akhir boleh dikirim ke POST /api/share. Akses berakhir setelah 5 menit dan penghapusan otomatis dijadwalkan saat itu.
+1. Foto tetap lokal kecuali QR Share atau LDR dengan persetujuan. Khusus LDR, dua peserta boleh saling mengirim tampilan kamera tanpa audio, latar pilihan dan foto hasil melalui WebRTC terenkripsi (langsung atau relai), tanpa penyimpanan server. Hanya strip akhir boleh dikirim ke POST /api/share. Akses berakhir setelah 5 menit dan penghapusan otomatis dijadwalkan saat itu.
 2. **Tidak ada persistensi foto.** Dilarang menyimpan foto atau turunannya (blob URL, dataURL, ImageBitmap) ke `localStorage`, `sessionStorage`, `IndexedDB`, Cache API, cookie, atau service worker.
 3. **Tidak ada kebocoran lewat tooling.** Logging, error reporting, dan analitik dilarang memuat data gambar atau blob URL. Analitik (jika ada) hanya hitungan agregat tanpa identitas, mis. "template X dipilih".
 4. **Pelepasan memori eksplisit.** Lihat modul `session/wipe.ts` di bagian 7.
-5. **Pembatasan di level browser.** CSP `connect-src 'self'` dan tanpa pihak ketiga yang bisa menerima data.
+5. **Pembatasan di level browser.** CSP `connect-src 'self'` untuk API. Mode LDR memakai kanal WebRTC terenkripsi dengan STUN dan TURN opsional. Halaman /ldr mengizinkan kompilasi WASM lokal untuk segmentasi.
 6. **Terverifikasi.** Test e2e wajib membuktikan poin 1 dan 2 (lihat `TASKS.md` T3.8).
 
 Satu-satunya hal yang boleh disimpan di `localStorage`: preferensi non-foto (mis. suara aktif/mati).
@@ -243,3 +243,11 @@ ADMIN_EMAIL=
   - Tanpa QR, tidak ada request dengan body gambar.
   - Setelah "Selesai": `localStorage`, `sessionStorage`, IndexedDB, Cache Storage kosong dari data foto.
 - **Manual:** matriks perangkat di `TASKS.md` T5.6.
+
+## LDR
+
+POST /api/ldr bertukar metadata negosiasi WebRTC. Durable Object membatasi satu tamu per undangan. ID dan token undangan berada di fragmen URL. Metadata dihapus setelah tersambung atau kedaluwarsa lima menit. Pengembangan memakai memori proses. /api/ldr/ice menyediakan kredensial TURN sementara jika secret tersedia.
+
+RTCDataChannel membawa frame pratinjau terkompresi, pose pemilik, latar yang dibagikan, status siap, hitungan mundur dan foto hasil tiap slot. Host menentukan urutan slot dan foto akhir. Model segmentasi diproses di browser. Keluar, putus koneksi, pagehide atau batas sesi 30 menit memicu pelepasan kamera dan media. Hasil lokal dibersihkan setelah lima menit tanpa interaksi. Tidak ada rekaman sesi di server.
+
+GET /api/backgrounds menyajikan daftar, parameter id mengembalikan PNG. POST dan DELETE /api/admin/backgrounds hanya untuk admin. Hanya gambar latar yang diterbitkan admin masuk bucket Supabase.

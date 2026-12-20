@@ -4,11 +4,11 @@
 
 ## 1. Ringkasan
 
-Aplikasi web photobooth. **Admin** membuat dan mengunggah template photo strip (mis. 6 kotak) lewat dashboard admin. **User** memilih template, mengambil foto lewat kamera, mengulas hasilnya, lalu mengunduh. Foto tetap lokal kecuali strip akhir yang dibagikan melalui QR dengan persetujuan pengguna.
+Aplikasi web photobooth. **Admin** membuat dan mengunggah template photo strip (mis. 6 kotak) lewat dashboard admin. **User** memilih template, mengambil foto lewat kamera, mengulas hasilnya, lalu mengunduh. Mode solo lokal, QR dan LDR memerlukan persetujuan.
 
 ## 2. Prinsip produk
 
-1. Foto tetap lokal kecuali pengguna mengonfirmasi QR Share. Hanya strip akhir boleh dikirim ke POST /api/share. Akses berakhir setelah 5 menit dan penghapusan otomatis dijadwalkan saat itu.
+1. Foto tetap lokal kecuali QR Share atau LDR dengan persetujuan. Khusus LDR, dua peserta boleh saling mengirim tampilan kamera tanpa audio, latar pilihan dan foto hasil melalui WebRTC terenkripsi (langsung atau relai), tanpa penyimpanan server. Hanya strip akhir boleh dikirim ke POST /api/share. Akses berakhir setelah 5 menit dan penghapusan otomatis dijadwalkan saat itu.
 2. **Template adalah bintangnya.** UI bersifat mendukung. Desain admin yang harus paling menonjol di hasil akhir.
 3. **Satu layar, satu tugas.** Tidak ada layar yang meminta user memutuskan lebih dari satu hal.
 4. **Mobile-first.** Mayoritas user memakai HP. Desktop harus tetap nyaman.
@@ -110,3 +110,7 @@ Agent **jangan menebak**. Jika menemui salah satu hal ini, berhenti dan tanyakan
 2. ~~Apakah hasil unduhan perlu opsi mirror?~~ **Terjawab (2026-11-18):** hasil jepretan mengikuti kondisi mirror preview saat tombol jepret ditekan; tidak ada opsi terpisah.
 3. Apakah perlu watermark atau teks tanggal di hasil? (default: tidak)
 4. Domain dan nama produk final.
+
+## Mode LDR yang disetujui
+
+Dua peserta memberi izin sebelum bertukar gambar. Pilihan Side by Side menyediakan dua latar independen dan pilihan latar seragam. Together menggunakan satu panggung bersama, posisi dan skala masing-masing, serta pengaturan lapisan depan. Kedua peserta bisa mengubah latar bersama selama sesi, siap untuk tiap jepretan dan mengunduh strip. Admin menambah, meninjau dan menghapus latar.

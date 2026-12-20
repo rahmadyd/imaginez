@@ -156,3 +156,9 @@ Catatan audit dan verifikasi visual untuk setiap layar dan komponen UI sesuai at
 ## Kamera laptop
 - Konsep: jendela kamera memenuhi panggung di antara tirai dengan kontrol satu baris di bawahnya.
 - Cek 390 dan 1280 px memakai kamera sintetis. Bingkai kuningan dan tipografi tetap, rana terlihat, rasio dan crop sesuai slot. Bukti di test-results/camera-390.png dan camera-1280.png.
+
+## LDR — 2026-12-20
+
+- Konsep: satu panggung berpijar dengan dua peserta dan panel pengaturan di sisi panggung atau di bawahnya pada ponsel.
+- Tinjauan 390 dan 1280 px dengan kamera sintetis. Kontrol yang awalnya berimpitan sudah dipisah. Garis kuningan dan lampu mengikuti bilik solo, label kontrol dan nilai skala terbaca. Pratinjau dan tombol siap tampil sebelum pengaturan pada layar kecil.
+- Playwright menguji dua peserta, dua jepretan, pilihan latar, kemandirian ukuran serta kesamaan PNG. Bukti lokal dibuat di test-results dengan nama mode dan lebar layar. Kamera sintetis tidak mewakili akurasi potongan rambut atau kondisi cahaya manusia sungguhan.

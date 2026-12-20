@@ -1,11 +1,12 @@
 type ContentSecurityPolicyOptions = {
   nonce: string;
   isDev: boolean;
+  ldr?: boolean;
 };
 
 export function buildContentSecurityPolicy({
   nonce,
-  isDev,
+  isDev, ldr,
 }: ContentSecurityPolicyOptions): string {
   // Turbopack dev belum menempelkan nonce ke tag script, jadi dev memakai
   // 'unsafe-inline'. Produksi tetap memakai nonce + strict-dynamic.
@@ -18,7 +19,7 @@ export function buildContentSecurityPolicy({
 
   return [
     "default-src 'self'",
-    scriptSrc,
+    ldr && !isDev ? scriptSrc + " 'wasm-unsafe-eval'" : scriptSrc,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "media-src 'self' blob:",

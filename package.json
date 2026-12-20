@@ -3,19 +3,20 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build && opennextjs-cloudflare build --skipBuild",
-    "build:cf": "opennextjs-cloudflare build",
+    "dev": "node scripts/ldr-assets.mjs && next dev",
+    "build": "node scripts/ldr-assets.mjs && next build && opennextjs-cloudflare build --skipBuild",
+    "build:cf": "node scripts/ldr-assets.mjs && opennextjs-cloudflare build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
     "seed": "tsx scripts/make-seed.ts",
-    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && wrangler deploy"
+    "preview": "node scripts/ldr-assets.mjs && opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "node scripts/ldr-assets.mjs && opennextjs-cloudflare build && wrangler deploy"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "1.5.0",
     "@opennextjs/cloudflare": "^1.2.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",

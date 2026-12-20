@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { copy } from "@/lib/copy";
 
 export default function PrivasiPage() {
@@ -9,6 +9,7 @@ export default function PrivasiPage() {
         <h1 className="font-display text-3xl font-bold">{copy.privasi.title}</h1>
         <div className="border-2 border-ink bg-paper-2 p-4 shadow-[4px_4px_0_var(--ink)] font-body leading-relaxed flex flex-col gap-3">
           <p>{copy.privasi.body}</p>
+          <p>{copy.ldr.consent}</p>
           <p>Tidak ada akun. Kamera hanya digunakan di tab ini untuk mengambil gambar.</p>
           <p>Data foto lokal dihapus saat kamu menekan &quot;Selesai&quot;, saat sesi tidak aktif, atau saat halaman ditutup.</p>
         </div>
