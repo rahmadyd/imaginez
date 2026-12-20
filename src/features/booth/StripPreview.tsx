@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ClientTemplate } from "@/features/templates/schema";
 import { renderStrip } from "@/features/compositor/render";
+import { overlayUrl } from "@/features/templates/overlay-url";
 import { loadOverlay } from "@/features/compositor/load";
 
 export function StripPreview({ template, photos, onCanvas }: {
@@ -12,18 +13,20 @@ export function StripPreview({ template, photos, onCanvas }: {
   const [baseLayer, setBaseLayer] = useState<ImageBitmap | null>(null);
   const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null);
 
+  const overlaySrc = overlayUrl(template);
+  const baseSrc = template.baseLayerKey ? overlayUrl(template, true) : null;
   useEffect(() => {
     let alive = true;
-    loadOverlay(`/api/templates/${template.id}/overlay`).then(o => { if (alive) setOverlay(o); }).catch(() => {});
-    if (template.baseLayerKey) {
-      loadOverlay(`/api/templates/${template.id}/overlay?layer=base`).then(o => { if (alive) setBaseLayer(o); }).catch(() => {});
+    loadOverlay(overlaySrc).then(o => { if (alive) setOverlay(o); else o.close(); }).catch(() => {});
+    if (baseSrc) {
+      loadOverlay(baseSrc).then(o => { if (alive) setBaseLayer(o); else o.close(); }).catch(() => {});
     }
     return () => {
       alive = false;
       setOverlay((prev) => { if (prev) { try { prev.close(); } catch { /* ignore */ } } return null; });
       setBaseLayer((prev) => { if (prev) { try { prev.close(); } catch { /* ignore */ } } return null; });
     };
-  }, [template.id, template.baseLayerKey]);
+  }, [overlaySrc, baseSrc]);
 
   useEffect(() => {
     if (!overlay) return;

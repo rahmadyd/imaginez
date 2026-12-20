@@ -61,10 +61,6 @@ export default function LdrPage() {
         setTemplates(list);
       })
       .catch(() => show(t.error));
-    fetch("/api/backgrounds")
-      .then((r) => r.json())
-      .then(setImages)
-      .catch(() => setImages([]));
     function leave() {
       client.current?.dispose();
       client.current = null;
@@ -96,6 +92,15 @@ export default function LdrPage() {
       window.removeEventListener("keydown", reset);
     };
   }, [s?.done]);
+  // Backgrounds are only used after joining. Keep the initial gallery request independent.
+  const joined=!!s;
+  useEffect(()=>{
+    if(!joined) return;
+    fetch("/api/backgrounds")
+      .then((r) => r.json())
+      .then(setImages)
+      .catch(() => setImages([]));
+  },[joined]);
   async function chooseCamera() {
     reportDeviceError(false);
     selectCamera(client.current?.deviceId());

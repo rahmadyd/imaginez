@@ -12,6 +12,7 @@ import { useCamera } from "@/features/camera/useCamera";
 import { captureFrame, readImageFile } from "@/features/camera/capture";
 import { isInAppBrowser } from "@/features/camera/errors";
 import { trackEvent } from "@/lib/track-client";
+import { fetchPublishedTemplates } from "@/features/templates/client";
 import { ChooseScreen } from "@/features/booth/ChooseScreen";
 import { CaptureScreen } from "@/features/booth/CaptureScreen";
 import { GalleryFillScreen } from "@/features/booth/GalleryFillScreen";
@@ -57,12 +58,10 @@ export default function BoothPage() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch("/api/templates", { cache: "no-store" });
-        if (!res.ok) throw new Error("fail");
-        const data = (await res.json()) as { templates: ClientTemplate[] };
+        const templates = await fetchPublishedTemplates();
         if (cancelled) return;
-        setTemplates(data.templates ?? []);
-        setLoadState((data.templates ?? []).length ? "ready" : "empty");
+        setTemplates(templates);
+        setLoadState(templates.length ? "ready" : "empty");
       } catch {
         if (!cancelled) setLoadState("error");
       }

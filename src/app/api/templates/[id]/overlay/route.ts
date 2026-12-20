@@ -1,7 +1,9 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { overlayUrl } from "@/features/templates/overlay-url";
+import { NextRequest, NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
-import { getTemplate, getOverlay } from "@/lib/templates-repo";
+import { getTemplate, streamOverlay } from "@/lib/templates-repo";
 
 export async function GET(
   req: NextRequest,
@@ -13,20 +15,46 @@ export async function GET(
   }
   const layer = req.nextUrl.searchParams.get("layer");
 
+  const updatedAt = req.nextUrl.searchParams.get("v");
+  // Cache only versioned public artwork, never admin previews, photos or HTML.
+  const edge =
+    typeof caches === "undefined"
+      ? undefined
+      : (caches as CacheStorage & { default?: Cache }).default;
+  const cacheKey =
+    edge && updatedAt && updatedAt.length <= 48
+      ? new URL(overlayUrl({ id, updatedAt }, layer === "base"), req.url).href
+      : null;
+  if (edge && cacheKey) {
+    const hit = await edge.match(cacheKey).catch(() => undefined);
+    if (hit) return hit;
+  }
   try {
     const tpl = await getTemplate(id);
     if (tpl) {
       const key = layer === "base" ? tpl.baseLayerKey : tpl.overlayKey;
-      if (layer === "base" && !key) return new NextResponse("Not found", { status: 404 });
+      if (layer === "base" && !key)
+        return new NextResponse("Not found", { status: 404 });
       if (key) {
-        const buf = await getOverlay(key);
-        if (buf) {
-          return new NextResponse(new Uint8Array(buf), {
+        const stream = await streamOverlay(key);
+        if (stream) {
+          const response = new Response(stream, {
             headers: {
               "Content-Type": "image/png",
               "Cache-Control": "public, max-age=3600",
             },
           });
+          if (edge && cacheKey && tpl.isActive && tpl.updatedAt === updatedAt) {
+            try {
+              const { ctx } = getCloudflareContext();
+              ctx.waitUntil(
+                edge.put(cacheKey, response.clone()).catch(() => undefined)
+              );
+            } catch {
+              // A missing cache binding must not turn a successful download into a 404.
+            }
+          }
+          return response;
         }
       }
     }

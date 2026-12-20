@@ -31,6 +31,7 @@ export default function Home() {
       router.push("/mode");
       return;
     }
+    router.prefetch("/mode");
     setOpening(true);
     window.setTimeout(() => router.push("/mode"), 600);
   };

@@ -1,3 +1,4 @@
+import { overlayUrl } from "@/features/templates/overlay-url";
 import type { ClientTemplate } from "@/features/templates/schema";
 
 export function FramePreview({
@@ -7,7 +8,7 @@ export function FramePreview({
   template: ClientTemplate;
   onError: () => void;
 }) {
-  const { canvas, slots, id, photoPosition } = template;
+  const { canvas, slots, photoPosition } = template;
   const portraits = (
     <svg
       aria-hidden
@@ -69,7 +70,7 @@ export function FramePreview({
       {photoPosition !== "front" && portraits}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={"/api/templates/" + id + "/overlay"}
+        src={overlayUrl(template)}
         alt=""
         width={canvas.w}
         height={canvas.h}

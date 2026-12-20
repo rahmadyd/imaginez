@@ -68,6 +68,9 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  if ((pathname === "/booth" || pathname === "/ldr") && request.headers.get("sec-fetch-dest") === "document") {
+    response.headers.append("Link", '</api/templates>; rel=preload; as=fetch; crossorigin=anonymous');
+  }
   response.headers.set("Content-Security-Policy", contentSecurityPolicy);
   return response;
 }

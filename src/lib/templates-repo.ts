@@ -1,4 +1,4 @@
-﻿import type { AdminTemplate, ClientTemplate, Slot } from "@/features/templates/schema";
+import type { AdminTemplate, ClientTemplate, Slot } from "@/features/templates/schema";
 import { getBucket, getSupabase, getTemplateColumnSchema, resetTemplateColumnSchema, isSupabaseConfigured, readLocalRows, writeLocalRows, putLocalOverlay, getLocalOverlay, deleteLocalOverlay, type ColumnInfo, type ColumnSchema } from "./db";
 
 type LocalRow = Record<string, unknown>;
@@ -267,6 +267,16 @@ export async function putOverlay(key: string, buf: Buffer): Promise<void> {
     return;
   }
   await putLocalOverlay(key, buf);
+}
+
+// Stream the original PNG without allocating a second full-size buffer in the Worker.
+export async function streamOverlay(key: string): Promise<ReadableStream | null> {
+  if (!isSupabaseConfigured()) {
+    const local = await getLocalOverlay(key);
+    return local ? new Blob([new Uint8Array(local)]).stream() : null;
+  }
+  const {data,error} = await getSupabase().storage.from(getBucket()).download(key).asStream();
+  return error ? null : data;
 }
 
 export async function getOverlay(key: string): Promise<Buffer | null> {
