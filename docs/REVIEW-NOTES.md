@@ -237,3 +237,9 @@ Catatan audit dan verifikasi visual untuk setiap layar dan komponen UI sesuai at
 - Lolos: swap / squint / palette / font / copy / ritme / konkret / state.
 - Chromium 390 dan 1280 px. Periksa frames-390.png, strip-1280.png, review-390.png dan review-1280.png. SVG muncul pada plakat printer tanpa menambah cetakan ke berkas foto.
 - Dua browser dengan kamera simulasi menyelesaikan putaran kedua dari pengusul berbeda di Side by Side dan Together. Periksa satu pembuatan undangan, penolakan, pergantian jumlah foto, unduhan dan akses hasil lokal sesudah pasangan keluar. Kamera berhenti saat review. Tindakan ini menggantikan alur lama yang meminta tautan baru.
+
+## Pilihan setelah ganti frame - 2026-12-21
+
+- Konsep: Pilih desain dahulu, lalu tentukan apakah memakai foto yang ada atau mengajak pasangan foto lagi.
+- Lolos: swap / squint / palette / font / copy / ritme / konkret / state.
+- Uji dua browser Chromium mode Together dan Side by Side. Perubahan desain di satu perangkat menghasilkan unduhan dengan nama frame baru sementara unduhan pasangan tetap memakai frame awal. Jumlah slot berbeda hanya menawarkan jepretan baru. Setelah penolakan, peserta dapat mengajak lagi hingga sesi foto kedua selesai dengan satu undangan.

@@ -27,6 +27,7 @@ export default function LdrPage() {
   const [devices, listDevices] = useState<MediaDeviceInfo[] | null>(null);
   const [activeCamera, selectCamera] = useState<string>();
   const [deviceError, reportDeviceError] = useState(false);
+  const [design, setDesign] = useState<ClientTemplate | null>(null);
   const [choosing, choose] = useState(false);
   const [nextId, selectNext] = useState<string | null>(null);
   const [confirmNext, confirm] = useState(false);
@@ -118,6 +119,7 @@ export default function LdrPage() {
       templates[index],
       mode,
       (view) => {
+        if (!view.done) setDesign(null);
         if (view.proposal || !view.done || !view.connected) {
           choose(false);
           confirm(false);
@@ -137,12 +139,20 @@ export default function LdrPage() {
   if (finished) return <DoneScreen onAgain={exit} />;
   const proposal = s?.proposal;
   const next = templates.find((item) => item.id === nextId);
+  const current = design ?? s?.template;
+  const compatible = templates.filter(
+    (item) => item.slots.length === s?.photos.length
+  );
+  const canReuse =
+    next && next.id !== current?.id && next.slots.length === s?.photos.length;
   const review =
     s?.done &&
-    (choosing && !proposal && s.connected ? (
+    (choosing && !proposal ? (
       <ChooseScreen
         loadState="ready"
-        templates={templates}
+        templates={(s.connected ? templates : compatible).filter(
+          (item) => item.id !== current?.id
+        )}
         selectedId={nextId}
         onSelect={selectNext}
         onBack={() => choose(false)}
@@ -154,7 +164,8 @@ export default function LdrPage() {
       />
     ) : (
       <ReviewScreen
-        template={s.template}
+        key={current?.id}
+        template={design ?? s.template}
         photos={s.photos}
         onDone={() => {
           client.current?.dispose();
@@ -163,9 +174,7 @@ export default function LdrPage() {
           finish(true);
         }}
       >
-        {!s.connected ? (
-          <p role="status">{t.disconnected}</p>
-        ) : proposal ? (
+        {proposal ? (
           <>
             <p role="status" className="text-center text-sm">
               {s.restarting
@@ -194,13 +203,14 @@ export default function LdrPage() {
           </>
         ) : (
           <>
+            {!s.connected && <p role="status">{t.disconnected}</p>}
             {s.retryError && <p role="alert">{t.retryCamera}</p>}
             <div className="grid grid-cols-2 gap-2">
               <Button
                 variant="secondary"
                 disabled={!s.canContinue}
                 onClick={() => {
-                  selectNext(s.template.id);
+                  selectNext(current?.id ?? null);
                   confirm(true);
                 }}
               >
@@ -208,7 +218,7 @@ export default function LdrPage() {
               </Button>
               <Button
                 variant="secondary"
-                disabled={!s.canContinue}
+                disabled={(s.connected ? templates : compatible).length < 2}
                 onClick={() => {
                   selectNext(null);
                   choose(true);
@@ -219,20 +229,44 @@ export default function LdrPage() {
             </div>
             <Dialog
               open={confirmNext && !!next}
-              title={nextId === s.template.id ? t.sameFrame : t.propose}
+              title={nextId === current?.id ? t.sameFrame : t.changeFrame}
               onClose={() => confirm(false)}
             >
               <div className="grid gap-3">
                 <strong>{next?.name}</strong>
-                <p className="text-sm text-ink-2">{t.nextNote}</p>
-                <Button
-                  onClick={() => {
-                    confirm(false);
-                    if (next) client.current?.propose(next.id);
-                  }}
-                >
-                  {t.propose}
-                </Button>
+                {canReuse && (
+                  <>
+                    <p className="text-sm text-ink-2">{t.localDesign}</p>
+                    <Button
+                      onClick={() => {
+                        setDesign(next);
+                        confirm(false);
+                      }}
+                    >
+                      {t.reuse}
+                    </Button>
+                  </>
+                )}
+                {s.connected && (
+                  <>
+                    {next && next.slots.length !== s.photos.length && (
+                      <p className="text-sm">
+                        {t.differentCount(next.slots.length, s.photos.length)}
+                      </p>
+                    )}
+                    <p className="text-sm text-ink-2">{t.nextNote}</p>
+                    <Button
+                      disabled={!s.canContinue}
+                      variant={canReuse ? "secondary" : "primary"}
+                      onClick={() => {
+                        confirm(false);
+                        if (next) client.current?.propose(next.id);
+                      }}
+                    >
+                      {t.propose}
+                    </Button>
+                  </>
+                )}
               </div>
             </Dialog>
           </>

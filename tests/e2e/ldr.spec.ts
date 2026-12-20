@@ -79,6 +79,12 @@ for (const [mode, settings] of [
                 },
                 {
                   ...seed,
+                  id: "alternate",
+                  name: "Desain kedua",
+                  slots: seed.slots.slice(0, 2),
+                },
+                {
+                  ...seed,
                   id: "next",
                   name: "Foto baru",
                   slots: [seed.slots[0]],
@@ -197,12 +203,32 @@ for (const [mode, settings] of [
       }
       if (settings === "both" || settings === "guest") {
         const [starter, partner] = settings === "both" ? [page, b] : [b, page];
+        await starter.getByRole("button", { name: "Ganti frame" }).click();
+        await starter.getByRole("button", { name: "Desain kedua" }).click();
+        await starter.getByRole("button", { name: "Gunakan frame" }).click();
+        await starter.getByRole("button", { name: "Pakai foto ini" }).click();
+        for (const participant of [starter, partner]) {
+          const [file] = await Promise.all([
+            participant.waitForEvent("download"),
+            participant
+              .getByRole("button", { name: "Unduh foto", exact: true })
+              .click(),
+          ]);
+          expect(file.suggestedFilename()).toBe(
+            participant === starter
+              ? "photobooth-alternate.png"
+              : "photobooth-strip-1x6.png"
+          );
+        }
         await starter.getByRole("button", { name: "Foto ulang" }).click();
         await starter.getByRole("button", { name: "Ajak foto lagi" }).click();
         await partner.getByRole("button", { name: "Nanti saja" }).click();
         await starter.getByRole("button", { name: "Ganti frame" }).click();
         await starter.getByRole("button", { name: "Foto baru" }).click();
         await starter.getByRole("button", { name: "Gunakan frame" }).click();
+        await expect(
+          starter.getByRole("button", { name: "Pakai foto ini" })
+        ).toHaveCount(0);
         await starter.getByRole("button", { name: "Ajak foto lagi" }).click();
         await expect(
           partner.getByText("Foto baru", { exact: true })
