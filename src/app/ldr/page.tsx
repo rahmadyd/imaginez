@@ -5,6 +5,11 @@ import { copy } from "@/lib/copy";
 import { Button } from "@/components/Button";
 import {
   MarqueeStrip,
+  Sunburst,
+  SpotlightBeams,
+  GrainOverlay,
+  ScallopedValance,
+  FiligreeCorners,
   TheatreDivider,
 } from "@/components/ornaments/TheatreOrnaments";
 import { fetchPublishedTemplates } from "@/features/templates/client";
@@ -15,6 +20,7 @@ import { downloadBlob, exportBlob } from "@/features/compositor/render";
 
 const t = copy.ldr;
 export default function LdrPage() {
+  const [panel, setPanel] = useState<"pose" | "scene">("pose");
   const canvas = useRef<HTMLCanvasElement>(null),
     client = useRef<ReturnType<typeof session> | null>(null);
   const [templates, setTemplates] = useState<ClientTemplate[]>([]);
@@ -91,15 +97,32 @@ export default function LdrPage() {
     window.location.replace("/");
   }
   return (
-    <main className="ldr">
+    <main
+      className={"ldr duo-stage " + (s?.connected && !s.done ? "duo-live" : "")}
+    >
+      <div className="absolute inset-0 pointer-events-none overflow-hidden -z-10">
+        <Sunburst className="opacity-50" />
+        <SpotlightBeams />
+        <GrainOverlay />
+        <ScallopedValance className="duo-curtain absolute inset-x-0 top-0" />
+      </div>
       <header className="flex justify-between items-center">
         <Link href="/" className="font-display text-xl text-gold">
           {copy.brand}
         </Link>
-        <button onClick={exit}>{s ? t.leave : t.home}</button>
+        {s?.connected && !s.done && <h1>{s.together ? t.together : t.side}</h1>}
+        {s ? (
+          <button onClick={exit}>{t.leave}</button>
+        ) : (
+          <Link href="/mode">{copy.mode.back}</Link>
+        )}
       </header>
-      <h1>{s ? (s.together ? t.together : t.side) : t.title}</h1>
-      <TheatreDivider className="mx-auto max-w-xs" />
+      {!s?.connected && (
+        <>
+          <h1>{t.title}</h1>
+          <TheatreDivider className="mx-auto max-w-xs" />
+        </>
+      )}
       {error ? (
         <div className="ldr-panel">
           <p role="alert">{error}</p>
@@ -107,7 +130,9 @@ export default function LdrPage() {
         </div>
       ) : (
         !s && (
-          <section className="ldr-panel mx-auto max-w-xl">
+          <section className="ldr-panel relative mx-auto max-w-xl">
+            <FiligreeCorners size={28} />
+            <MarqueeStrip count={12} className="px-4" />
             {!invitation && (
               <>
                 <div className="grid grid-cols-2 gap-2">
@@ -146,7 +171,9 @@ export default function LdrPage() {
         )
       )}
       {s && !s.connected && (
-        <section className="ldr-panel max-w-xl mx-auto">
+        <section className="ldr-panel relative max-w-xl mx-auto">
+          <FiligreeCorners size={28} />
+          <MarqueeStrip count={12} className="px-4" />
           <p role="status">{s.link ? t.waiting : t.connecting}</p>
           {s.link && (
             <>
@@ -170,14 +197,14 @@ export default function LdrPage() {
           )}
         </section>
       )}
-      <div hidden={!s?.connected || s.done}>
-        <div className="grid lg:grid-cols-[2fr_1fr] gap-5 items-start">
-          <section className="lg:sticky lg:top-4 min-w-0">
-            <MarqueeStrip count={12} className="mb-2" />
-            <div className="relative">
+      <div className="duo-content" hidden={!s?.connected || s.done}>
+        <div className="duo-layout">
+          <section className="duo-view">
+            <MarqueeStrip count={12} className="px-3" />
+            <div className="duo-frame relative">
               <canvas
                 ref={canvas}
-                className="w-full border border-brass"
+                className="border border-brass"
                 style={{ touchAction: s?.together ? "none" : "auto" }}
                 onPointerDown={(e) => {
                   if (!s?.together || s.count) return;
@@ -212,7 +239,7 @@ export default function LdrPage() {
               )}
             </div>
             {s && !s.done && (
-              <div className="flex items-center justify-between gap-2 mt-3">
+              <div className="duo-shutter">
                 <p aria-live="polite" className="text-sm">
                   {t.progress(s.photos.length + 1, s.template.slots.length)} ·{" "}
                   {s.remoteReady ? t.partnerReady : t.both}
@@ -228,120 +255,158 @@ export default function LdrPage() {
           </section>
           {s && (
             <fieldset
-              className="ldr-panel min-w-0"
+              className="ldr-panel duo-controls"
               disabled={s.busy || !!s.count}
             >
               {s.together && (
                 <>
-                  <p>{t.hint}</p>
-                  {(["x", "y", "size"] as const).map((k) => (
-                    <label key={k}>
-                      {t[k]} <output>{Math.round(s.position[k] * 100)}%</output>
-                      <input
-                        type="range"
-                        min={k === "size" ? 0.4 : 0}
-                        max={k === "size" ? 2 : 1}
-                        step=".01"
-                        value={s.position[k]}
-                        onChange={(e) =>
-                          client.current?.move({
-                            ...s.position,
-                            [k]: +e.target.value,
-                          })
-                        }
-                      />
-                    </label>
-                  ))}
-                  <button onClick={() => client.current?.front()}>
-                    {t.front}
-                  </button>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(["pose", "scene"] as const).map((key) => (
+                      <Button
+                        key={key}
+                        variant={panel === key ? "primary" : "secondary"}
+                        aria-pressed={panel === key}
+                        onClick={() => setPanel(key)}
+                      >
+                        {copy.mode[key]}
+                      </Button>
+                    ))}
+                  </div>
+                  <div hidden={panel !== "pose"}>
+                    <div className="duo-tools">
+                      <p className="text-ink-2 text-xs">{copy.mode.drag}</p>
+                      {(["x", "y", "size"] as const).map((k) => (
+                        <label key={k}>
+                          {t[k]}{" "}
+                          <output>{Math.round(s.position[k] * 100)}%</output>
+                          <input
+                            type="range"
+                            min={k === "size" ? 0.4 : 0}
+                            max={k === "size" ? 2 : 1}
+                            step=".01"
+                            value={s.position[k]}
+                            onChange={(e) =>
+                              client.current?.move({
+                                ...s.position,
+                                [k]: +e.target.value,
+                              })
+                            }
+                          />
+                        </label>
+                      ))}
+                      <button onClick={() => client.current?.front()}>
+                        {t.front}
+                      </button>
+                    </div>
+                  </div>
                 </>
               )}
-              <label>
-                {s.together ? t.shared : t.bg}
-                <select
-                  value={s.bg.startsWith("#") ? "solid" : s.bg}
-                  onChange={(e) =>
-                    client.current?.background(
-                      e.target.value === "solid"
-                        ? getComputedStyle(document.documentElement)
-                            .getPropertyValue("--booth-red")
-                            .trim()
-                        : e.target.value
-                    )
-                  }
-                >
-                  {!s.together && (
-                    <>
-                      <option value="real">{t.real}</option>
-                      <option value="blur">{t.blur}</option>
-                    </>
+              <div hidden={s.together && panel !== "scene"}>
+                <div className="duo-tools">
+                  <label>
+                    {s.together ? t.shared : t.bg}
+                    <select
+                      value={s.bg.startsWith("#") ? "solid" : s.bg}
+                      onChange={(e) =>
+                        client.current?.background(
+                          e.target.value === "solid"
+                            ? getComputedStyle(document.documentElement)
+                                .getPropertyValue("--booth-red")
+                                .trim()
+                            : e.target.value
+                        )
+                      }
+                    >
+                      {!s.together && (
+                        <>
+                          <option value="real">{t.real}</option>
+                          <option value="blur">{t.blur}</option>
+                        </>
+                      )}
+                      {(
+                        [
+                          "studio",
+                          "curtain",
+                          "sunset",
+                          "city",
+                          "retro",
+                          "solid",
+                        ] as const
+                      ).map((k) => (
+                        <option key={k} value={k}>
+                          {t[k]}
+                        </option>
+                      ))}
+                      {images.map((id) => (
+                        <option value={id} key={id}>
+                          {id.slice(37, -4)}
+                        </option>
+                      ))}
+                      {s.bg === "shared" && (
+                        <option value="shared">{t.shared}</option>
+                      )}
+                      {s.bg === "custom" && (
+                        <option value="custom">{t.custom}</option>
+                      )}
+                    </select>
+                  </label>
+                  {s.bg.startsWith("#") && (
+                    <input
+                      type="color"
+                      aria-label={t.solid}
+                      value={s.bg}
+                      onChange={(e) =>
+                        client.current?.background(e.target.value)
+                      }
+                    />
                   )}
-                  {(
-                    [
-                      "studio",
-                      "curtain",
-                      "sunset",
-                      "city",
-                      "retro",
-                      "solid",
-                    ] as const
-                  ).map((k) => (
-                    <option key={k} value={k}>
-                      {t[k]}
-                    </option>
-                  ))}
-                  {images.map((id) => (
-                    <option value={id} key={id}>
-                      {id.slice(37, -4)}
-                    </option>
-                  ))}
-                  {s.bg === "shared" && (
-                    <option value="shared">{t.shared}</option>
+                  <label className="duo-upload">
+                    <svg
+                      aria-hidden
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                    >
+                      <path d="M3 17v4h18v-4M12 16V3m-6 6 6-6 6 6" />
+                    </svg>
+                    {copy.mode.upload}
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) void client.current?.background("custom", f);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  <small>{t.local}</small>
+                  {s.invalidBackground && (
+                    <p role="alert">{t.invalidBackground}</p>
                   )}
-                  {s.bg === "custom" && (
-                    <option value="custom">{t.custom}</option>
+                  {!s.together && s.bg !== "real" && s.bg !== "blur" && (
+                    <button
+                      onClick={() =>
+                        client.current?.background("shared", undefined, true)
+                      }
+                    >
+                      {t.shareBg}
+                    </button>
                   )}
-                </select>
-              </label>
-              {s.bg.startsWith("#") && (
-                <input
-                  type="color"
-                  aria-label={t.solid}
-                  value={s.bg}
-                  onChange={(e) => client.current?.background(e.target.value)}
-                />
-              )}
-              <label>
-                {t.custom}
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) void client.current?.background("custom", f);
-                    e.target.value = "";
-                  }}
-                />
-              </label>
-              <small>{t.local}</small>
-              {s.invalidBackground && <p role="alert">{t.invalidBackground}</p>}
-              {!s.together && s.bg !== "real" && s.bg !== "blur" && (
-                <button
-                  onClick={() =>
-                    client.current?.background("shared", undefined, true)
-                  }
-                >
-                  {t.shareBg}
-                </button>
-              )}
+                </div>
+              </div>
             </fieldset>
           )}
         </div>
       </div>
       {s?.done && (
-        <section className="ldr-panel mx-auto max-w-xl">
-          <h2>{t.done}</h2>
+        <section className="ldr-panel duo-result relative mx-auto max-w-xl">
+          <FiligreeCorners size={28} />
+          <MarqueeStrip count={12} className="px-4" />
+          <h1>{t.done}</h1>
           <Button
             disabled={!strip}
             onClick={async () => {

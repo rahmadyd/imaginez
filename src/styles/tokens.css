@@ -54,3 +54,14 @@
  --sea: #32515b;
  --sunset: #efab72;
 }
+
+:root {
+  --duo-width: 62rem;
+  --duo-tools: 20rem;
+  --duo-valance: 2.75rem;
+  --duo-preview: 46dvh;
+  --duo-mobile: 34dvh;
+  --duo-small: .25rem;
+  --duo-inset: .75rem;
+  --duo-ticket: 7rem;
+}

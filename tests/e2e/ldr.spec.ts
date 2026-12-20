@@ -1,5 +1,20 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
+async function fits(p: import("@playwright/test").Page) {
+  const box = await p.evaluate(() => ({
+    width: innerWidth,
+    height: innerHeight,
+    extraHeight: document.documentElement.scrollHeight - innerHeight,
+    extraWidth: document.documentElement.scrollWidth - innerWidth,
+  }));
+  expect(
+    Math.max(box.extraHeight, box.extraWidth),
+    JSON.stringify(box)
+  ).toBeLessThanOrEqual(1);
+  await expect(p.getByRole("button", { name: "Siap foto" })).toBeInViewport({
+    ratio: 1,
+  });
+}
 for (const mode of ["Side by Side", "Together"]) {
   test("LDR " + mode, async ({ page, browser }) => {
     test.setTimeout(115000);
@@ -46,7 +61,17 @@ for (const mode of ["Side by Side", "Together"]) {
         );
         await p.route("**/api/templates", (route) =>
           route.fulfill({
-            json: { templates: [{ ...seed, slots: seed.slots.slice(0, 2) }] },
+            json: {
+              templates: [
+                {
+                  ...seed,
+                  slots: [
+                    seed.slots[0],
+                    { ...seed.slots[1], w: Math.round(seed.slots[1].h * 0.75) },
+                  ],
+                },
+              ],
+            },
           })
         );
         await p.route("**/api/templates/strip-1x6/overlay", (route) =>
@@ -68,8 +93,22 @@ for (const mode of ["Side by Side", "Together"]) {
           timeout: 35000,
         });
       if (mode === "Together") {
+        for (const [width, height] of [
+          [360, 640],
+          [844, 390],
+          [390, 844],
+        ]) {
+          await b.setViewportSize({ width, height });
+          await fits(b);
+        }
         await b.getByRole("slider").last().fill("1.4");
         await expect(page.getByRole("slider").last()).toHaveValue("1");
+        for (const p of [page, b]) {
+          await expect(
+            p.getByRole("button", { name: "Siap foto" })
+          ).toBeInViewport({ ratio: 1 });
+          await p.getByRole("button", { name: "Latar", exact: true }).click();
+        }
         await page.getByRole("combobox").selectOption("curtain");
         await expect(b.getByRole("combobox")).toHaveValue("shared");
       } else {
@@ -77,6 +116,11 @@ for (const mode of ["Side by Side", "Together"]) {
         await expect(b.getByRole("combobox")).toHaveValue("real");
       }
       for (const p of [page, b]) {
+        expect(
+          await p.evaluate(
+            () => document.documentElement.scrollHeight - innerHeight
+          )
+        ).toBeLessThanOrEqual(1);
         await p.screenshot({
           path: "test-results/" + mode + p.viewportSize()?.width + ".png",
           fullPage: true,
@@ -87,6 +131,7 @@ for (const mode of ["Side by Side", "Together"]) {
           await expect(
             p.getByText(new RegExp("Foto " + i + " dari 2"))
           ).toBeVisible({ timeout: 15000 });
+          await fits(p);
           await p.getByRole("button", { name: "Siap foto" }).click();
         }
       }
@@ -107,3 +152,21 @@ for (const mode of ["Side by Side", "Together"]) {
     }
   });
 }
+
+test("Masuk membuka pilihan mode", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('a[href="/ldr"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Masuk" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Mau foto dengan siapa?" })
+  ).toBeVisible();
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 720 });
+    await page.screenshot({ path: "test-results/mode-" + width + ".png" });
+  }
+  await expect(
+    page.getByRole("link", { name: /Foto sendiri/ })
+  ).toHaveAttribute("href", "/booth");
+  await page.getByRole("link", { name: /Foto berdua/ }).click();
+  await expect(page.getByRole("button", { name: "Together" })).toBeVisible();
+});

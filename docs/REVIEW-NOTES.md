@@ -162,3 +162,10 @@ Catatan audit dan verifikasi visual untuk setiap layar dan komponen UI sesuai at
 - Konsep: satu panggung berpijar dengan dua peserta dan panel pengaturan di sisi panggung atau di bawahnya pada ponsel.
 - Tinjauan 390 dan 1280 px dengan kamera sintetis. Kontrol yang awalnya berimpitan sudah dipisah. Garis kuningan dan lampu mengikuti bilik solo, label kontrol dan nilai skala terbaca. Pratinjau dan tombol siap tampil sebelum pengaturan pada layar kecil.
 - Playwright menguji dua peserta, dua jepretan, pilihan latar, kemandirian ukuran serta kesamaan PNG. Bukti lokal dibuat di test-results dengan nama mode dan lebar layar. Kamera sintetis tidak mewakili akurasi potongan rambut atau kondisi cahaya manusia sungguhan.
+
+## Pilihan mode dan bilik LDR — 2026-12-20
+
+- Konsep: setelah tirai terbuka, pengunjung memilih tiket satu atau dua orang dan masuk ke panggung yang sama.
+- Swap, squint, palet, font, copy, ritme dan bentuk fisik ditinjau pada 390 dan 1280 px. Ilustrasi cetakan tunggal dan ganda, lampu panggung, tirai, aksen kuningan dan tombol merah menjaga hierarki visual. Pada HP tiket menjadi dua baris mendatar.
+- Keadaan menunggu, izin tamu dan hasil tetap memakai bilik yang sama. Pengaturan posisi dan latar bergantian agar tombol Siap foto tetap terlihat. Pengujian Chromium dua perangkat memakai kamera sintetis dan slot mendatar serta tegak. Pemeriksaan tanpa gulir juga mencakup kontrol posisi pada 360×640 dan 844×390.
+- Bukti lokal di test-results/mode-390.png, mode-1280.png, Together390.png, Together1280.png dan gambar Side by Side. Menu unggah latar sekarang memakai label Indonesia.

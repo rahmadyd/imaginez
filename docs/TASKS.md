@@ -222,3 +222,5 @@ Catatan historis untuk T4.1–T4.2. D1 dan R2 telah diganti Supabase Postgres da
 
 - [x] Side by Side dan Together, persetujuan kedua peserta, undangan satu tamu, kontrol posisi dan skala, latar bersama atau individual, pengelolaan PNG admin dan unduhan strip. Bukti melalui tests/e2e/ldr.spec.ts serta tests/unit/ldr*.test.ts.
 - [ ] Uji lapangan dua jaringan dengan TURN, segmentasi orang di perangkat fisik dan akun admin produksi.
+
+- [x] Setelah Masuk tampilkan pilihan solo atau berdua. Sesuaikan bilik LDR dengan tema teater dan pastikan kamera serta kontrol muat tanpa gulir (tests/e2e/ldr.spec.ts).

@@ -92,7 +92,7 @@ Tombol QR Share mengunggah strip akhir ke folder shares/ di bucket SUPABASE_STOR
 
 ## Foto berdua
 
-Buka /ldr dari beranda, pilih Side by Side atau Together dan strip. Setelah izin kamera, kirim tautan undangan ke satu orang tepercaya. Kedua peserta menekan Siap foto untuk setiap slot. Host menggabungkan gambar dan mengirim jepretan yang sama ke pasangan. Tiap browser membuat PNG sendiri. LDR tidak mengunggah strip ke QR Share.
+Pilih Masuk lalu Foto berdua dari beranda. Pilih Side by Side atau Together dan strip. Setelah izin kamera, kirim tautan undangan ke satu orang tepercaya. Kedua peserta menekan Siap foto untuk setiap slot. Host menggabungkan gambar dan mengirim jepretan yang sama ke pasangan. Tiap browser membuat PNG sendiri. LDR tidak mengunggah strip ke QR Share.
 
 - Side by Side menampilkan kamera asli sejak koneksi terbentuk. Latar dapat diganti masing-masing, termasuk buram. Gunakan tombol berbagi latar untuk menyamakan gambar.
 - Together memakai segmentasi lokal, satu latar bersama dan dua posisi independen. Geser gambar atau gunakan slider. Koneksi langsung dapat memperlihatkan alamat IP kepada pasangan.

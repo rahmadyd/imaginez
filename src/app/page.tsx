@@ -27,11 +27,11 @@ export default function Home() {
   const enter = () => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
-      router.push("/booth");
+      router.push("/mode");
       return;
     }
     setOpening(true);
-    window.setTimeout(() => router.push("/booth"), 600);
+    window.setTimeout(() => router.push("/mode"), 600);
   };
 
   const pleats =
@@ -88,7 +88,6 @@ export default function Home() {
             <Button onClick={enter} className="mt-2 w-full max-w-[280px]">
               {copy.s0.cta}
             </Button>
-            <a className="text-gold font-body underline underline-offset-4" href="/ldr">{copy.ldr.title}</a>
             <MarqueeStrip count={14} className="w-full mt-1" />
           </div>
         </div>

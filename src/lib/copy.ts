@@ -1,4 +1,16 @@
 export const copy = {
+  mode: {
+    title:"Mau foto dengan siapa?",
+    solo:"Foto sendiri",
+    soloNote:"Pakai kamera atau pilih foto dari galeri.",
+    duo:"Foto berdua",
+    duoNote:"Undang pasangan lewat tautan dan foto bareng dari dua tempat.",
+    back:"Kembali",
+    pose:"Posisi saya",
+    scene:"Latar",
+    upload:"Pilih gambar",
+    drag:"Geser dirimu di bingkai atau atur dengan penggeser.",
+  },
   ldr: {
     title: "Foto berdua · LDR",
     side: "Side by Side",
