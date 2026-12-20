@@ -210,3 +210,9 @@ Catatan audit dan verifikasi visual untuk setiap layar dan komponen UI sesuai at
 - Konsep: Satu printer dan satu susunan kontrol untuk semua sesi, dengan opsi pengulangan sesuai jenis sesi.
 - Lolos: swap / squint / palette / font / copy / ritme / konkret / state.
 - Bandingkan tangkapan Chromium strip-390.png dan review-390.png. Nomor serta tanggal tampil tanpa jenis sesi. Foto ulang membuka pilihan per foto atau semua pada solo, dan penjelasan undangan baru untuk berdua. Selesai & hapus membersihkan sesi berdua dan menampilkan DoneScreen seperti solo. Tes memakai kamera dan frame simulasi.
+
+## Bahasa photobooth - 2026-12-21
+
+- Konsep: Ornamen dan printer membawa suasana vintage, sedangkan teks menyebut pilihan dan tindakan pengguna secara langsung.
+- Lolos: swap / squint / palette / font / copy / ritme / konkret / state.
+- Chromium 390 dan 1280 px dengan frame contoh. Pilih frame, Semua frame, Hasil fotomu dan Unduh foto terbaca utuh. Penanda babak dihapus dari kamera, galeri dan hasil. Uji alur solo, foto berdua, pesan kosong, unduh dan selesai. ID teknis serta aset lama tetap berlaku.

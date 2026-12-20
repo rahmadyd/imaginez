@@ -1,7 +1,7 @@
 {
   "name": "Imagine Z - Photo Booth Online",
   "short_name": "Imagine Z",
-  "description": "Foto strip, tanpa jejak. Diproses di perangkatmu.",
+  "description": "Photobooth online untuk foto sendiri atau berdua.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#120D10",

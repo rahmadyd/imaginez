@@ -7,7 +7,7 @@ const FAVICON_VERSION = "v3";
 
 export const metadata: Metadata = {
   title: "Imagine Z - Photo Booth Online",
-  description: "Foto strip, tanpa jejak. Diproses di perangkatmu.",
+  description: "Photobooth online untuk foto sendiri atau berdua.",
   icons: {
     icon: `/favicon.svg?${FAVICON_VERSION}`,
     shortcut: `/favicon.svg?${FAVICON_VERSION}`,

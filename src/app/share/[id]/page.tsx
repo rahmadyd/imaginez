@@ -1,3 +1,4 @@
+import { copy } from "@/lib/copy";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getShareRecord } from "@/lib/share-store";
@@ -16,13 +17,13 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
   return (
     <main className="min-h-[100dvh] bg-paper text-ink flex items-center justify-center p-6">
       <div className="w-full max-w-[420px] border border-brass/60 bg-paper-2/40 p-6 flex flex-col gap-4 text-center">
-        <h1 className="font-display text-2xl text-gold">Strip kamu</h1>
+        <h1 className="font-display text-2xl text-gold">{copy.s4.keepsake}</h1>
         {expired ? (
           <p className="font-body text-sm text-ink-2">Tautan ini sudah kedaluwarsa.</p>
         ) : (
           <>
             <p className="font-body text-sm text-ink-2">Unduh fotomu. Tautan berlaku sampai {expiresLabel} (5 menit sejak dibuat).</p>
-            <a href={`/api/share/${id}`} className="action action-primary">Unduh foto</a>
+            <a href={`/api/share/${id}`} className="action action-primary">{copy.s4.download}</a>
           </>
         )}
         <Link href="/" className="action action-tertiary">Kembali ke imaginez</Link>

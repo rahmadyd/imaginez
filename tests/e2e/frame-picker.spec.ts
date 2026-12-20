@@ -64,20 +64,20 @@ test("klasifikasi jumlah foto dan pilihan terlihat di dua ukuran layar", async (
 test("LDR menyimpan pilihan hanya setelah dikonfirmasi", async ({ page }) => {
   await page.goto("/ldr");
   await page.getByRole("button", { name: "Together" }).click();
-  await page.getByRole("button", { name: /Strip Klasik/ }).click();
-  await page.getByRole("button", { name: "Pakai strip" }).click();
-  const picker = page.getByRole("button", { name: /Ganti strip/ });
+  await page.getByRole("button", { name: /Frame Klasik/ }).click();
+  await page.getByRole("button", { name: "Gunakan frame" }).click();
+  const picker = page.getByRole("button", { name: /Ganti frame/ });
   await picker.click();
   await page.getByRole("button", { name: /Tiga pose/ }).click();
   await page.getByRole("button", { name: "Kembali" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Together" }).click();
-  await page.getByRole("button", { name: /Strip Klasik/ }).click();
-  await page.getByRole("button", { name: "Pakai strip" }).click();
+  await page.getByRole("button", { name: /Frame Klasik/ }).click();
+  await page.getByRole("button", { name: "Gunakan frame" }).click();
   await expect(picker).not.toContainText("Tiga pose");
   await picker.click();
   await page.getByRole("button", { name: /Tiga pose/ }).click();
-  await page.getByRole("button", { name: "Pakai strip" }).click();
+  await page.getByRole("button", { name: "Gunakan frame" }).click();
   await expect(picker).toContainText("Tiga pose");
   await expect(page.getByRole("heading", { name: "Together" })).toBeVisible();
 });
@@ -91,7 +91,7 @@ test("galeri kosong, gagal dan coba lagi", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Coba lagi" })).toBeVisible();
   available = true;
   await page.getByRole("button", { name: "Coba lagi" }).click();
-  await expect(page.getByText(/Belum ada strip/)).toBeVisible();
+  await expect(page.getByText(/Belum ada frame/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Lanjut" })).toBeDisabled();
 });
 

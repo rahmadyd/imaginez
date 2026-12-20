@@ -97,7 +97,7 @@ export function ChooseScreen({
                       .sort(([a], [b]) => a - b)
                       .map(([n, count]) => (
                         <option key={n} value={n}>
-                          {t.photoCount(n)} · {t.stripCount(count)}
+                          {t.photoCount(n)} · {t.frameCount(count)}
                         </option>
                       ))}
                   </select>
@@ -114,7 +114,7 @@ export function ChooseScreen({
                 </span>
               </label>
               <span role="status" className="font-mono text-xs text-ink-2">
-                {t.stripCount(visible.length)}
+                {t.frameCount(visible.length)}
               </span>
             </div>
             <div className="frame-grid">

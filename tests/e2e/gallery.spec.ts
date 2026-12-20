@@ -53,7 +53,7 @@ test.describe("alur galeri", () => {
     await fillInput.setInputFiles(Array.from({ length: total - 1 }, () => IMAGE));
 
     // semua slot terisi -> langsung ke review
-    await expect(page.getByRole("heading", { name: "Strip kamu" })).toBeVisible({ timeout: 30000 });
+    await expect(page.getByRole("heading", { name: "Hasil fotomu" })).toBeVisible({ timeout: 30000 });
     const cameraAfter = await page.evaluate(() => (window as unknown as { __cameraStreams?: MediaStream[] }).__cameraStreams?.length ?? 0);
     expect(cameraAfter).toBe(0);
     const strip = page.locator(".strip-printer canvas");

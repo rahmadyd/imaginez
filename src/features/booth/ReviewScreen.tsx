@@ -7,7 +7,7 @@ import { Button } from "@/components/Button";
 import { Dialog } from "@/components/Dialog";
 import type { ClientTemplate } from "@/features/templates/schema";
 import { exportBlob, downloadBlob, shareFile } from "@/features/compositor/render";
-import { Sunburst, SpotlightBeams, GrainOverlay, TheatreDivider, RibbonBadge } from "@/components/ornaments/TheatreOrnaments";
+import { Sunburst, SpotlightBeams, GrainOverlay, TheatreDivider } from "@/components/ornaments/TheatreOrnaments";
 import { trackEvent } from "@/lib/track-client";
 import { PhotoPrinter } from "./PhotoPrinter";
 import { StripPreview } from "@/features/booth/StripPreview";
@@ -138,7 +138,6 @@ export function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRe
         </div>
         <div className="review-actions flex flex-col gap-3">
         <header className="text-center flex flex-col items-center gap-2 col-span-full">
-          <RibbonBadge>{copy.s4.act}</RibbonBadge>
           <h1 className="font-display text-3xl text-gold tracking-wide">{copy.s4.keepsake}</h1>
           <TheatreDivider className="max-w-[260px]" />
         </header>

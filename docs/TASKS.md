@@ -248,3 +248,7 @@ Catatan historis untuk T4.1–T4.2. D1 dan R2 telah diganti Supabase Postgres da
 ## Satu layar hasil
 
 - [x] Samakan tampilan hasil, opsi unduh, nama berkas, tombol foto ulang dan layar selesai untuk solo dan berdua. Uji di gallery.spec.ts dan ldr.spec.ts.
+
+## Bahasa photobooth
+
+- [x] Gunakan frame untuk pilihan desain dan foto untuk hasil. Hilangkan penanda babak, samakan istilah kamera, galeri, QR, admin dan layar selesai. Bukti di tests/e2e/frame-picker.spec.ts, gallery.spec.ts, ldr.spec.ts dan privacy.spec.ts.

@@ -1,4 +1,5 @@
-﻿import { expect, test, type Request } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import { expect, test, type Request } from "@playwright/test";
 
 function isImageLike(request: Request): boolean {
   const ct = request.headers()["content-type"] || "";
@@ -51,8 +52,13 @@ test.describe("privasi fase 3", () => {
       }
     });
 
+    const seed = JSON.parse(await readFile("public/seed/strip-1x6.json", "utf8"));
+    await page.route("**/api/templates", route => route.fulfill({ json: { templates: [seed] } }));
+    await page.route("**/api/templates/strip-1x6/overlay", route =>
+      route.fulfill({ path: "public/seed/strip-1x6.png", contentType: "image/png" })
+    );
     await page.goto("/booth", { waitUntil: "networkidle" });
-    await expect(page.getByRole("heading", { name: "Pilih strip" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Pilih frame" })).toBeVisible();
 
     // pilih template pertama
     const firstTemplate = page.locator("button:has(img)").first();
@@ -60,10 +66,10 @@ test.describe("privasi fase 3", () => {
     await page.getByRole("button", { name: "Lanjut" }).click();
 
     // S2 primer izin kamera -> klik izinkan (kamera device/fake stream via Playwright args)
-    await expect(page.getByRole("heading", { name: "Sebelum tirai terbuka" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sebelum mulai foto" })).toBeVisible();
     await expect(page.getByText("Kamera hanya jalan di tab ini.")).toBeVisible();
-    await expect(page.getByText("Hanya QR yang memerlukan unggahan strip.")).toBeVisible();
-    await expect(page.getByText("Selesai menghapus foto dari memori bilik.")).toBeVisible();
+    await expect(page.getByText("Hasil foto hanya diunggah jika kamu memilih QR Share.")).toBeVisible();
+    await expect(page.getByText("Foto dihapus dari memori photobooth saat sesi berakhir.")).toBeVisible();
     await page.getByRole("button", { name: "Izinkan kamera" }).click();
 
     // capture: ambil foto sampai semua slot terisi (jumlah slot varies per template)
@@ -76,9 +82,9 @@ test.describe("privasi fase 3", () => {
       return Boolean(video && video.srcObject && !video.paused && video.readyState >= 2);
     }), { timeout: 15000 }).toBe(true);
 
-    const keepsake = page.getByRole("button", { name: "Unduh" });
+    const keepsake = page.getByRole("button", { name: "Unduh foto" });
     await shutter.click();
-    // tunggu review (strip hasil + tombol unduh)
+    // tunggu review (hasil foto + tombol unduh)
     await expect(keepsake).toBeVisible({ timeout: 120000 });
 
     // kamera harus mati di halaman hasil: tidak ada track video yang masih live
@@ -91,13 +97,13 @@ test.describe("privasi fase 3", () => {
     // unduh
     const [download] = await Promise.all([
       page.waitForEvent("download"),
-      page.getByRole("button", { name: "Unduh" }).click(),
+      page.getByRole("button", { name: "Unduh foto" }).click(),
     ]);
     expect(await download.suggestedFilename()).toMatch(/photobooth-.*\.png/);
 
     // selesai & hapus
     await page.getByRole("button", { name: "Selesai & hapus" }).click();
-    await expect(page.getByRole("heading", { name: "Sesi selesai." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Foto selesai!" })).toBeVisible();
     await expect(page.getByText("Foto lokal sudah dibersihkan.")).toBeVisible();
 
     // (b) storage kosong dari data foto

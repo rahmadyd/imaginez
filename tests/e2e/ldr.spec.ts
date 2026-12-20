@@ -83,9 +83,9 @@ for (const mode of ["Side by Side", "Together"]) {
       }
       await page.goto("/ldr");
       await page.getByRole("button", { name: mode }).click();
-      await page.getByRole("button", { name: /Strip Klasik/ }).click();
-      await page.getByRole("button", { name: "Pakai strip" }).click();
-      await page.getByText("Setuju dan buat bilik").click();
+      await page.getByRole("button", { name: /Frame Klasik/ }).click();
+      await page.getByRole("button", { name: "Gunakan frame" }).click();
+      await page.getByText("Setuju dan buat photobooth").click();
       const invite = page.getByLabel("Tautan undangan");
       await expect(invite).toBeVisible({ timeout: 25000 });
       await b.goto(await invite.inputValue());
@@ -138,10 +138,10 @@ for (const mode of ["Side by Side", "Together"]) {
         }
       }
       for (const p of [page, b]) {
-        const btn = p.getByRole("button", { name: "Unduh", exact: true });
+        const btn = p.getByRole("button", { name: "Unduh foto", exact: true });
         await expect(btn).toBeEnabled({ timeout: 30000 });
         await expect(
-          p.getByRole("heading", { name: "Strip kamu" })
+          p.getByRole("heading", { name: "Hasil fotomu" })
         ).toBeVisible();
         await expect(p.getByText(/^No[.] [0-9]{4}$/)).toBeVisible();
         await expect(p.getByRole("button", { name: "QR Share" })).toBeVisible();
@@ -165,7 +165,7 @@ for (const mode of ["Side by Side", "Together"]) {
         await expect(p.getByRole("button", { name: "Buat sesi baru" })).toBeVisible();
         await p.getByRole("button", { name: "Tutup" }).click();
         await p.getByRole("button", { name: "Selesai & hapus" }).click();
-        await expect(p.getByRole("heading", { name: "Sesi selesai." })).toBeVisible();
+        await expect(p.getByRole("heading", { name: "Foto selesai!" })).toBeVisible();
         await expect(p.locator(".strip-printer")).toHaveCount(0);
       }
       expect(downloads[0].equals(downloads[1])).toBe(true);

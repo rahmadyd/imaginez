@@ -1,3 +1,4 @@
+import { copy } from "@/lib/copy";
 import type { Template, Slot } from "../templates/schema";
 
 /**
@@ -194,7 +195,7 @@ export async function shareFile(
 
     await navigator.share({
       files: [file],
-      title: title || "Foto strip",
+      title: title || copy.s4.keepsake,
     });
     return true;
   } catch {

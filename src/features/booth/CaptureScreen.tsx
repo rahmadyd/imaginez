@@ -6,7 +6,7 @@ import { Dialog } from "@/components/Dialog";
 import type { ClientTemplate } from "@/features/templates/schema";
 import { useCamera } from "@/features/camera/useCamera";
 import { deviceLabel } from "@/features/camera/mode";
-import { Sunburst, SpotlightBeams, GrainOverlay, FiligreeCorners, MarqueeStrip, ScallopedValance, SideDrape, RibbonBadge } from "@/components/ornaments/TheatreOrnaments";
+import { Sunburst, SpotlightBeams, GrainOverlay, FiligreeCorners, MarqueeStrip, ScallopedValance, SideDrape } from "@/components/ornaments/TheatreOrnaments";
 
 type CameraApi = ReturnType<typeof useCamera>;
 
@@ -178,7 +178,6 @@ export function CaptureScreen({ template, photos, activeSlot, camera, onCapture,
       </div>
       <div className="relative z-10 py-2 flex items-center justify-between gap-2 border-b border-brass/30 px-[calc(10%+0.5rem)] sm:px-[88px]">
         <div className="flex gap-2 items-center flex-wrap">
-          <RibbonBadge>Babak II</RibbonBadge>
           <div className="flex gap-1 items-center ml-1" role="group" aria-label={copy.s3.progress(Math.min((photos.filter(Boolean).length) + 1, template.slots.length), template.slots.length)}>
             {template.slots.map((_, i) => {
               const filled = Boolean(photos[i]);
