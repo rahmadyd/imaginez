@@ -94,6 +94,7 @@ for (const [mode, settings] of [
       const invite = page.getByLabel("Tautan undangan");
       await expect(invite).toBeVisible({ timeout: 25000 });
       await page.screenshot({ path: "test-results/invitation.png" });
+      expect(new URL(await invite.inputValue()).hash.length).toBe(23);
       await b.goto(await invite.inputValue());
       await b.getByText("Setuju & bergabung").click();
       for (const p of [page, b])

@@ -1,3 +1,4 @@
+import { resolveInvitation } from "./invitation";
 import type { Signal } from "./room";
 export function connect(
   invitation: string,
@@ -6,9 +7,7 @@ export function connect(
   fail: () => void
 ) {
   const host = !invitation;
-  const [id, invite] = host
-    ? [crypto.randomUUID(), crypto.randomUUID()]
-    : invitation.split("/");
+  let room: Awaited<ReturnType<typeof resolveInvitation>> | undefined;
   const key = crypto.randomUUID();
   const iceServers: RTCIceServer[] = [
     { urls: "stun:stun.cloudflare.com:3478" },
@@ -19,6 +18,8 @@ export function connect(
     connected = false;
   const timeout = setTimeout(fail, 300000);
   async function exchange(action: Signal["action"], sdp?: string) {
+    if (!room) throw new Error("Missing invitation");
+    const { id, invite } = room;
     const response = await fetch("/api/ldr", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -60,6 +61,8 @@ export function connect(
     return pc.localDescription!.sdp;
   }
   async function start() {
+    room = await resolveInvitation(invitation);
+    if (ended) return;
     const relay: { iceServers?: RTCIceServer[] } = await fetch("/api/ldr/ice", {
       signal: abort.signal,
     }).then((r) => (r.ok ? r.json() : {}));
@@ -75,7 +78,7 @@ export function connect(
     if (host) {
       channel(pc.createDataChannel("studio"));
       await exchange("create", await describe());
-      onInvite(location.origin + "/ldr#" + id + "/" + invite);
+      onInvite(location.origin + "/ldr#" + room.fragment);
       while (!ended) {
         await new Promise((r) => setTimeout(r, 1500));
         const sdp = await exchange("poll");
@@ -99,6 +102,6 @@ export function connect(
     clearTimeout(timeout);
     abort.abort();
     pc.close();
-    if (!connected) void exchange("close").catch(() => {});
+    if (room && !connected) void exchange("close").catch(() => {});
   };
 }

@@ -256,3 +256,7 @@ Catatan historis untuk T4.1–T4.2. D1 dan R2 telah diganti Supabase Postgres da
 ## Pengalaman photobooth dari pemilihan frame hingga cetak
 
 - [x] Rapikan bahasa dan ukuran tampilan PC, hapus pilihan frame berulang pada persetujuan, pilih kamera dan mode otomatis per orang, sediakan pratinjau cetak 4R dan 2 x 6 inci. Bukti di tests/e2e/{frame-picker,ldr,gallery,privacy}.spec.ts dan tests/unit/duo-camera.test.ts.
+
+## Tautan undangan foto berdua
+
+- [x] Gunakan fragmen 22 karakter dan dukung tautan dua UUID yang masih berlaku. Bukti di tests/unit/invitation.test.ts dan tests/e2e/ldr.spec.ts.

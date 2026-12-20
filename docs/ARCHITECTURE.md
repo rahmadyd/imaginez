@@ -246,7 +246,7 @@ ADMIN_EMAIL=
 
 ## LDR
 
-POST /api/ldr bertukar metadata negosiasi WebRTC. Durable Object membatasi satu tamu per undangan. ID dan token undangan berada di fragmen URL. Metadata dihapus setelah tersambung atau kedaluwarsa lima menit. Pengembangan memakai memori proses. /api/ldr/ice menyediakan kredensial TURN sementara jika secret tersedia.
+POST /api/ldr bertukar metadata negosiasi WebRTC. Durable Object membatasi satu tamu per undangan. Fragmen URL memuat kode acak 128 bit dalam 22 karakter base64url. Kedua browser menghitung ID dan token undangan secara lokal. Format lama dengan dua UUID tetap diterima. Metadata dihapus setelah tersambung atau kedaluwarsa lima menit. Pengembangan memakai memori proses. /api/ldr/ice menyediakan kredensial TURN sementara jika secret tersedia.
 
 RTCDataChannel membawa frame pratinjau terkompresi, pose pemilik, latar yang dibagikan, status siap, hitungan mundur dan foto hasil tiap slot. Host menentukan urutan slot dan foto akhir. Model segmentasi diproses di browser. Keluar, putus koneksi, pagehide atau batas sesi 30 menit memicu pelepasan kamera dan media. Hasil lokal dibersihkan setelah lima menit tanpa interaksi. Tidak ada rekaman sesi di server.
 
