@@ -65,6 +65,10 @@ test.describe("alur galeri", () => {
       await page.setViewportSize({width,height:844});
       await page.screenshot({path:"test-results/strip-"+width+".png",fullPage:true});
     }
+    await page.getByRole("button", { name: "Foto ulang" }).click();
+    await expect(page.getByRole("button", { name: "Ulang foto 1" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Ulang semua" })).toBeVisible();
+    await page.getByRole("button", { name: "Tutup" }).click();
     expect(uploads).toBe(0);
     await page.getByRole("button",{name:"QR Share"}).click();
     await expect(page.getByRole("link",{name:"Buka tautan"})).toBeVisible();

@@ -244,3 +244,7 @@ Catatan historis untuk T4.1–T4.2. D1 dan R2 telah diganti Supabase Postgres da
 ## Printer hasil foto
 
 - [x] Ganti bingkai hasil yang lebar dengan printer bergaya teater, keluarkan kertas menurut rasio template dan hapus kontrol pembesaran. Bukti di gallery.spec.ts dan ldr.spec.ts.
+
+## Satu layar hasil
+
+- [x] Samakan tampilan hasil, opsi unduh, nama berkas, tombol foto ulang dan layar selesai untuk solo dan berdua. Uji di gallery.spec.ts dan ldr.spec.ts.

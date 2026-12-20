@@ -113,6 +113,7 @@
 }
 
 :root {
+  --review-options-height: 60dvh;
   --review-width: 54rem;
   --review-actions: 23rem;
   --review-gap: clamp(1rem, 3vw, 3rem);

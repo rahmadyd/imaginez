@@ -15,8 +15,7 @@ import { StripPreview } from "@/features/booth/StripPreview";
 export function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRetakeAll, onDone }: {
   template: ClientTemplate; photos: ImageBitmap[]; sessionCode?: string; onRetakeSlot?: (s: number) => void; onRetakeAll: () => void; onDone: () => void;
 }) {
-  const duo = !onRetakeSlot;
-  const label = duo ? copy.s4.pair : copy.s4.single;
+  const [retakeOpen, setRetakeOpen] = useState(false);
   const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null);
   const setPreviewCanvas = useCallback((c: HTMLCanvasElement | null) => setCanvasEl(c), []);
   const [serial] = useState(() => String(Math.floor(Math.random() * 9000) + 1000));
@@ -90,7 +89,7 @@ export function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRe
     if (!canvasEl) return;
     trackDownloadEvent(fmt === "jpeg" ? "jpg" : "png");
     const blob = await exportBlob(canvasEl, fmt, 0.92);
-    downloadBlob(blob, duo ? `imaginez-ldr.${fmt === "jpeg" ? "jpg" : "png"}` : `photobooth-${template.id}.${fmt === "jpeg" ? "jpg" : "png"}`);
+    downloadBlob(blob, `photobooth-${template.id}.${fmt === "jpeg" ? "jpg" : "png"}`);
   };
   const doShare = async () => {
     if (!canvasEl) return;
@@ -144,9 +143,9 @@ export function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRe
           <TheatreDivider className="max-w-[260px]" />
         </header>
         <div className="flex justify-between text-xs text-ink-2 font-mono">
-          <span>{label} · No. {serial}</span><span>{dateLabel}</span>
+          <span>{copy.s4.number(serial)}</span><span>{dateLabel}</span>
         </div>
-        <Button disabled={!canvasEl} onClick={() => doDownload("png")} className="w-full">{duo?copy.ldr.download:copy.s4.download}</Button>
+        <Button disabled={!canvasEl} onClick={() => doDownload("png")} className="w-full">{copy.s4.download}</Button>
         <div className="flex gap-2 justify-center flex-wrap">
           <button onClick={() => doDownload("jpeg")} className="action action-secondary action-compact flex-1">{copy.s4.jpg}</button>
           {canShare && <button onClick={doShare} className="action action-secondary action-compact flex-1">{copy.s4.share}</button>}
@@ -154,15 +153,24 @@ export function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRe
         </div>
         <p className="text-center font-body text-xs text-ink-2">{copy.s4.qrConsent}</p>
         <Button variant="secondary" onClick={doPrint} disabled={printing || !canvasEl} className="w-full">{copy.s4.print}</Button>
-        {onRetakeSlot && <div className="grid grid-cols-3 gap-2">
-          {photos.map((_, i) => (
-            <button key={i} onClick={() => onRetakeSlot(i)} className="action action-secondary action-compact flex-1">{copy.s4.retakeOne} {i + 1}</button>
-          ))}
-        </div>}
-        <Button variant="secondary" onClick={onRetakeAll} className="w-full">{duo?copy.ldr.again:copy.s4.retakeAll}</Button>
+        <Button variant="secondary" onClick={() => setRetakeOpen(true)} className="w-full">{copy.s4.retake}</Button>
         <button onClick={onDone} className="action action-tertiary">{copy.s4.done}</button>
         </div>
       </div>
+      <Dialog open={retakeOpen} title={copy.s4.retake} onClose={() => setRetakeOpen(false)}>
+        <div className="flex flex-col gap-3 max-h-[var(--review-options-height)] overflow-auto">
+          {onRetakeSlot ? (
+            <div className="grid grid-cols-2 gap-2">
+              {photos.map((_, i) => (
+                <Button key={i} variant="secondary" onClick={() => onRetakeSlot(i)}>
+                  {copy.s4.retakeOne} {i + 1}
+                </Button>
+              ))}
+            </div>
+          ) : <p className="font-body text-sm">{copy.ldr.restartNote}</p>}
+          <Button onClick={onRetakeAll}>{onRetakeSlot ? copy.s4.retakeAll : copy.ldr.again}</Button>
+        </div>
+      </Dialog>
       <Dialog open={qrOpen} title={copy.s4.qrTitle} onClose={() => setQrOpen(false)}>
         <div className="flex flex-col gap-3 items-center text-center">
           {qrBusy && <p className="font-body text-sm text-ink-2">{copy.s4.qrCreating}</p>}

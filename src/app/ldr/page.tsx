@@ -17,10 +17,12 @@ import type { ClientTemplate } from "@/features/templates/schema";
 import { session, type View } from "@/features/ldr/session";
 import { ChooseScreen } from "@/features/booth/ChooseScreen";
 import { StyleDialog } from "@/features/ldr/StyleDialog";
+import { DoneScreen } from "@/features/booth/DoneScreen";
 import { ReviewScreen } from "@/features/booth/ReviewScreen";
 
 const t = copy.ldr;
 export default function LdrPage() {
+  const [finished, finish] = useState(false);
   const [panel, setPanel] = useState<"pose" | "scene">("pose");
   const canvas = useRef<HTMLCanvasElement>(null),
     client = useRef<ReturnType<typeof session> | null>(null);
@@ -104,6 +106,7 @@ export default function LdrPage() {
     client.current?.dispose();
     window.location.replace("/");
   }
+  if (finished) return <DoneScreen onAgain={exit} />;
   if (s?.done)
     return (
       <ReviewScreen
@@ -113,7 +116,12 @@ export default function LdrPage() {
           client.current?.dispose();
           window.location.replace("/ldr");
         }}
-        onDone={exit}
+        onDone={() => {
+          client.current?.dispose();
+          client.current = null;
+          set(null);
+          finish(true);
+        }}
       />
     );
   if (!error && !s && step !== "consent")

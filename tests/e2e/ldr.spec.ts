@@ -138,12 +138,12 @@ for (const mode of ["Side by Side", "Together"]) {
         }
       }
       for (const p of [page, b]) {
-        const btn = p.getByRole("button", { name: "Unduh strip" });
+        const btn = p.getByRole("button", { name: "Unduh", exact: true });
         await expect(btn).toBeEnabled({ timeout: 30000 });
         await expect(
           p.getByRole("heading", { name: "Strip kamu" })
         ).toBeVisible();
-        await expect(p.getByText(/DUA ORANG .*No/)).toBeVisible();
+        await expect(p.getByText(/^No[.] [0-9]{4}$/)).toBeVisible();
         await expect(p.getByRole("button", { name: "QR Share" })).toBeVisible();
         await p.emulateMedia({ reducedMotion: "reduce" });
         await p.screenshot({
@@ -160,7 +160,13 @@ for (const mode of ["Side by Side", "Together"]) {
           btn.click(),
         ]);
         downloads.push(await readFile(await download.path()));
-        expect(download.suggestedFilename()).toBe("imaginez-ldr.png");
+        expect(download.suggestedFilename()).toBe("photobooth-strip-1x6.png");
+        await p.getByRole("button", { name: "Foto ulang" }).click();
+        await expect(p.getByRole("button", { name: "Buat sesi baru" })).toBeVisible();
+        await p.getByRole("button", { name: "Tutup" }).click();
+        await p.getByRole("button", { name: "Selesai & hapus" }).click();
+        await expect(p.getByRole("heading", { name: "Sesi selesai." })).toBeVisible();
+        await expect(p.locator(".strip-printer")).toHaveCount(0);
       }
       expect(downloads[0].equals(downloads[1])).toBe(true);
       expect(uploads).toEqual([]);
@@ -171,6 +177,11 @@ for (const mode of ["Side by Side", "Together"]) {
 }
 
 test("Masuk membuka pilihan mode", async ({ page }) => {
+  const seed = JSON.parse(await readFile("public/seed/strip-1x6.json", "utf8"));
+  await page.route("**/api/templates", route => route.fulfill({ json: { templates: [seed] } }));
+  await page.route("**/api/templates/strip-1x6/overlay", route =>
+    route.fulfill({ path: "public/seed/strip-1x6.png", contentType: "image/png" })
+  );
   await page.goto("/");
   await expect(page.locator('a[href="/ldr"]')).toHaveCount(0);
   await page.getByRole("button", { name: "Masuk" }).click();
