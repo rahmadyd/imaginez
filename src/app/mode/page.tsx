@@ -1,4 +1,5 @@
 import { ImagineWordmark } from "@/components/ornaments/ImagineWordmark";
+import { FrameWarmup } from "@/features/templates/FrameWarmup";
 import Link from "next/link";
 import { copy } from "@/lib/copy";
 import {
@@ -15,6 +16,7 @@ export default function ModePage() {
   const m = copy.mode;
   return (
     <main className="relative isolate min-h-dvh bg-paper text-ink grid place-items-center px-5 pt-14 pb-4">
+      <FrameWarmup />
       <Sunburst className="opacity-50" />
       <GrainOverlay />
       <SpotlightBeams />

@@ -276,3 +276,4 @@ Catatan historis untuk T4.1–T4.2. D1 dan R2 telah diganti Supabase Postgres da
 ## Performa galeri publik
 
 - [x] Muat daftar frame lebih awal, gunakan cache untuk overlay publik berversi, dan tunda pemuatan latar hingga peserta bergabung. Bukti di tests/unit/overlay-cache.test.ts.
+- [x] Siapkan hingga lima frame publik di halaman mode dengan prioritas rendah dan lewati pada koneksi hemat data atau 2G.
