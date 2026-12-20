@@ -240,3 +240,7 @@ Catatan historis untuk T4.1–T4.2. D1 dan R2 telah diganti Supabase Postgres da
 ## Alur foto berdua dan hasil
 
 - [x] Pilih gaya di dialog sebelum galeri strip, pertahankan persetujuan kedua peserta dan gunakan layar hasil solo dengan opsi perbesar. Bukti di tests/e2e/frame-picker.spec.ts, ldr.spec.ts dan gallery.spec.ts.
+
+## Printer hasil foto
+
+- [x] Ganti bingkai hasil yang lebar dengan printer bergaya teater, keluarkan kertas menurut rasio template dan hapus kontrol pembesaran. Bukti di gallery.spec.ts dan ldr.spec.ts.

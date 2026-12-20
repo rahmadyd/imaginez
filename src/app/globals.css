@@ -75,23 +75,10 @@ body {
   animation: countdown-pop var(--t-base) var(--ease-snap);
 }
 
-.strip-printer::before {
-  content: "";
-  display: block;
-  position: relative;
-  z-index: 1;
-  height: var(--printer-slot);
-  background: var(--paper);
-  border-block: var(--printer-lip) solid var(--brass);
-  box-shadow: var(--printer-shadow);
-}
 @media screen and (prefers-reduced-motion: no-preference) {
   .strip-printer canvas {
     animation: strip-print var(--printer-duration) linear both;
   }
-}
-@media print {
-  .strip-printer::before { display: none; }
 }
 
 .anim-slot-fill {
@@ -405,14 +392,26 @@ body {
 .style-option { grid-template-columns: auto 1fr; }
 .style-option svg { width: calc(18 * var(--spacing)); }
 .review-stage {
-  max-width: var(--strip-stage-width);
+  max-width: var(--printer-width);
   grid-template-columns: minmax(0,1fr);
-  align-items: start;
+  align-items: center;
   align-content: center;
+  gap: var(--review-gap);
 }
-.review-ticket .strip-printer canvas { margin-inline: auto; }
-.review-ticket:not(.expanded) :is(canvas,.animate-pulse) {
-  max-height: var(--review-height);
+.review-ticket {
+  width: 100%;
+  max-width: var(--printer-width);
+  margin-inline: auto;
+  filter: drop-shadow(var(--printer-shadow));
+}
+.photo-printer { display:block; width:100%; }
+.review-ticket > :is(.strip-printer,.animate-pulse) {
+  position: relative;
+  margin: var(--printer-overlap) auto 0;
+  width: var(--printer-feed);
+}
+.review-ticket :is(canvas,.animate-pulse) {
+  max-height: var(--printer-paper);
   margin-inline: auto;
   object-fit: contain;
 }
@@ -426,5 +425,5 @@ body {
     grid-template-columns: minmax(0,1fr) var(--review-actions);
     column-gap: var(--review-gap);
   }
-  .review-actions { position: sticky; top: var(--review-gap); align-self:start; }
+
 }

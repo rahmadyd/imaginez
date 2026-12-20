@@ -29,8 +29,12 @@
   --viewfinder-height: 52vh;
   --strip-stage-width: 35rem;
   --printer-duration: 1.8s;
-  --printer-slot: 0.5rem;
-  --printer-lip: 1px;
+  --printer-bronze: #76512c;
+  --printer-highlight: #a34848;
+  --printer-width: 27rem;
+  --printer-feed: 76%;
+  --printer-overlap: -4%;
+  --printer-paper: 62dvh;
   --printer-shadow: 0 0.3rem 0.5rem var(--paper);
 }
 
@@ -109,8 +113,7 @@
 }
 
 :root {
-  --review-width: 72rem;
+  --review-width: 54rem;
   --review-actions: 23rem;
-  --review-height: 65dvh;
   --review-gap: clamp(1rem, 3vw, 3rem);
 }

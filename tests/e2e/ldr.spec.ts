@@ -150,8 +150,11 @@ for (const mode of ["Side by Side", "Together"]) {
           path: "test-results/review-" + p.viewportSize()?.width + ".png",
           fullPage: true,
         });
-        await p.getByRole("button", { name: "Perbesar strip" }).click();
-        await p.getByRole("button", { name: "Lihat strip utuh" }).click();
+        const printer = await p.locator(".photo-printer").boundingBox();
+        const paper = await p.locator(".strip-printer canvas").boundingBox();
+        expect(paper!.width).toBeLessThan(printer!.width);
+        expect(paper!.y).toBeLessThan(printer!.y + printer!.height);
+        expect(paper!.y).toBeGreaterThan(printer!.y + printer!.height * 0.8);
         const [download] = await Promise.all([
           p.waitForEvent("download"),
           btn.click(),

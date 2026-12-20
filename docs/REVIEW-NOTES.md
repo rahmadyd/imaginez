@@ -197,3 +197,10 @@ Catatan audit dan verifikasi visual untuk setiap layar dan komponen UI sesuai at
 - Lolos: swap / squint / palette / font / copy / ritme / konkret / state.
 - Chromium 390 x 844 dan 1280 x 720. Pilihan gaya disusun vertikal di HP dan berdampingan di laptop. Tab dan Enter memilih gaya. Tamu membuka persetujuan tanpa perlu memilih ulang. Tombol Perbesar strip menampilkan detail, Lihat strip utuh mengembalikan skala awal.
 - Tes dua browser dengan kamera simulasi membandingkan unduhan kedua peserta untuk Side by Side dan Together. Sesi baru menggantikan pengulangan per slot khusus foto berdua karena sambungan sudah berakhir. QR hanya aktif atas tindakan pengguna.
+
+## Printer hasil foto - 2026-12-20
+
+- Konsep: Printer merah anggur berlis kuningan mengeluarkan strip dari celah di bawah logo imaginez.
+- Lolos: swap / squint / palette / font / copy / ritme / konkret / state.
+- Referensi DNP DS620A (https://dnpphoto.com/Portals/0/Resources/DNP_DS620A.pdf) mencantumkan dua strip 2 x 6 inci per lembar 4 x 6 inci. Rasio dan piksel hasil tetap ditentukan oleh template. Ilustrasi SVG hanya menghiasi layar.
+- Chromium 390 dan 1280 px dengan foto simulasi. Tinjau strip-390.png dan strip-1280.png. Tes memeriksa posisi kertas di celah printer, animasi dan reduced motion. Tombol pembesaran dihapus, unduhan menjadi aksi pertama.

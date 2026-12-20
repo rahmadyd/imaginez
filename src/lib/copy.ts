@@ -227,8 +227,7 @@ export const copy = {
   s4: {
     single: "SATU ORANG",
     pair: "DUA ORANG",
-    enlarge: "Perbesar strip",
-    fit: "Lihat strip utuh",
+    act: "Babak III",
     download: "Unduh",
     print: "Cetak",
     share: "Bagikan",
@@ -242,7 +241,7 @@ export const copy = {
     qrOpenLink: "Buka tautan",
     retakeAll: "Ulang semua",
     done: "Selesai & hapus",
-    retakeOne: "Ulang foto ini",
+    retakeOne: "Ulang foto",
     png: "PNG",
     jpg: "JPG",
     keepsake: "Strip kamu",
