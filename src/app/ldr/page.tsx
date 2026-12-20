@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { copy } from "@/lib/copy";
+import { Dialog } from "@/components/Dialog";
 import { Button } from "@/components/Button";
 import {
   MarqueeStrip,
@@ -22,6 +23,9 @@ import { ReviewScreen } from "@/features/booth/ReviewScreen";
 
 const t = copy.ldr;
 export default function LdrPage() {
+  const [devices, listDevices] = useState<MediaDeviceInfo[] | null>(null);
+  const [activeCamera, selectCamera] = useState<string>();
+  const [deviceError, reportDeviceError] = useState(false);
   const [finished, finish] = useState(false);
   const [panel, setPanel] = useState<"pose" | "scene">("pose");
   const canvas = useRef<HTMLCanvasElement>(null),
@@ -87,6 +91,20 @@ export default function LdrPage() {
       window.removeEventListener("keydown", reset);
     };
   }, [s?.done]);
+  async function chooseCamera() {
+    reportDeviceError(false);
+    selectCamera(client.current?.deviceId());
+    try {
+      listDevices(
+        (await navigator.mediaDevices.enumerateDevices()).filter(
+          (d) => d.kind === "videoinput" && d.deviceId
+        )
+      );
+    } catch {
+      reportDeviceError(true);
+      listDevices([]);
+    }
+  }
   function join() {
     if (!canvas.current || !templates[index] || client.current) return;
     client.current = session(
@@ -169,17 +187,18 @@ export default function LdrPage() {
             {t.leave}
           </button>
         ) : (
-          <Link className="action action-tertiary" href="/mode">
+          <button
+            className="action action-tertiary"
+            onClick={() =>
+              invitation || error
+                ? window.location.replace("/mode")
+                : stage("frame")
+            }
+          >
             {copy.mode.back}
-          </Link>
+          </button>
         )}
       </header>
-      {!s?.connected && (
-        <>
-          <h1>{t.title}</h1>
-          <TheatreDivider className="mx-auto max-w-xs" />
-        </>
-      )}
       {error ? (
         <div className="ldr-panel">
           <p role="alert">{error}</p>
@@ -188,74 +207,121 @@ export default function LdrPage() {
           </a>
         </div>
       ) : (
-        !s && (
-          <section className="ldr-panel relative mx-auto max-w-xl">
+        !s?.connected && (
+          <section className="ldr-panel duo-lobby relative">
             <FiligreeCorners size={28} />
-            <MarqueeStrip count={12} className="px-4" />
-            {!invitation && (
-              <>
-                <h2>{mode ? t.together : t.side}</h2>
-                <button
-                  type="button"
-                  className="action action-choice"
-                  disabled={!templates[index]}
-                  onClick={() => stage("frame")}
-                >
-                  <span className="min-w-0">
-                    <span className="block text-xs text-ink-2">
-                      {t.frame}
-                      {templates[index] &&
-                        " · " +
-                          copy.s1.photoCount(templates[index].slots.length)}
-                    </span>
-                    <span className="block truncate">
-                      {templates[index]?.name ?? copy.common.loading}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-brass underline underline-offset-4">
-                    {copy.s1.change}
-                  </span>
-                </button>
-              </>
+            <div className="duo-intro">
+              <MarqueeStrip count={10} className="px-4" />
+              <p className="text-brass">
+                {invitation ? t.title : mode ? t.together : t.side}
+              </p>
+              <h1>
+                {s
+                  ? s.link
+                    ? t.awaitPartner
+                    : t.connecting
+                  : invitation
+                    ? t.joinTitle
+                    : t.prepare}
+              </h1>
+              <TheatreDivider className="w-full max-w-xs" />
+            </div>
+            {!s ? (
+              <div className="duo-instructions">
+                <strong>{t.cameraNote}</strong>
+                <p>{t.consent}</p>
+                <Button onClick={join} disabled={!templates.length}>
+                  {invitation ? t.join : t.start}
+                </Button>
+              </div>
+            ) : (
+              <div className="duo-instructions">
+                <p role="status">{s.link ? t.waiting : t.connecting}</p>
+                {s.link && (
+                  <>
+                    <input
+                      aria-label={t.invite}
+                      readOnly
+                      value={s.link}
+                      onFocus={(e) => e.target.select()}
+                    />
+                    <Button
+                      onClick={() =>
+                        navigator.clipboard
+                          .writeText(s.link)
+                          .then(() => mark(true))
+                          .catch(() =>
+                            document.querySelector("input")?.select()
+                          )
+                      }
+                    >
+                      {copied ? t.copied : t.link}
+                    </Button>
+                  </>
+                )}
+              </div>
             )}
-            <p>{t.consent}</p>
-            <Button onClick={join} disabled={!templates.length}>
-              {invitation ? t.join : t.start}
-            </Button>
           </section>
         )
-      )}
-      {s && !s.connected && (
-        <section className="ldr-panel relative max-w-xl mx-auto">
-          <FiligreeCorners size={28} />
-          <MarqueeStrip count={12} className="px-4" />
-          <p role="status">{s.link ? t.waiting : t.connecting}</p>
-          {s.link && (
-            <>
-              <input
-                aria-label={t.invite}
-                readOnly
-                value={s.link}
-                onFocus={(e) => e.target.select()}
-              />
-              <Button
-                onClick={() =>
-                  navigator.clipboard
-                    .writeText(s.link)
-                    .then(() => mark(true))
-                    .catch(() => document.querySelector("input")?.select())
-                }
-              >
-                {copied ? t.copied : t.link}
-              </Button>
-            </>
-          )}
-        </section>
       )}
       <div className="duo-content" hidden={!s?.connected || s.done}>
         <div className="duo-layout">
           <section className="duo-view">
-            <MarqueeStrip count={12} className="px-3" />
+            {s?.connected && (
+              <>
+                <div className="duo-camera">
+                  <button
+                    className="action action-compact"
+                    disabled={s.ready || s.busy}
+                    onClick={chooseCamera}
+                  >
+                    {copy.s3.chooseCamera}
+                  </button>
+                  {[false, true].map((auto) => (
+                    <button
+                      key={String(auto)}
+                      className="action action-compact"
+                      aria-pressed={s.automatic === auto}
+                      onClick={() => client.current?.automatic(auto)}
+                    >
+                      {auto ? copy.s3.auto : copy.s3.manual}
+                    </button>
+                  ))}
+                </div>
+                <Dialog
+                  open={devices !== null}
+                  title={copy.s3.chooseCamera}
+                  onClose={() => listDevices(null)}
+                >
+                  <div className="grid gap-2 max-h-[var(--review-options-height)] overflow-auto">
+                    {deviceError ? (
+                      <p role="alert">{t.deviceError}</p>
+                    ) : (
+                      !devices?.length && <p>{copy.s3.noCamera}</p>
+                    )}
+                    {devices?.map((d, i) => (
+                      <button
+                        key={d.deviceId}
+                        className="action action-choice"
+                        disabled={s.busy}
+                        aria-pressed={activeCamera === d.deviceId}
+                        onClick={async () => {
+                          try {
+                            if (activeCamera !== d.deviceId)
+                              await client.current?.switchDevice(d.deviceId);
+                            listDevices(null);
+                          } catch {
+                            reportDeviceError(true);
+                          }
+                        }}
+                      >
+                        {d.label || t.device(i + 1)}
+                      </button>
+                    ))}
+                  </div>
+                </Dialog>
+              </>
+            )}
             <div className="duo-frame relative">
               <canvas
                 ref={canvas}
@@ -298,12 +364,21 @@ export default function LdrPage() {
                 <p aria-live="polite" className="text-sm">
                   {t.progress(s.photos.length + 1, s.template.slots.length)} ·{" "}
                   {s.remoteReady ? t.partnerReady : t.both}
+                  <span className="duo-hint">
+                    {s.automatic ? t.autoInfo : t.manualInfo}
+                  </span>
                 </p>
                 <Button
                   disabled={s.ready || s.busy}
                   onClick={() => client.current?.ready()}
                 >
-                  {s.busy ? t.preparing : s.ready ? t.other : t.ready}
+                  {s.count
+                    ? t.shooting
+                    : s.busy
+                      ? copy.common.loading
+                      : s.ready
+                        ? t.other
+                        : t.ready}
                 </Button>
               </div>
             )}

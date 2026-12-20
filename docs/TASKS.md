@@ -252,3 +252,7 @@ Catatan historis untuk T4.1–T4.2. D1 dan R2 telah diganti Supabase Postgres da
 ## Bahasa photobooth
 
 - [x] Gunakan frame untuk pilihan desain dan foto untuk hasil. Hilangkan penanda babak, samakan istilah kamera, galeri, QR, admin dan layar selesai. Bukti di tests/e2e/frame-picker.spec.ts, gallery.spec.ts, ldr.spec.ts dan privacy.spec.ts.
+
+## Pengalaman photobooth dari pemilihan frame hingga cetak
+
+- [x] Rapikan bahasa dan ukuran tampilan PC, hapus pilihan frame berulang pada persetujuan, pilih kamera dan mode otomatis per orang, sediakan pratinjau cetak 4R dan 2 x 6 inci. Bukti di tests/e2e/{frame-picker,ldr,gallery,privacy}.spec.ts dan tests/unit/duo-camera.test.ts.

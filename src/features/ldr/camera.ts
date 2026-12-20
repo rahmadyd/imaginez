@@ -8,14 +8,16 @@ export function surface(w: number, h: number) {
   canvas.height = h;
   return canvas;
 }
-export async function camera() {
+async function openVideo(deviceId?: string) {
   const video = document.createElement("video");
   video.muted = true;
   video.playsInline = true;
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: false,
     video: {
-      facingMode: "user",
+      ...(deviceId
+        ? { deviceId: { exact: deviceId } }
+        : { facingMode: "user" }),
       width: { ideal: 960 },
       height: { ideal: 720 },
     },
@@ -24,9 +26,15 @@ export async function camera() {
   try {
     await video.play();
   } catch {
+    video.srcObject = null;
     wipe({ stream });
     throw Error();
   }
+  return { video, stream };
+}
+export async function camera(onEnded: () => void) {
+  let { video, stream } = await openVideo();
+  stream.getVideoTracks()[0].onended = onEnded;
   const layer = surface(480, 480);
   const ctx = layer.getContext("2d", { willReadFrequently: true })!;
   const mask = surface(480, 480),
@@ -50,7 +58,22 @@ export async function camera() {
   }
   return {
     layer,
-    stream,
+    deviceId: () => stream.getVideoTracks()[0]?.getSettings().deviceId,
+    async switchDevice(id: string) {
+      const next = await openVideo(id);
+      if (dead) {
+        next.video.srcObject = null;
+        wipe({ stream: next.stream });
+        return;
+      }
+      // Keep the previous camera live until its replacement can play.
+      stream.getVideoTracks()[0].onended = null;
+      video.srcObject = null;
+      wipe({ stream });
+      video = next.video;
+      stream = next.stream;
+      stream.getVideoTracks()[0].onended = onEnded;
+    },
     async frame(
       cut: boolean,
       bg: ImageBitmap | null,

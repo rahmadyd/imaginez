@@ -49,7 +49,7 @@ function LoginForm() {
       <Sunburst className="opacity-50" />
       <GrainOverlay />
       <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 50% 40% at 50% 50%, rgba(212,175,55,0.08) 0%, transparent 70%)" }} />
-      <form onSubmit={submit} className="relative w-full max-w-[380px] border border-brass p-[2px] bg-paper-2/50">
+      <form onSubmit={submit} className="relative w-full max-w-md lg:max-w-lg border border-brass p-[2px] bg-paper-2/50">
         <FiligreeCorners size={28} inset="inset-1" />
         <div className="border border-brass/40 p-5 flex flex-col gap-4 bg-paper-2/60">
           <div className="text-center">

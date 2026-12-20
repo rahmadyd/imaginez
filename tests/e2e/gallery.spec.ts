@@ -38,12 +38,14 @@ test.describe("alur galeri", () => {
     await permissionInput.setInputFiles(IMAGE);
 
     // langsung ke layar pengisian slot, bukan viewfinder kamera
-    await expect(page.getByRole("heading", { name: "Isi bingkai" })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: "Pilih foto dari galeri" })).toBeVisible({ timeout: 15000 });
     await expect(page.getByLabel("Ambil foto")).toHaveCount(0);
 
     // satu foto terisi, sisa slot kosong
-    await expect(page.getByText(`1 dari ${total} bingkai terisi`)).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(`1 dari ${total} foto dipilih`)).toBeVisible({ timeout: 15000 });
 
+    await expect(page.getByRole("button",{name:"Tambah foto dari galeri"})).toBeInViewport({ratio:1});
+    await page.screenshot({path:"test-results/galeri-pc.png"});
     // kamera tidak pernah dinyalakan
     const cameraStreams = await page.evaluate(() => (window as unknown as { __cameraStreams?: MediaStream[] }).__cameraStreams?.length ?? 0);
     expect(cameraStreams).toBe(0);
@@ -69,9 +71,22 @@ test.describe("alur galeri", () => {
     await expect(page.getByRole("button", { name: "Ulang foto 1" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Ulang semua" })).toBeVisible();
     await page.getByRole("button", { name: "Tutup" }).click();
+    await page.getByRole("button",{name:"Cetak",exact:true}).click();
+    for(const width of [4,2]){
+      if(width===2) await page.getByRole("button",{name:/^2 × 6/}).click();
+      await expect(page.locator("#print-strip canvas")).toHaveCount(width/2);
+      await page.screenshot({path:"test-results/print-"+width+".png"});
+      const pdf=await page.pdf({preferCSSPageSize:true});
+      const contents=pdf.toString("latin1");
+      expect(contents.match(/\/Type \/Page\b/g)).toHaveLength(1);
+      expect(contents.match(/\/MediaBox \[[^\]]+\]/)?.[0]).toBe("/MediaBox [0 0 "+width*72+" 432]");
+    }
+    await page.getByRole("button",{name:"Tutup"}).click();
     expect(uploads).toBe(0);
+    const shared = page.waitForResponse("**/api/share",{timeout:10000});
     await page.getByRole("button",{name:"QR Share"}).click();
-    await expect(page.getByRole("link",{name:"Buka tautan"})).toBeVisible();
+    expect((await shared).status()).toBe(201);
+    await expect(page.getByRole("link",{name:"Buka tautan"})).toBeVisible({timeout:15000});
     expect(uploads).toBe(1);
   });
 });

@@ -216,3 +216,11 @@ Catatan audit dan verifikasi visual untuk setiap layar dan komponen UI sesuai at
 - Konsep: Ornamen dan printer membawa suasana vintage, sedangkan teks menyebut pilihan dan tindakan pengguna secara langsung.
 - Lolos: swap / squint / palette / font / copy / ritme / konkret / state.
 - Chromium 390 dan 1280 px dengan frame contoh. Pilih frame, Semua frame, Hasil fotomu dan Unduh foto terbaca utuh. Penanda babak dihapus dari kamera, galeri dan hasil. Uji alur solo, foto berdua, pesan kosong, unduh dan selesai. ID teknis serta aset lama tetap berlaku.
+
+## Alur photobooth dan cetak - 2026-12-21
+
+- Konsep: Ruang desktop untuk melihat foto sambil mengatur kamera, dengan satu keputusan di tiap langkah dan pratinjau kertas sebelum mencetak.
+- Lolos: swap / squint / palette / font / copy / ritme / konkret / state.
+- Chromium 390 x 844 dan 1366 x 768 untuk beranda, mode, galeri frame, dialog, privasi dan login. Admin tanpa sesi kembali ke login. Kartu persetujuan dan undangan memakai dua kolom di PC, satu di HP. Kembali tetap mempertahankan frame. Saat memilih foto dari galeri, tombol tambah foto muat di layar PC.
+- Uji kamera simulasi pada dua browser untuk manual/manual, otomatis/otomatis dan dua kombinasi campuran. Cek layar 360 x 640, 844 x 390, 390 x 844 dan 1280 x 720. Kamera pengganti diuji dengan stream tiruan, termasuk penolakan dan pelepasan perangkat.
+- Pratinjau lokal dan cetak memakai gambar utuh tanpa kontrol. Uji ukuran satu halaman Chromium 288 x 432 pt dan 144 x 432 pt. Printer fisik dan pemotong kertas belum diuji. QR simulasi diuji setelah menutup dialog cetak dengan menunggu respons unggahan dan tautan secara terpisah.

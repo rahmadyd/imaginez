@@ -31,6 +31,7 @@
   --printer-duration: 1.8s;
   --printer-bronze: #76512c;
   --printer-highlight: #a34848;
+  --print-paper: white;
   --printer-width: 27rem;
   --printer-feed: 76%;
   --printer-overlap: -4%;
@@ -60,10 +61,10 @@
 }
 
 :root {
-  --duo-width: 62rem;
-  --duo-tools: 20rem;
+  --duo-width: 74rem;
+  --duo-tools: 22rem;
   --duo-valance: 2.75rem;
-  --duo-preview: 46dvh;
+  --duo-preview: min(62dvh, 100dvh - 16rem);
   --duo-mobile: 34dvh;
   --duo-small: .25rem;
   --duo-inset: .75rem;
@@ -71,7 +72,7 @@
 }
 
 :root {
-  --frame-width: 58rem;
+  --frame-width: 68rem;
   --frame-sides: 10rem;
   --frame-large: clamp(14rem, 41dvh, 23rem);
   --frame-mobile: clamp(10rem,47vw,14rem);
@@ -114,7 +115,7 @@
 
 :root {
   --review-options-height: 60dvh;
-  --review-width: 54rem;
+  --review-width: 58rem;
   --review-actions: 23rem;
   --review-gap: clamp(1rem, 3vw, 3rem);
 }

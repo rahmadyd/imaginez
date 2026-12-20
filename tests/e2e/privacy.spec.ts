@@ -67,7 +67,7 @@ test.describe("privasi fase 3", () => {
 
     // S2 primer izin kamera -> klik izinkan (kamera device/fake stream via Playwright args)
     await expect(page.getByRole("heading", { name: "Sebelum mulai foto" })).toBeVisible();
-    await expect(page.getByText("Kamera hanya jalan di tab ini.")).toBeVisible();
+    await expect(page.getByText("Kamera hanya aktif di tab ini.")).toBeVisible();
     await expect(page.getByText("Hasil foto hanya diunggah jika kamu memilih QR Share.")).toBeVisible();
     await expect(page.getByText("Foto dihapus dari memori photobooth saat sesi berakhir.")).toBeVisible();
     await page.getByRole("button", { name: "Izinkan kamera" }).click();
@@ -104,7 +104,7 @@ test.describe("privasi fase 3", () => {
     // selesai & hapus
     await page.getByRole("button", { name: "Selesai & hapus" }).click();
     await expect(page.getByRole("heading", { name: "Foto selesai!" })).toBeVisible();
-    await expect(page.getByText("Foto lokal sudah dibersihkan.")).toBeVisible();
+    await expect(page.getByText("Foto sudah dihapus dari memori photobooth.")).toBeVisible();
 
     // (b) storage kosong dari data foto
     const storage = await page.evaluate(async () => {

@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useState } from "react";
+import { PrintDialog } from "./PrintDialog";
 import { copy } from "@/lib/copy";
 import { Button } from "@/components/Button";
 import { Dialog } from "@/components/Dialog";
@@ -34,46 +34,8 @@ export function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRe
   const [qrUrl, setQrUrl] = useState<string | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [qrExpiresAt, setQrExpiresAt] = useState<string | null>(null);
-  const [printSrc, setPrintSrc] = useState<string | null>(null);
   const [printing, setPrinting] = useState(false);
-  const printUrlRef = useRef<string | null>(null);
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
-
-  const cleanupPrint = useCallback(() => {
-    if (printUrlRef.current) {
-      URL.revokeObjectURL(printUrlRef.current);
-      printUrlRef.current = null;
-    }
-    setPrintSrc(null);
-    setPrinting(false);
-  }, []);
-
-  useEffect(() => {
-    window.addEventListener("afterprint", cleanupPrint);
-    return () => {
-      window.removeEventListener("afterprint", cleanupPrint);
-      if (printUrlRef.current) {
-        URL.revokeObjectURL(printUrlRef.current);
-        printUrlRef.current = null;
-      }
-    };
-  }, [cleanupPrint]);
-
-  const doPrint = () => {
-    if (!canvasEl || printing) return;
-    setPrinting(true);
-    canvasEl.toBlob((blob) => {
-      if (!blob) { setPrinting(false); return; }
-      const url = URL.createObjectURL(blob);
-      printUrlRef.current = url;
-      setPrintSrc(url);
-    }, "image/png");
-  };
-
-  const onPrintImageLoad = () => {
-    window.print();
-    cleanupPrint();
-  };
 
   const trackDownloadEvent = (exportMethod: "png" | "jpg" | "share" | "qr") => {
     if (!sessionCode) return;
@@ -151,7 +113,7 @@ export function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRe
           <button onClick={doQrShare} disabled={qrBusy || !canvasEl} className="action action-secondary action-compact flex-1">{copy.s4.qrShare}</button>
         </div>
         <p className="text-center font-body text-xs text-ink-2">{copy.s4.qrConsent}</p>
-        <Button variant="secondary" onClick={doPrint} disabled={printing || !canvasEl} className="w-full">{copy.s4.print}</Button>
+        <Button variant="secondary" onClick={()=>setPrinting(true)} disabled={printing || !canvasEl} className="w-full">{copy.s4.print}</Button>
         <Button variant="secondary" onClick={() => setRetakeOpen(true)} className="w-full">{copy.s4.retake}</Button>
         <button onClick={onDone} className="action action-tertiary">{copy.s4.done}</button>
         </div>
@@ -185,21 +147,7 @@ export function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRe
           )}
         </div>
       </Dialog>
-      {printSrc && typeof document !== "undefined"
-        ? createPortal(
-            <div id="print-strip">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={printSrc}
-                alt=""
-                width={canvasEl?.width ?? template.canvas.w}
-                height={canvasEl?.height ?? template.canvas.h}
-                onLoad={onPrintImageLoad}
-              />
-            </div>,
-            document.body
-          )
-        : null}
+      {printing && canvasEl && <PrintDialog source={canvasEl} close={()=>setPrinting(false)}/>}
     </main>
   );
 }

@@ -18,7 +18,7 @@ export default function ModePage() {
       <GrainOverlay />
       <SpotlightBeams />
       <ScallopedValance className="absolute inset-x-0 top-0" />
-      <section className="relative w-full max-w-2xl text-center flex flex-col items-center gap-4">
+      <section className="relative w-full max-w-2xl lg:max-w-4xl text-center flex flex-col items-center gap-4">
         <p className="font-display text-xl text-gold">{copy.brand}</p>
         <h1 className="font-display text-3xl sm:text-4xl">{m.title}</h1>
         <TheatreDivider className="max-w-xs" />
@@ -73,7 +73,7 @@ export default function ModePage() {
               <h2 className="text-2xl font-display text-gold">
                 {duo ? m.duo : m.solo}
               </h2>
-              <p className="text-sm text-ink-2 font-body">
+              <p className="text-sm lg:text-base text-ink-2 font-body">
                 {duo ? m.duoNote : m.soloNote}
               </p>
               <span

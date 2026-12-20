@@ -11,6 +11,7 @@ export type View = {
   link: string;
   connected: boolean;
   ready: boolean;
+  automatic: boolean;
   remoteReady: boolean;
   count: number;
   photos: ImageBitmap[];
@@ -41,6 +42,7 @@ export function session(
     link: "",
     connected: false,
     ready: false,
+    automatic: false,
     remoteReady: false,
     count: 0,
     photos: [],
@@ -63,6 +65,7 @@ export function session(
   let disconnect: (() => void) | undefined;
   let lastFrame = Date.now();
   let ownFrame = false;
+  let partnerSlot = -1;
   let loop: ReturnType<typeof setTimeout> | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const expiry = setTimeout(() => fail(true), 30 * 60000);
@@ -148,22 +151,32 @@ export function session(
     }
     s.photos = [...s.photos, photo];
     s.ready = false;
-    s.remoteReady = false;
+    s.remoteReady = partnerSlot === s.photos.length;
     s.count = 0;
     if (s.photos.length === s.template.slots.length) {
       s.done = true;
       cam?.wipe();
       clearTimeout(loop);
       timer = setTimeout(stop, 15000);
-    } else resize();
+    } else {
+      resize();
+      if (s.automatic) ready();
+    }
     publish();
   }
   async function shoot() {
     if (closed) return;
     const blob = await encode(canvas, "image/jpeg", 0.97);
     if (closed) return;
-    await transport!.image("photo", blob);
-    accept(await createImageBitmap(blob));
+    // Commit locally before a fast guest can acknowledge the next pose.
+    const photo = await createImageBitmap(blob);
+    try {
+      if (!closed) await transport!.image("photo", blob);
+    } catch (error) {
+      photo.close();
+      throw error;
+    }
+    accept(photo);
   }
   function tick(n: number) {
     s.count = n;
@@ -191,6 +204,7 @@ export function session(
       const msg = z
         .object({
           kind: z.string(),
+          slot: z.number().int().nonnegative().optional(),
           id: z.string().optional(),
           together: z.boolean().optional(),
           value: poseSchema.optional(),
@@ -206,8 +220,16 @@ export function session(
       }
       if (msg.kind === "pose" && msg.value) other = msg.value;
       if (msg.kind === "front") hostFront = !host;
-      if (msg.kind === "ready" && !s.count) {
-        s.remoteReady = true;
+      if (msg.kind === "ready") {
+        // Control messages can arrive while the last photo is still decoding.
+        const slot = msg.slot ?? s.photos.length;
+        if (
+          slot < s.photos.length ||
+          slot > s.photos.length + (s.count ? 1 : 0)
+        )
+          return;
+        partnerSlot = slot;
+        s.remoteReady = slot === s.photos.length;
         maybeStart();
       }
       if (msg.kind === "tick" && !host && s.ready && msg.n) s.count = msg.n;
@@ -247,12 +269,12 @@ export function session(
   }
   async function start() {
     publish();
-    cam = await camera();
+    cam = await camera(() => fail());
     if (closed) {
       cam.wipe();
       return;
     }
-    cam.stream.getVideoTracks()[0].onended = () => fail();
+
     disconnect = connect(
       invitation,
       (url) => {
@@ -307,15 +329,32 @@ export function session(
       maybeStart();
     }
   }
+  function ready() {
+    if (!s.connected || s.ready || s.busy || s.done || closed) return;
+    s.ready = true;
+    transport?.send({ kind: "ready", slot: s.photos.length });
+    publish();
+    maybeStart();
+  }
   return {
     dispose,
     background,
-    ready() {
-      if (!s.connected || s.ready || s.busy) return;
-      s.ready = true;
-      transport?.send({ kind: "ready" });
+    ready,
+    automatic(value: boolean) {
+      s.automatic = value;
       publish();
-      maybeStart();
+    },
+    deviceId: () => cam?.deviceId(),
+    async switchDevice(id: string) {
+      if (!cam || s.busy || s.ready || s.count || closed || s.done) return;
+      s.busy = true;
+      publish();
+      try {
+        await cam.switchDevice(id);
+      } finally {
+        s.busy = false;
+        publish();
+      }
     },
     move(value: Pose) {
       s.position = poseSchema.parse(value);

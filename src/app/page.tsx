@@ -74,7 +74,7 @@ export default function Home() {
         style={{ background: pleats, boxShadow: "inset 22px 0 40px rgba(0,0,0,0.55), inset -8px 0 18px rgba(212,175,55,0.05)" }}
       />
 
-      <div className={`relative z-10 max-w-[580px] px-6 text-center flex flex-col items-center gap-5 transition-opacity duration-[300ms] motion-reduce:transition-none ${opening ? "opacity-0" : "opacity-100"}`}>
+      <div className={`relative z-10 max-w-xl lg:max-w-3xl px-6 text-center flex flex-col items-center gap-5 transition-opacity duration-[300ms] motion-reduce:transition-none ${opening ? "opacity-0" : "opacity-100"}`}>
         <p className="font-body text-xs uppercase tracking-[0.3em] text-gold/80">{copy.s0.eyebrow}</p>
         <div className="w-full border border-brass/70 p-[2px] bg-paper-2/30 relative">
           <FiligreeCorners size={34} inset="inset-1" />
@@ -84,14 +84,14 @@ export default function Home() {
               {copy.s0.title}
             </h1>
             <TheatreDivider className="max-w-[260px]" />
-            <p className="font-body text-sm text-ink-2 max-w-[36ch] leading-relaxed">{copy.s0.subtitle}</p>
+            <p className="font-body text-sm lg:text-lg text-ink-2 max-w-[36ch] leading-relaxed">{copy.s0.subtitle}</p>
             <Button onClick={enter} className="mt-2 w-full max-w-[280px]">
               {copy.s0.cta}
             </Button>
             <MarqueeStrip count={14} className="w-full mt-1" />
           </div>
         </div>
-        <p className="font-mono text-[11px] text-ink-2 tracking-wide">{copy.s0.note}</p>
+        <p className="font-body text-sm text-ink-2 tracking-wide">{copy.s0.note}</p>
         <Link href="/privasi" className="action action-tertiary">{copy.privasi.title}</Link>
       </div>
     </main>

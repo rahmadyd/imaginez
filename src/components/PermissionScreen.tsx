@@ -24,7 +24,7 @@ export function PermissionScreen({ onAllow, onGalleryFiles, error, onRetry, hint
       <Sunburst className="opacity-60" />
       <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 50% 40% at 50% 50%, rgba(212,175,55,0.08) 0%, transparent 70%)" }} />
       <GrainOverlay />
-      <div className="relative w-full max-w-[460px] border border-brass p-[2px] bg-paper-2/40">
+      <div className="relative w-full max-w-lg lg:max-w-2xl border border-brass p-[2px] bg-paper-2/40">
         <FiligreeCorners size={30} inset="inset-1" />
         <div className="border border-brass/40 p-6 flex flex-col gap-4 relative">
           <div className="flex items-center gap-3 pb-3">
@@ -34,7 +34,7 @@ export function PermissionScreen({ onAllow, onGalleryFiles, error, onRetry, hint
             <h1 className="font-display text-2xl font-semibold text-gold">{copy.s2.title}</h1>
           </div>
           <TheatreDivider />
-          <div className="font-body text-sm leading-relaxed flex flex-col gap-1 text-ink-2">
+          <div className="font-body text-sm lg:text-base leading-relaxed flex flex-col gap-1 text-ink-2">
             <p>{copy.s2.line1}</p>
             <p>{copy.s2.line2}</p>
             <p>{copy.s2.line3}</p>

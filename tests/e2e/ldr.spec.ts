@@ -15,8 +15,13 @@ async function fits(p: import("@playwright/test").Page) {
     ratio: 1,
   });
 }
-for (const mode of ["Side by Side", "Together"]) {
-  test("LDR " + mode, async ({ page, browser }) => {
+for (const [mode, settings] of [
+  ["Side by Side", "host"],
+  ["Together", "guest"],
+  ["Side by Side", "both"],
+  ["Together", "manual"],
+]) {
+  test("LDR " + mode + " auto " + settings, async ({ page, browser }) => {
     test.setTimeout(115000);
     const downloads: Buffer[] = [];
     const uploads: string[] = [];
@@ -85,11 +90,12 @@ for (const mode of ["Side by Side", "Together"]) {
       await page.getByRole("button", { name: mode }).click();
       await page.getByRole("button", { name: /Frame Klasik/ }).click();
       await page.getByRole("button", { name: "Gunakan frame" }).click();
-      await page.getByText("Setuju dan buat photobooth").click();
+      await page.getByText("Setuju & buat undangan").click();
       const invite = page.getByLabel("Tautan undangan");
       await expect(invite).toBeVisible({ timeout: 25000 });
+      await page.screenshot({ path: "test-results/invitation.png" });
       await b.goto(await invite.inputValue());
-      await b.getByText("Setuju dan masuk").click();
+      await b.getByText("Setuju & bergabung").click();
       for (const p of [page, b])
         await expect(p.getByRole("button", { name: "Siap foto" })).toBeVisible({
           timeout: 35000,
@@ -128,11 +134,25 @@ for (const mode of ["Side by Side", "Together"]) {
           fullPage: true,
         });
       }
+      await page.getByRole("button", { name: "Pilih kamera" }).click();
+      await expect(
+        page.getByRole("dialog").getByRole("button", { pressed: true })
+      ).toBeVisible();
+      await page.getByRole("button", { name: "Tutup" }).click();
+      const automatic =
+        settings === "both"
+          ? [page, b]
+          : settings === "manual"
+            ? []
+            : [settings === "host" ? page : b];
+      for (const participant of automatic)
+        await participant.getByRole("button", { name: "Otomatis" }).click();
       for (let i = 1; i <= 2; i++) {
         for (const p of [page, b]) {
           await expect(
             p.getByText(new RegExp("Foto " + i + " dari 2"))
           ).toBeVisible({ timeout: 15000 });
+          if (i === 2 && automatic.includes(p)) continue;
           await fits(p);
           await p.getByRole("button", { name: "Siap foto" }).click();
         }
@@ -162,10 +182,14 @@ for (const mode of ["Side by Side", "Together"]) {
         downloads.push(await readFile(await download.path()));
         expect(download.suggestedFilename()).toBe("photobooth-strip-1x6.png");
         await p.getByRole("button", { name: "Foto ulang" }).click();
-        await expect(p.getByRole("button", { name: "Buat sesi baru" })).toBeVisible();
+        await expect(
+          p.getByRole("button", { name: "Buat sesi baru" })
+        ).toBeVisible();
         await p.getByRole("button", { name: "Tutup" }).click();
         await p.getByRole("button", { name: "Selesai & hapus" }).click();
-        await expect(p.getByRole("heading", { name: "Foto selesai!" })).toBeVisible();
+        await expect(
+          p.getByRole("heading", { name: "Foto selesai!" })
+        ).toBeVisible();
         await expect(p.locator(".strip-printer")).toHaveCount(0);
       }
       expect(downloads[0].equals(downloads[1])).toBe(true);
@@ -178,9 +202,14 @@ for (const mode of ["Side by Side", "Together"]) {
 
 test("Masuk membuka pilihan mode", async ({ page }) => {
   const seed = JSON.parse(await readFile("public/seed/strip-1x6.json", "utf8"));
-  await page.route("**/api/templates", route => route.fulfill({ json: { templates: [seed] } }));
-  await page.route("**/api/templates/strip-1x6/overlay", route =>
-    route.fulfill({ path: "public/seed/strip-1x6.png", contentType: "image/png" })
+  await page.route("**/api/templates", (route) =>
+    route.fulfill({ json: { templates: [seed] } })
+  );
+  await page.route("**/api/templates/strip-1x6/overlay", (route) =>
+    route.fulfill({
+      path: "public/seed/strip-1x6.png",
+      contentType: "image/png",
+    })
   );
   await page.goto("/");
   await expect(page.locator('a[href="/ldr"]')).toHaveCount(0);

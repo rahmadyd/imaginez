@@ -66,20 +66,20 @@ test("LDR menyimpan pilihan hanya setelah dikonfirmasi", async ({ page }) => {
   await page.getByRole("button", { name: "Together" }).click();
   await page.getByRole("button", { name: /Frame Klasik/ }).click();
   await page.getByRole("button", { name: "Gunakan frame" }).click();
-  const picker = page.getByRole("button", { name: /Ganti frame/ });
-  await picker.click();
-  await page.getByRole("button", { name: /Tiga pose/ }).click();
+  await expect(page.getByRole("button", { name: "Ganti frame" })).toHaveCount(
+    0
+  );
+  await expect(
+    page.getByRole("button", { name: "Setuju & buat undangan" })
+  ).toBeVisible();
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 720 });
+    await page.screenshot({ path: "test-results/consent-" + width + ".png" });
+  }
   await page.getByRole("button", { name: "Kembali" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByRole("button", { name: "Together" }).click();
-  await page.getByRole("button", { name: /Frame Klasik/ }).click();
-  await page.getByRole("button", { name: "Gunakan frame" }).click();
-  await expect(picker).not.toContainText("Tiga pose");
-  await picker.click();
-  await page.getByRole("button", { name: /Tiga pose/ }).click();
-  await page.getByRole("button", { name: "Gunakan frame" }).click();
-  await expect(picker).toContainText("Tiga pose");
-  await expect(page.getByRole("heading", { name: "Together" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Frame Klasik/ })
+  ).toHaveAttribute("aria-pressed", "true");
 });
 
 test("galeri kosong, gagal dan coba lagi", async ({ page }) => {
