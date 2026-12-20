@@ -99,6 +99,16 @@ test.describe("kamera", () => {
   test("viewfinder memakai rasio slot dan capture memotong area yang sama", async ({ page }) => {
     await openCaptureScreen(page);
 
+    await expect(page.getByRole("button", { name: /Haluskan|Cahaya redup/ })).toHaveCount(0);
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 720 });
+      await expect(page.locator("video")).toBeInViewport();
+      if (width === 1280) {
+        await expect(page.getByLabel("Ambil foto")).toBeInViewport({ ratio: 1 });
+        expect(await page.locator("video").evaluate(el => el.clientWidth)).toBeGreaterThan(500);
+      }
+      await page.screenshot({ path: "test-results/camera-" + width + ".png", fullPage: true });
+    }
     const template = await page.request.get("/api/templates").then((r) => r.json() as Promise<{ templates: { slots: { w: number; h: number }[] }[] }>);
     const slotAspect = template.templates[0].slots[0].w / template.templates[0].slots[0].h;
 

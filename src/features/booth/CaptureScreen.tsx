@@ -8,14 +8,13 @@ import { useCamera } from "@/features/camera/useCamera";
 import { deviceLabel } from "@/features/camera/mode";
 import { Sunburst, SpotlightBeams, GrainOverlay, FiligreeCorners, MarqueeStrip, ScallopedValance, SideDrape, RibbonBadge } from "@/components/ornaments/TheatreOrnaments";
 
-const VIEWFINDER_MAX_HEIGHT_VH = 52;
 type CameraApi = ReturnType<typeof useCamera>;
 
 export function CaptureScreen({ template, photos, activeSlot, camera, onCapture, onCaptureFile, onComplete, onCancel }: {
   template: ClientTemplate; photos: (ImageBitmap | null)[]; activeSlot: number;
   camera: CameraApi;
-  onCapture: (slot: number, mirror: boolean, flawless?: boolean) => Promise<void>;
-  onCaptureFile: (slot: number, file: File, flawless?: boolean) => Promise<void>;
+  onCapture: (slot: number, mirror: boolean) => Promise<void>;
+  onCaptureFile: (slot: number, file: File) => Promise<void>;
   onComplete: () => void; onCancel: () => void;
 }) {
   const [count, setCount] = useState<number | null>(null);
@@ -24,9 +23,6 @@ export function CaptureScreen({ template, photos, activeSlot, camera, onCapture,
   const [flash, setFlash] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [muted, setMuted] = useState(false);
-  const [lowLight, setLowLight] = useState(false);
-  const [flawless, setFlawless] = useState(false);
-  const prevFeaturesRef = useRef({ lowLight: false, flawless: false });
   const audioRef = useRef<AudioContext | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const nextEmptySlot = photos.findIndex((p) => p === null);
@@ -65,21 +61,8 @@ export function CaptureScreen({ template, photos, activeSlot, camera, onCapture,
 
   const { start, status } = camera;
   useEffect(() => {
-    if (status === "idle") {
-      void start(undefined, { lowLight, flawless });
-      prevFeaturesRef.current = { lowLight, flawless };
-    } else if (status === "active") {
-      // Only restart if lowLight actually changed (torch needs new getUserMedia)
-      // flawless is post-processing, no restart needed
-      if (prevFeaturesRef.current.lowLight !== lowLight) {
-        void start(undefined, { lowLight, flawless });
-        prevFeaturesRef.current = { lowLight, flawless };
-      } else {
-        // Update flawless in ref without restart
-        prevFeaturesRef.current = { lowLight, flawless };
-      }
-    }
-  }, [status, start, lowLight, flawless]);
+    if (status === "idle") void start();
+  }, [status, start]);
 
   useEffect(() => {
     if (camera.status !== "active") return;
@@ -114,7 +97,7 @@ export function CaptureScreen({ template, photos, activeSlot, camera, onCapture,
         try { navigator.vibrate(15); } catch { /* ignore */ }
       }
       try {
-        await onCapture(idx, mirrorAtShot, flawless);
+        await onCapture(idx, mirrorAtShot);
       } catch {
         // capture failed (e.g. video not ready); allow retry
       }
@@ -160,7 +143,7 @@ export function CaptureScreen({ template, photos, activeSlot, camera, onCapture,
     const idx = photos.findIndex(p => p === null);
     if (idx === -1) return;
     setBusy(true);
-    try { await onCaptureFile(idx, file, flawless); } finally { setBusy(false); }
+    try { await onCaptureFile(idx, file); } finally { setBusy(false); }
   };
 
   const cameraStatus = camera.status;
@@ -231,12 +214,12 @@ export function CaptureScreen({ template, photos, activeSlot, camera, onCapture,
       )}
 
       <div className="relative z-10 flex-1 flex items-center justify-center py-4 px-[calc(10%+0.75rem)] sm:px-[96px]">
-        <div className="relative w-full max-w-[440px]">
+        <div className="relative w-full camera-stage">
           <SideDrape side="left" />
           <SideDrape side="right" />
           <div className="mx-0 sm:mx-10">
             <MarqueeStrip count={10} className="mb-2 px-2" />
-            <div className="relative mx-auto border border-gold/70 bg-paper-2/20 p-[2px]" style={{ width: `min(100%, calc(${VIEWFINDER_MAX_HEIGHT_VH}vh * ${aspect}))` }}>
+            <div className="relative mx-auto border border-gold/70 bg-paper-2/20 p-[2px]" style={{ width: `min(100%, calc(var(--viewfinder-height) * ${aspect}))` }}>
               <FiligreeCorners size={30} inset="inset-1" />
               <div className="relative bg-black overflow-hidden" style={{ aspectRatio: `${aspect}` }}>
                 <video ref={camera.setVideoElement} autoPlay playsInline muted className="absolute inset-0 w-full h-full object-cover" style={{ transform: mirrored ? "scaleX(-1)" : "none" }} />
@@ -261,18 +244,10 @@ export function CaptureScreen({ template, photos, activeSlot, camera, onCapture,
         </div>
       </div>
 
-      <div className="relative z-10 py-4 flex flex-col items-center gap-3 border-t border-brass/20 px-[calc(10%+0.5rem)] sm:px-[88px]" style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}>
+      <div className="relative z-10 py-4 flex flex-col lg:flex-row lg:justify-center lg:gap-8 items-center gap-3 border-t border-brass/20 px-[calc(10%+0.5rem)] sm:px-[88px]" style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}>
         <div className="flex gap-2 flex-wrap justify-center">
           <button onClick={() => setAuto(true)} className={`px-3 py-2 border font-body text-[11px] uppercase tracking-[0.14em] min-h-[40px] ${auto ? "bg-booth-red text-ink border-gold" : "border-brass/50 text-ink-2"}`}>{copy.s3.auto}</button>
           <button onClick={() => setAuto(false)} className={`px-3 py-2 border font-body text-[11px] uppercase tracking-[0.14em] min-h-[40px] ${!auto ? "bg-booth-red text-ink border-gold" : "border-brass/50 text-ink-2"}`}>{copy.s3.manual}</button>
-          <button onClick={() => setLowLight(l => !l)} aria-pressed={lowLight} aria-label={copy.s3.lowLight} className={`px-3 py-2 border font-body text-[11px] uppercase tracking-[0.14em] min-h-[40px] flex items-center gap-1 ${lowLight ? "bg-booth-red text-ink border-gold" : "border-brass/50 text-ink-2"}`}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2v6M12 16v6M4.93 4.93l4.24 4.24M14.83 14.83l4.24 4.24M2 12h6M16 12h6M4.93 19.07l4.24-4.24M14.83 9.17l4.24-4.24"/></svg>
-            {copy.s3.lowLight}
-          </button>
-          <button onClick={() => setFlawless(f => !f)} aria-pressed={flawless} aria-label={copy.s3.flawless} className={`px-3 py-2 border font-body text-[11px] uppercase tracking-[0.14em] min-h-[40px] flex items-center gap-1 ${flawless ? "bg-booth-red text-ink border-gold" : "border-brass/50 text-ink-2"}`}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
-            {copy.s3.flawless}
-          </button>
           <button onClick={() => { setMuted(m => !m); if (!muted) { try { audioRef.current?.suspend(); } catch { /* ignore */ } } else { ensureAudio(); } }} aria-pressed={muted} aria-label={muted ? copy.s3.soundOff : copy.s3.soundOn} className={`px-3 py-2 border font-body text-[11px] uppercase tracking-[0.14em] min-h-[40px] ${muted ? "border-brass/50 text-ink-2" : "border-gold/60 text-gold"}`}>{muted ? copy.s3.soundOff : copy.s3.soundOn}</button>
           {showPickerBtn && (
             <button onClick={async () => { await camera.refreshDevices(); setPickerOpen(true); }} disabled={!canSwitch} className="px-3 py-2 border border-brass/50 text-ink-2 font-body text-[11px] uppercase tracking-[0.14em] min-h-[48px] disabled:opacity-40">{copy.s3.chooseCamera}</button>

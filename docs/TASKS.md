@@ -214,3 +214,6 @@ Catatan historis untuk T4.1–T4.2. D1 dan R2 telah diganti Supabase Postgres da
 
 
 
+
+## Tampilan kamera laptop
+- [x] Hapus Haluskan dan Cahaya redup, perbesar kamera dan strip di laptop, pertahankan rasio slot.

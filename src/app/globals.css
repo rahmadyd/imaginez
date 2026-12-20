@@ -143,3 +143,6 @@ body {
     margin: 10mm;
   }
 }
+
+.camera-stage { max-width: var(--camera-stage-width); }
+.strip-stage { max-width: var(--strip-stage-width); }

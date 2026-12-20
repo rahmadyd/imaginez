@@ -25,8 +25,19 @@
 }
 
 :root {
+  --camera-stage-width: 27.5rem;
+  --viewfinder-height: 52vh;
+  --strip-stage-width: 35rem;
   --printer-duration: 1.8s;
   --printer-slot: 0.5rem;
   --printer-lip: 1px;
   --printer-shadow: 0 0.3rem 0.5rem var(--paper);
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --camera-stage-width: 70rem;
+    --viewfinder-height: clamp(40dvh, 100dvh - 18rem, 68dvh);
+    --strip-stage-width: 44rem;
+  }
 }

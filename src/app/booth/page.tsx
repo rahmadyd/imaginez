@@ -242,18 +242,18 @@ export default function BoothPage() {
         photos={session.state.photos}
         activeSlot={session.state.activeSlot}
         camera={camera}
-        onCapture={async (slot, mirror, flawless) => {
+        onCapture={async (slot, mirror) => {
           const video = camera.videoRef.current
           if (!video) return;
           const slotDef = session.state.template!.slots[slot];
           const aspect = slotDef.w / slotDef.h;
-          const bmp = await captureFrame(video, aspect, 1920, { mirror, flawless });
+          const bmp = await captureFrame(video, aspect, 1920, { mirror });
           session.capturePhoto(slot, bmp);
         }}
-        onCaptureFile={async (slot, file, flawless) => {
+        onCaptureFile={async (slot, file) => {
           const slotDef = session.state.template!.slots[slot];
           const aspect = slotDef.w / slotDef.h;
-          const bmp = await readImageFile(file, aspect, 1920, flawless);
+          const bmp = await readImageFile(file, aspect, 1920);
           session.capturePhoto(slot, bmp);
         }}
         onComplete={() => session.captureComplete()}

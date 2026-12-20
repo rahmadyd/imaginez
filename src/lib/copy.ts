@@ -57,8 +57,6 @@
     soundOn: "Suara nyala",
     soundOff: "Suara mati",
     shutter: "Ambil foto",
-    lowLight: "Cahaya redup",
-    flawless: "Haluskan",
   },
   s3g: {
     title: "Isi bingkai",

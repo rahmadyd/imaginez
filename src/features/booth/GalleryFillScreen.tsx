@@ -21,7 +21,7 @@ export function GalleryFillScreen({ template, photos, busy, error, onAddFiles, o
       <SpotlightBeams />
       <GrainOverlay />
       <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 50% 40% at 50% 30%, rgba(212,175,55,0.09) 0%, transparent 70%)" }} />
-      <div className="relative w-full max-w-[560px] flex flex-col gap-4">
+      <div className="relative w-full strip-stage flex flex-col gap-4">
         <header className="text-center mb-1 flex flex-col items-center gap-2">
           <RibbonBadge>Babak II</RibbonBadge>
           <h1 className="font-display text-xl text-gold tracking-wide">{copy.s3g.title}</h1>
