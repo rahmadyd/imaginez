@@ -264,3 +264,7 @@ Catatan historis untuk T4.1–T4.2. D1 dan R2 telah diganti Supabase Postgres da
 ## Lettering Imagine Z
 
 - [x] Judul khusus beranda dengan huruf bulat melengkung dan nama aksesibel yang tetap sama. Bukti di REVIEW-NOTES.md.
+
+## Logo dan kelanjutan sesi foto berdua
+
+- [x] Gunakan lettering Imagine Z yang sama termasuk pada printer. Foto ulang atau ganti frame dengan persetujuan kedua peserta dalam satu koneksi. Bukti di tests/e2e/ldr.spec.ts dan REVIEW-NOTES.md.

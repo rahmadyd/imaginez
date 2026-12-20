@@ -1,3 +1,4 @@
+import { ImagineWordmark } from "@/components/ornaments/ImagineWordmark";
 import { copy } from "@/lib/copy";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -26,7 +27,7 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
             <a href={`/api/share/${id}`} className="action action-primary">{copy.s4.download}</a>
           </>
         )}
-        <Link href="/" className="action action-tertiary">Kembali ke imaginez</Link>
+        <Link href="/" className="action action-tertiary">{copy.mode.back} <ImagineWordmark /></Link>
       </div>
     </main>
   );

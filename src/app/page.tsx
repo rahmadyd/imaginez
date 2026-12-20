@@ -81,7 +81,7 @@ export default function Home() {
           <FiligreeCorners size={34} inset="inset-1" />
           <div className="border border-brass/40 px-8 py-10 flex flex-col items-center gap-4 bg-paper-2/70 relative">
             <MarqueeStrip count={14} className="w-full mb-1" />
-            <ImagineWordmark />
+            <h1 className="home-wordmark" aria-label={copy.s0.title}><ImagineWordmark variant="home" /></h1>
             <TheatreDivider className="max-w-[260px]" />
             <p className="font-body text-sm lg:text-lg text-ink-2 max-w-[36ch] leading-relaxed">{copy.s0.subtitle}</p>
             <Button onClick={enter} className="mt-2 w-full max-w-[280px]">

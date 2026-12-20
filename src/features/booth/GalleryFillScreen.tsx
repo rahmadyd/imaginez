@@ -1,5 +1,6 @@
 "use client";
 
+import { ImagineWordmark } from "@/components/ornaments/ImagineWordmark";
 import { useRef } from "react";
 import { copy } from "@/lib/copy";
 import { Button } from "@/components/Button";
@@ -52,7 +53,7 @@ export function GalleryFillScreen({
           <div className="border border-brass/40 p-3 relative">
             <StripPreview template={template} photos={photos} />
             <div className="border-t border-dashed border-brass/50 mt-3 pt-2 flex justify-between font-body text-[10px] uppercase tracking-[0.18em] text-ink-2">
-              <span>{copy.brand}</span>
+              <ImagineWordmark />
               <span>{copy.s3g.progress(filled, total)}</span>
             </div>
           </div>

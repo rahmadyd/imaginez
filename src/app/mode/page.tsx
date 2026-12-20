@@ -1,3 +1,4 @@
+import { ImagineWordmark } from "@/components/ornaments/ImagineWordmark";
 import Link from "next/link";
 import { copy } from "@/lib/copy";
 import {
@@ -19,7 +20,7 @@ export default function ModePage() {
       <SpotlightBeams />
       <ScallopedValance className="absolute inset-x-0 top-0" />
       <section className="relative w-full max-w-2xl lg:max-w-4xl text-center flex flex-col items-center gap-4">
-        <p className="font-display text-xl text-gold">{copy.brand}</p>
+        <ImagineWordmark variant="display" />
         <h1 className="font-display text-3xl sm:text-4xl">{m.title}</h1>
         <TheatreDivider className="max-w-xs" />
         <div className="grid sm:grid-cols-2 w-full gap-4">

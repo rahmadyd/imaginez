@@ -230,3 +230,10 @@ Catatan audit dan verifikasi visual untuk setiap layar dan komponen UI sesuai at
 - Konsep: Huruf krem melengkung seperti papan sirkus vintage, dengan satu aksen wajik kecil pada titik i.
 - Lolos: swap / squint / palette / font / copy / ritme / konkret / state.
 - Chromium pada 320 x 640, 390 x 844 dan 1280 x 720. Judul satu baris, tanpa luapan horizontal atau vertikal, heading IMAGINE Z terdeteksi. Lettering SVG hanya di beranda, tanpa font eksternal tambahan atau gerak baru. Bukti lokal di test-results/wordmark-390.png dan wordmark-1280.png.
+
+## Imagine Z dan foto berikutnya - 2026-12-21
+
+- Konsep: Logo yang sama dari pintu masuk hingga printer, dengan dua pilihan berdampingan untuk foto ulang atau ganti frame.
+- Lolos: swap / squint / palette / font / copy / ritme / konkret / state.
+- Chromium 390 dan 1280 px. Periksa frames-390.png, strip-1280.png, review-390.png dan review-1280.png. SVG muncul pada plakat printer tanpa menambah cetakan ke berkas foto.
+- Dua browser dengan kamera simulasi menyelesaikan putaran kedua dari pengusul berbeda di Side by Side dan Together. Periksa satu pembuatan undangan, penolakan, pergantian jumlah foto, unduhan dan akses hasil lokal sesudah pasangan keluar. Kamera berhenti saat review. Tindakan ini menggantikan alur lama yang meminta tautan baru.

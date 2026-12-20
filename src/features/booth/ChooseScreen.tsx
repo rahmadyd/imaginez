@@ -1,5 +1,6 @@
 "use client";
 
+import { ImagineWordmark } from "@/components/ornaments/ImagineWordmark";
 import Link from "next/link";
 import { useState } from "react";
 import { copy } from "@/lib/copy";
@@ -77,9 +78,7 @@ export function ChooseScreen({
           <h1 className="font-display text-2xl sm:text-3xl text-gold font-semibold">
             {t.header}
           </h1>
-          <span className="font-display text-brass text-base sm:text-lg">
-            {copy.brand}
-          </span>
+          <ImagineWordmark />
         </header>
         <MarqueeStrip count={14} className="px-2" />
         {loadState === "ready" && (

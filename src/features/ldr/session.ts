@@ -22,6 +22,10 @@ export type View = {
   busy: boolean;
   bg: string;
   done: boolean;
+  canContinue: boolean;
+  proposal?: { key: string; template: ClientTemplate; mine: boolean };
+  restarting?: boolean;
+  retryError?: boolean;
 };
 function encode(c: HTMLCanvasElement, format = "image/webp", quality = 0.8) {
   return new Promise<Blob>((resolve, reject) =>
@@ -52,6 +56,7 @@ export function session(
     busy: true,
     bg: "real",
     done: false,
+    canContinue: false,
   };
   let other = pose(!host),
     hostFront = false,
@@ -84,6 +89,18 @@ export function session(
     wipe({ canvases: [canvas] });
   }
   function fail(lost = false) {
+    if (!closed && s.done) {
+      const wasConnected = s.connected;
+      s.connected = false;
+      s.canContinue = false;
+      s.proposal = undefined;
+      s.restarting = false;
+      if (wasConnected) {
+        stop();
+        publish();
+      }
+      return;
+    }
     if (!closed && !s.done) {
       dispose();
       error(lost);
@@ -111,12 +128,17 @@ export function session(
   async function frame() {
     if (closed || s.done || !cam || !dc) return;
     if (s.connected && Date.now() - lastFrame > 20000) return fail(true);
-    await cam.frame(
-      s.together || !!bg || s.bg === "blur",
-      s.together ? null : bg,
-      !s.together && s.bg === "blur",
-      s.together ? 1 : canvas.width / canvas.height / 2
-    );
+    try {
+      await cam.frame(
+        s.together || !!bg || s.bg === "blur",
+        s.together ? null : bg,
+        !s.together && s.bg === "blur",
+        s.together ? 1 : canvas.width / canvas.height / 2
+      );
+    } catch (error) {
+      if (closed || s.done) return;
+      throw error;
+    }
     if (closed || s.done) return;
     ownFrame = true;
     paint();
@@ -125,8 +147,11 @@ export function session(
       s.busy = false;
       publish();
     }
-    if (dc.bufferedAmount < 90000)
-      await transport!.image("frame", await encode(cam.layer));
+    if (dc.bufferedAmount < 90000) {
+      const blob = await encode(cam.layer);
+      if (closed || s.done) return;
+      await transport!.image("frame", blob);
+    }
     loop = setTimeout(() => void frame().catch(() => fail()), 70);
   }
   async function setup() {
@@ -157,7 +182,12 @@ export function session(
       s.done = true;
       cam?.wipe();
       clearTimeout(loop);
-      timer = setTimeout(stop, 15000);
+      peer?.close();
+      peer = undefined;
+      ownFrame = false;
+      wipe({ canvases: [canvas] });
+      s.canContinue = !host;
+      if (host) timer = setTimeout(() => fail(true), 15000);
     } else {
       resize();
       if (s.automatic) ready();
@@ -199,11 +229,66 @@ export function session(
     )
       tick(3);
   }
+  // An ordered channel carries only round control while the cameras are off.
+  let localOpen = false,
+    remoteOpen = false;
+  function cancelRound(notify = true) {
+    if (!s.proposal) return;
+    if (notify) transport?.send({ kind: "cancelRound", key: s.proposal.key });
+    if (localOpen) cam?.wipe();
+    localOpen = remoteOpen = false;
+    s.proposal = undefined;
+    s.restarting = false;
+    publish();
+  }
+  function startRound() {
+    if (!localOpen || !remoteOpen || !s.proposal || closed) return;
+    const next = s.proposal.template;
+    localOpen = remoteOpen = false;
+    wipe({ photos: s.photos });
+    s.photos = [];
+    s.template = next;
+    s.proposal = undefined;
+    s.done = false;
+    s.canContinue = false;
+    s.restarting = false;
+    s.ready = s.remoteReady = false;
+    partnerSlot = -1;
+    s.connected = false;
+    s.busy = true;
+    s.link = "";
+    lastFrame = Date.now();
+    resize();
+    publish();
+    void frame().catch(() => fail());
+  }
+  async function reopen() {
+    const proposal = s.proposal;
+    if (!proposal || s.restarting || !s.done || closed) return;
+    s.restarting = true;
+    publish();
+    try {
+      const replacement = await camera(() => fail());
+      if (closed || proposal !== s.proposal) {
+        replacement.wipe();
+        return;
+      }
+      cam = replacement;
+      localOpen = true;
+      transport?.send({ kind: "cameraOpen", key: proposal.key });
+      startRound();
+    } catch {
+      if (proposal !== s.proposal || closed) return;
+      s.retryError = true;
+      cancelRound();
+    }
+  }
   function message(text: string) {
     try {
       const msg = z
         .object({
           kind: z.string(),
+          key: z.string().uuid().optional(),
           slot: z.number().int().nonnegative().optional(),
           id: z.string().optional(),
           together: z.boolean().optional(),
@@ -211,6 +296,34 @@ export function session(
           n: z.number().int().min(1).max(3).optional(),
         })
         .parse(JSON.parse(text));
+      if (s.done) {
+        if (!s.connected) return;
+        if (msg.kind === "received" && host) {
+          clearTimeout(timer);
+          s.canContinue = true;
+        } else if (msg.kind === "offerRound" && msg.key && s.canContinue) {
+          const template = templates.find((t) => t.id === msg.id);
+          // The host wins simultaneous proposals, never an automatic approval.
+          if (
+            !template ||
+            (s.proposal && (host || !s.proposal.mine || s.restarting))
+          ) {
+            transport?.send({ kind: "cancelRound", key: msg.key });
+            return;
+          }
+          s.retryError = false;
+          s.proposal = { key: msg.key, template, mine: false };
+        } else if (s.proposal && msg.key === s.proposal.key) {
+          if (msg.kind === "cancelRound") cancelRound(false);
+          if (msg.kind === "acceptRound" && s.proposal?.mine) void reopen();
+          if (msg.kind === "cameraOpen" && s.restarting) {
+            remoteOpen = true;
+            startRound();
+          }
+        }
+        publish();
+        return;
+      }
       if (msg.kind === "setup" && !host && !configured) {
         const t = templates.find((t) => t.id === msg.id);
         if (!t) throw Error();
@@ -233,7 +346,7 @@ export function session(
         maybeStart();
       }
       if (msg.kind === "tick" && !host && s.ready && msg.n) s.count = msg.n;
-      if (msg.kind === "received" && host && s.done) stop();
+
       publish();
     } catch {
       fail();
@@ -340,6 +453,22 @@ export function session(
     dispose,
     background,
     ready,
+    propose(id: string) {
+      const template = templates.find((t) => t.id === id);
+      if (!template || !s.done || !s.canContinue || s.proposal || closed)
+        return;
+      const key = crypto.randomUUID();
+      s.proposal = { key, template, mine: true };
+      s.retryError = false;
+      transport?.send({ kind: "offerRound", key, id });
+      publish();
+    },
+    acceptRound() {
+      if (!s.proposal || s.proposal.mine || s.restarting || closed) return;
+      transport?.send({ kind: "acceptRound", key: s.proposal.key });
+      void reopen();
+    },
+    cancelRound: () => cancelRound(),
     automatic(value: boolean) {
       s.automatic = value;
       publish();

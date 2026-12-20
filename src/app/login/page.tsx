@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { ImagineWordmark } from "@/components/ornaments/ImagineWordmark";
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -53,7 +54,7 @@ function LoginForm() {
         <FiligreeCorners size={28} inset="inset-1" />
         <div className="border border-brass/40 p-5 flex flex-col gap-4 bg-paper-2/60">
           <div className="text-center">
-            <p className="font-body text-[10px] uppercase tracking-[0.28em] text-ink-2 mb-1">imaginez</p>
+            <ImagineWordmark variant="display" />
             <h1 className="font-display text-2xl font-semibold text-gold">Admin</h1>
           </div>
           <TheatreDivider />

@@ -459,4 +459,6 @@ body {
   color:var(--ink);
   filter:drop-shadow(var(--wordmark-shadow));
 }
-.home-wordmark svg { display:block; width:100%; }
+.wordmark {display:block;color:var(--ink);width:var(--wordmark-small);height:auto;flex-shrink:0;}
+.wordmark-home {width:100%;}
+.wordmark-display {width:var(--wordmark-display);margin-inline:auto;filter:drop-shadow(var(--wordmark-shadow));}

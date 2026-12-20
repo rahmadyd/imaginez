@@ -1,4 +1,4 @@
-import { copy } from "@/lib/copy";
+import { ImagineWordmark } from "@/components/ornaments/ImagineWordmark";
 
 export function PhotoPrinter() {
   return (
@@ -33,7 +33,7 @@ export function PhotoPrinter() {
       <use href="#printer-wing"/>
       <use href="#printer-wing" transform="translate(480) scale(-1 1)" />
       <path d="M153 68 176 42h128l23 26-23 28H176z" fill="var(--paper-2)" stroke="url(#printer-metal)" strokeWidth="3"/>
-      <text x="240" y="79" textAnchor="middle" fontFamily="var(--font-display)" fontSize="33" fill="var(--ink)">{copy.brand}</text>
+      <ImagineWordmark variant="printer" />
       <rect x="39" y="103" width="402" height="38" rx="8" fill="var(--paper)" stroke="url(#printer-metal)" strokeWidth="3"/>
       <path d="M48 131v-17h384v17" stroke="var(--printer-bronze)" strokeWidth="4"/>
       <path d="M54 120h372" stroke="var(--paper-2)" strokeWidth="7"/>

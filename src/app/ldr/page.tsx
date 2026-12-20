@@ -1,4 +1,5 @@
 "use client";
+import { ImagineWordmark } from "@/components/ornaments/ImagineWordmark";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { copy } from "@/lib/copy";
@@ -26,6 +27,9 @@ export default function LdrPage() {
   const [devices, listDevices] = useState<MediaDeviceInfo[] | null>(null);
   const [activeCamera, selectCamera] = useState<string>();
   const [deviceError, reportDeviceError] = useState(false);
+  const [choosing, choose] = useState(false);
+  const [nextId, selectNext] = useState<string | null>(null);
+  const [confirmNext, confirm] = useState(false);
   const [finished, finish] = useState(false);
   const [panel, setPanel] = useState<"pose" | "scene">("pose");
   const canvas = useRef<HTMLCanvasElement>(null),
@@ -113,7 +117,13 @@ export default function LdrPage() {
       templates,
       templates[index],
       mode,
-      set,
+      (view) => {
+        if (view.proposal || !view.done || !view.connected) {
+          choose(false);
+          confirm(false);
+        }
+        set(view);
+      },
       (lost) => {
         set(null);
         show(lost ? t.lost : t.error);
@@ -125,23 +135,110 @@ export default function LdrPage() {
     window.location.replace("/");
   }
   if (finished) return <DoneScreen onAgain={exit} />;
-  if (s?.done)
-    return (
+  const proposal = s?.proposal;
+  const next = templates.find((item) => item.id === nextId);
+  const review =
+    s?.done &&
+    (choosing && !proposal && s.connected ? (
+      <ChooseScreen
+        loadState="ready"
+        templates={templates}
+        selectedId={nextId}
+        onSelect={selectNext}
+        onBack={() => choose(false)}
+        onRetry={() => choose(false)}
+        onNext={() => {
+          choose(false);
+          confirm(true);
+        }}
+      />
+    ) : (
       <ReviewScreen
         template={s.template}
         photos={s.photos}
-        onRetakeAll={() => {
-          client.current?.dispose();
-          window.location.replace("/ldr");
-        }}
         onDone={() => {
           client.current?.dispose();
           client.current = null;
           set(null);
           finish(true);
         }}
-      />
-    );
+      >
+        {!s.connected ? (
+          <p role="status">{t.disconnected}</p>
+        ) : proposal ? (
+          <>
+            <p role="status" className="text-center text-sm">
+              {s.restarting
+                ? copy.s3.switching
+                : proposal.mine
+                  ? t.waitingNext
+                  : t.offer}
+            </p>
+            <strong className="text-center text-gold">
+              {proposal.template.name}
+            </strong>
+            {!proposal.mine && !s.restarting && (
+              <>
+                <p className="text-sm text-ink-2">{t.nextNote}</p>
+                <Button onClick={() => client.current?.acceptRound()}>
+                  {t.acceptNext}
+                </Button>
+              </>
+            )}
+            <Button
+              variant="secondary"
+              onClick={() => client.current?.cancelRound()}
+            >
+              {proposal.mine || s.restarting ? t.cancelNext : t.later}
+            </Button>
+          </>
+        ) : (
+          <>
+            {s.retryError && <p role="alert">{t.retryCamera}</p>}
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                variant="secondary"
+                disabled={!s.canContinue}
+                onClick={() => {
+                  selectNext(s.template.id);
+                  confirm(true);
+                }}
+              >
+                {copy.s4.retake}
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={!s.canContinue}
+                onClick={() => {
+                  selectNext(null);
+                  choose(true);
+                }}
+              >
+                {t.changeFrame}
+              </Button>
+            </div>
+            <Dialog
+              open={confirmNext && !!next}
+              title={nextId === s.template.id ? t.sameFrame : t.propose}
+              onClose={() => confirm(false)}
+            >
+              <div className="grid gap-3">
+                <strong>{next?.name}</strong>
+                <p className="text-sm text-ink-2">{t.nextNote}</p>
+                <Button
+                  onClick={() => {
+                    confirm(false);
+                    if (next) client.current?.propose(next.id);
+                  }}
+                >
+                  {t.propose}
+                </Button>
+              </div>
+            </Dialog>
+          </>
+        )}
+      </ReviewScreen>
+    ));
   if (!error && !s && step !== "consent")
     return (
       <>
@@ -168,374 +265,391 @@ export default function LdrPage() {
       </>
     );
   return (
-    <main
-      className={"ldr duo-stage " + (s?.connected && !s.done ? "duo-live" : "")}
-    >
-      <div className="absolute inset-0 pointer-events-none overflow-hidden -z-10">
-        <Sunburst className="opacity-50" />
-        <SpotlightBeams />
-        <GrainOverlay />
-        <ScallopedValance className="duo-curtain absolute inset-x-0 top-0" />
-      </div>
-      <header className="flex justify-between items-center">
-        <Link href="/" className="font-display text-xl text-gold">
-          {copy.brand}
-        </Link>
-        {s?.connected && !s.done && <h1>{s.together ? t.together : t.side}</h1>}
-        {s ? (
-          <button className="action action-tertiary" onClick={exit}>
-            {t.leave}
-          </button>
-        ) : (
-          <button
-            className="action action-tertiary"
-            onClick={() =>
-              invitation || error
-                ? window.location.replace("/mode")
-                : stage("frame")
-            }
-          >
-            {copy.mode.back}
-          </button>
-        )}
-      </header>
-      {error ? (
-        <div className="ldr-panel">
-          <p role="alert">{error}</p>
-          <a className="action action-secondary" href="/ldr">
-            {t.again}
-          </a>
-        </div>
-      ) : (
-        !s?.connected && (
-          <section className="ldr-panel duo-lobby relative">
-            <FiligreeCorners size={28} />
-            <div className="duo-intro">
-              <MarqueeStrip count={10} className="px-4" />
-              <p className="text-brass">
-                {invitation ? t.title : mode ? t.together : t.side}
-              </p>
-              <h1>
-                {s
-                  ? s.link
-                    ? t.awaitPartner
-                    : t.connecting
-                  : invitation
-                    ? t.joinTitle
-                    : t.prepare}
-              </h1>
-              <TheatreDivider className="w-full max-w-xs" />
-            </div>
-            {!s ? (
-              <div className="duo-instructions">
-                <strong>{t.cameraNote}</strong>
-                <p>{t.consent}</p>
-                <Button onClick={join} disabled={!templates.length}>
-                  {invitation ? t.join : t.start}
-                </Button>
-              </div>
+    <>
+      {review}
+      <div hidden={!!s?.done}>
+        <main
+          className={
+            "ldr duo-stage " + (s?.connected && !s.done ? "duo-live" : "")
+          }
+        >
+          <div className="absolute inset-0 pointer-events-none overflow-hidden -z-10">
+            <Sunburst className="opacity-50" />
+            <SpotlightBeams />
+            <GrainOverlay />
+            <ScallopedValance className="duo-curtain absolute inset-x-0 top-0" />
+          </div>
+          <header className="flex justify-between items-center">
+            <Link href="/" className="font-display text-xl text-gold">
+              <ImagineWordmark />
+            </Link>
+            {s?.connected && !s.done && (
+              <h1>{s.together ? t.together : t.side}</h1>
+            )}
+            {s ? (
+              <button className="action action-tertiary" onClick={exit}>
+                {t.leave}
+              </button>
             ) : (
-              <div className="duo-instructions">
-                <p role="status">{s.link ? t.waiting : t.connecting}</p>
-                {s.link && (
-                  <>
-                    <input
-                      aria-label={t.invite}
-                      readOnly
-                      value={s.link}
-                      onFocus={(e) => e.target.select()}
-                    />
-                    <Button
-                      onClick={() =>
-                        navigator.clipboard
-                          .writeText(s.link)
-                          .then(() => mark(true))
-                          .catch(() =>
-                            document.querySelector("input")?.select()
-                          )
-                      }
-                    >
-                      {copied ? t.copied : t.link}
+              <button
+                className="action action-tertiary"
+                onClick={() =>
+                  invitation || error
+                    ? window.location.replace("/mode")
+                    : stage("frame")
+                }
+              >
+                {copy.mode.back}
+              </button>
+            )}
+          </header>
+          {error ? (
+            <div className="ldr-panel">
+              <p role="alert">{error}</p>
+              <a className="action action-secondary" href="/ldr">
+                {t.again}
+              </a>
+            </div>
+          ) : (
+            !s?.connected && (
+              <section className="ldr-panel duo-lobby relative">
+                <FiligreeCorners size={28} />
+                <div className="duo-intro">
+                  <MarqueeStrip count={10} className="px-4" />
+                  <p className="text-brass">
+                    {invitation ? t.title : mode ? t.together : t.side}
+                  </p>
+                  <h1>
+                    {s
+                      ? s.link
+                        ? t.awaitPartner
+                        : t.connecting
+                      : invitation
+                        ? t.joinTitle
+                        : t.prepare}
+                  </h1>
+                  <TheatreDivider className="w-full max-w-xs" />
+                </div>
+                {!s ? (
+                  <div className="duo-instructions">
+                    <strong>{t.cameraNote}</strong>
+                    <p>{t.consent}</p>
+                    <Button onClick={join} disabled={!templates.length}>
+                      {invitation ? t.join : t.start}
                     </Button>
+                  </div>
+                ) : (
+                  <div className="duo-instructions">
+                    <p role="status">{s.link ? t.waiting : t.connecting}</p>
+                    {s.link && (
+                      <>
+                        <input
+                          aria-label={t.invite}
+                          readOnly
+                          value={s.link}
+                          onFocus={(e) => e.target.select()}
+                        />
+                        <Button
+                          onClick={() =>
+                            navigator.clipboard
+                              .writeText(s.link)
+                              .then(() => mark(true))
+                              .catch(() =>
+                                document.querySelector("input")?.select()
+                              )
+                          }
+                        >
+                          {copied ? t.copied : t.link}
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                )}
+              </section>
+            )
+          )}
+          <div className="duo-content" hidden={!s?.connected || s.done}>
+            <div className="duo-layout">
+              <section className="duo-view">
+                {s?.connected && (
+                  <>
+                    <div className="duo-camera">
+                      <button
+                        className="action action-compact"
+                        disabled={s.ready || s.busy}
+                        onClick={chooseCamera}
+                      >
+                        {copy.s3.chooseCamera}
+                      </button>
+                      {[false, true].map((auto) => (
+                        <button
+                          key={String(auto)}
+                          className="action action-compact"
+                          aria-pressed={s.automatic === auto}
+                          onClick={() => client.current?.automatic(auto)}
+                        >
+                          {auto ? copy.s3.auto : copy.s3.manual}
+                        </button>
+                      ))}
+                    </div>
+                    <Dialog
+                      open={devices !== null}
+                      title={copy.s3.chooseCamera}
+                      onClose={() => listDevices(null)}
+                    >
+                      <div className="grid gap-2 max-h-[var(--review-options-height)] overflow-auto">
+                        {deviceError ? (
+                          <p role="alert">{t.deviceError}</p>
+                        ) : (
+                          !devices?.length && <p>{copy.s3.noCamera}</p>
+                        )}
+                        {devices?.map((d, i) => (
+                          <button
+                            key={d.deviceId}
+                            className="action action-choice"
+                            disabled={s.busy}
+                            aria-pressed={activeCamera === d.deviceId}
+                            onClick={async () => {
+                              try {
+                                if (activeCamera !== d.deviceId)
+                                  await client.current?.switchDevice(
+                                    d.deviceId
+                                  );
+                                listDevices(null);
+                              } catch {
+                                reportDeviceError(true);
+                              }
+                            }}
+                          >
+                            {d.label || t.device(i + 1)}
+                          </button>
+                        ))}
+                      </div>
+                    </Dialog>
                   </>
                 )}
-              </div>
-            )}
-          </section>
-        )
-      )}
-      <div className="duo-content" hidden={!s?.connected || s.done}>
-        <div className="duo-layout">
-          <section className="duo-view">
-            {s?.connected && (
-              <>
-                <div className="duo-camera">
-                  <button
-                    className="action action-compact"
-                    disabled={s.ready || s.busy}
-                    onClick={chooseCamera}
-                  >
-                    {copy.s3.chooseCamera}
-                  </button>
-                  {[false, true].map((auto) => (
-                    <button
-                      key={String(auto)}
-                      className="action action-compact"
-                      aria-pressed={s.automatic === auto}
-                      onClick={() => client.current?.automatic(auto)}
+                <div className="duo-frame relative">
+                  <canvas
+                    ref={canvas}
+                    className="border border-brass"
+                    style={{ touchAction: s?.together ? "none" : "auto" }}
+                    onPointerDown={(e) => {
+                      if (!s?.together || s.count) return;
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      drag.current = {
+                        x: s.position.x - e.clientX / rect.width,
+                        y: s.position.y - e.clientY / rect.height,
+                      };
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                    }}
+                    onPointerMove={(e) => {
+                      if (!s || !drag.current || s.count) return;
+                      const r = e.currentTarget.getBoundingClientRect(),
+                        unit = (x: number) => Math.min(1, Math.max(0, x));
+                      client.current?.move({
+                        ...s.position,
+                        x: unit(e.clientX / r.width + drag.current.x),
+                        y: unit(e.clientY / r.height + drag.current.y),
+                      });
+                    }}
+                    onLostPointerCapture={() => {
+                      drag.current = null;
+                    }}
+                  />
+                  {!!s?.count && (
+                    <strong
+                      role="status"
+                      className="absolute inset-0 grid place-items-center text-7xl font-display text-gold"
                     >
-                      {auto ? copy.s3.auto : copy.s3.manual}
-                    </button>
-                  ))}
+                      {s.count}
+                    </strong>
+                  )}
                 </div>
-                <Dialog
-                  open={devices !== null}
-                  title={copy.s3.chooseCamera}
-                  onClose={() => listDevices(null)}
-                >
-                  <div className="grid gap-2 max-h-[var(--review-options-height)] overflow-auto">
-                    {deviceError ? (
-                      <p role="alert">{t.deviceError}</p>
-                    ) : (
-                      !devices?.length && <p>{copy.s3.noCamera}</p>
-                    )}
-                    {devices?.map((d, i) => (
-                      <button
-                        key={d.deviceId}
-                        className="action action-choice"
-                        disabled={s.busy}
-                        aria-pressed={activeCamera === d.deviceId}
-                        onClick={async () => {
-                          try {
-                            if (activeCamera !== d.deviceId)
-                              await client.current?.switchDevice(d.deviceId);
-                            listDevices(null);
-                          } catch {
-                            reportDeviceError(true);
-                          }
-                        }}
-                      >
-                        {d.label || t.device(i + 1)}
-                      </button>
-                    ))}
+                {s && !s.done && (
+                  <div className="duo-shutter">
+                    <p aria-live="polite" className="text-sm">
+                      {t.progress(s.photos.length + 1, s.template.slots.length)}{" "}
+                      · {s.remoteReady ? t.partnerReady : t.both}
+                      <span className="duo-hint">
+                        {s.automatic ? t.autoInfo : t.manualInfo}
+                      </span>
+                    </p>
+                    <Button
+                      disabled={s.ready || s.busy}
+                      onClick={() => client.current?.ready()}
+                    >
+                      {s.count
+                        ? t.shooting
+                        : s.busy
+                          ? copy.common.loading
+                          : s.ready
+                            ? t.other
+                            : t.ready}
+                    </Button>
                   </div>
-                </Dialog>
-              </>
-            )}
-            <div className="duo-frame relative">
-              <canvas
-                ref={canvas}
-                className="border border-brass"
-                style={{ touchAction: s?.together ? "none" : "auto" }}
-                onPointerDown={(e) => {
-                  if (!s?.together || s.count) return;
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  drag.current = {
-                    x: s.position.x - e.clientX / rect.width,
-                    y: s.position.y - e.clientY / rect.height,
-                  };
-                  e.currentTarget.setPointerCapture(e.pointerId);
-                }}
-                onPointerMove={(e) => {
-                  if (!s || !drag.current || s.count) return;
-                  const r = e.currentTarget.getBoundingClientRect(),
-                    unit = (x: number) => Math.min(1, Math.max(0, x));
-                  client.current?.move({
-                    ...s.position,
-                    x: unit(e.clientX / r.width + drag.current.x),
-                    y: unit(e.clientY / r.height + drag.current.y),
-                  });
-                }}
-                onLostPointerCapture={() => {
-                  drag.current = null;
-                }}
-              />
-              {!!s?.count && (
-                <strong
-                  role="status"
-                  className="absolute inset-0 grid place-items-center text-7xl font-display text-gold"
+                )}
+              </section>
+              {s && (
+                <fieldset
+                  className="ldr-panel duo-controls"
+                  disabled={s.busy || !!s.count}
                 >
-                  {s.count}
-                </strong>
-              )}
-            </div>
-            {s && !s.done && (
-              <div className="duo-shutter">
-                <p aria-live="polite" className="text-sm">
-                  {t.progress(s.photos.length + 1, s.template.slots.length)} ·{" "}
-                  {s.remoteReady ? t.partnerReady : t.both}
-                  <span className="duo-hint">
-                    {s.automatic ? t.autoInfo : t.manualInfo}
-                  </span>
-                </p>
-                <Button
-                  disabled={s.ready || s.busy}
-                  onClick={() => client.current?.ready()}
-                >
-                  {s.count
-                    ? t.shooting
-                    : s.busy
-                      ? copy.common.loading
-                      : s.ready
-                        ? t.other
-                        : t.ready}
-                </Button>
-              </div>
-            )}
-          </section>
-          {s && (
-            <fieldset
-              className="ldr-panel duo-controls"
-              disabled={s.busy || !!s.count}
-            >
-              {s.together && (
-                <>
-                  <div className="grid grid-cols-2 gap-2">
-                    {(["pose", "scene"] as const).map((key) => (
-                      <Button
-                        key={key}
-                        variant={panel === key ? "primary" : "secondary"}
-                        aria-pressed={panel === key}
-                        onClick={() => setPanel(key)}
-                      >
-                        {copy.mode[key]}
-                      </Button>
-                    ))}
-                  </div>
-                  <div hidden={panel !== "pose"}>
+                  {s.together && (
+                    <>
+                      <div className="grid grid-cols-2 gap-2">
+                        {(["pose", "scene"] as const).map((key) => (
+                          <Button
+                            key={key}
+                            variant={panel === key ? "primary" : "secondary"}
+                            aria-pressed={panel === key}
+                            onClick={() => setPanel(key)}
+                          >
+                            {copy.mode[key]}
+                          </Button>
+                        ))}
+                      </div>
+                      <div hidden={panel !== "pose"}>
+                        <div className="duo-tools">
+                          <p className="text-ink-2 text-xs">{copy.mode.drag}</p>
+                          {(["x", "y", "size"] as const).map((k) => (
+                            <label key={k}>
+                              {t[k]}{" "}
+                              <output>
+                                {Math.round(s.position[k] * 100)}%
+                              </output>
+                              <input
+                                type="range"
+                                min={k === "size" ? 0.4 : 0}
+                                max={k === "size" ? 2 : 1}
+                                step=".01"
+                                value={s.position[k]}
+                                onChange={(e) =>
+                                  client.current?.move({
+                                    ...s.position,
+                                    [k]: +e.target.value,
+                                  })
+                                }
+                              />
+                            </label>
+                          ))}
+                          <button
+                            className="action action-secondary action-compact"
+                            onClick={() => client.current?.front()}
+                          >
+                            {t.front}
+                          </button>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                  <div hidden={s.together && panel !== "scene"}>
                     <div className="duo-tools">
-                      <p className="text-ink-2 text-xs">{copy.mode.drag}</p>
-                      {(["x", "y", "size"] as const).map((k) => (
-                        <label key={k}>
-                          {t[k]}{" "}
-                          <output>{Math.round(s.position[k] * 100)}%</output>
-                          <input
-                            type="range"
-                            min={k === "size" ? 0.4 : 0}
-                            max={k === "size" ? 2 : 1}
-                            step=".01"
-                            value={s.position[k]}
-                            onChange={(e) =>
-                              client.current?.move({
-                                ...s.position,
-                                [k]: +e.target.value,
-                              })
-                            }
-                          />
-                        </label>
-                      ))}
-                      <button
-                        className="action action-secondary action-compact"
-                        onClick={() => client.current?.front()}
-                      >
-                        {t.front}
-                      </button>
+                      <label>
+                        {s.together ? t.shared : t.bg}
+                        <select
+                          value={s.bg.startsWith("#") ? "solid" : s.bg}
+                          onChange={(e) =>
+                            client.current?.background(
+                              e.target.value === "solid"
+                                ? getComputedStyle(document.documentElement)
+                                    .getPropertyValue("--booth-red")
+                                    .trim()
+                                : e.target.value
+                            )
+                          }
+                        >
+                          {!s.together && (
+                            <>
+                              <option value="real">{t.real}</option>
+                              <option value="blur">{t.blur}</option>
+                            </>
+                          )}
+                          {(
+                            [
+                              "studio",
+                              "curtain",
+                              "sunset",
+                              "city",
+                              "retro",
+                              "solid",
+                            ] as const
+                          ).map((k) => (
+                            <option key={k} value={k}>
+                              {t[k]}
+                            </option>
+                          ))}
+                          {images.map((id) => (
+                            <option value={id} key={id}>
+                              {id.slice(37, -4)}
+                            </option>
+                          ))}
+                          {s.bg === "shared" && (
+                            <option value="shared">{t.shared}</option>
+                          )}
+                          {s.bg === "custom" && (
+                            <option value="custom">{t.custom}</option>
+                          )}
+                        </select>
+                      </label>
+                      {s.bg.startsWith("#") && (
+                        <input
+                          type="color"
+                          aria-label={t.solid}
+                          value={s.bg}
+                          onChange={(e) =>
+                            client.current?.background(e.target.value)
+                          }
+                        />
+                      )}
+                      <label className="duo-upload action action-secondary action-compact">
+                        <svg
+                          aria-hidden
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                        >
+                          <path d="M3 17v4h18v-4M12 16V3m-6 6 6-6 6 6" />
+                        </svg>
+                        {copy.mode.upload}
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) void client.current?.background("custom", f);
+                            e.target.value = "";
+                          }}
+                        />
+                      </label>
+                      <small>{t.local}</small>
+                      {s.invalidBackground && (
+                        <p role="alert">{t.invalidBackground}</p>
+                      )}
+                      {!s.together && s.bg !== "real" && s.bg !== "blur" && (
+                        <button
+                          className="action action-tertiary"
+                          onClick={() =>
+                            client.current?.background(
+                              "shared",
+                              undefined,
+                              true
+                            )
+                          }
+                        >
+                          {t.shareBg}
+                        </button>
+                      )}
                     </div>
                   </div>
-                </>
+                </fieldset>
               )}
-              <div hidden={s.together && panel !== "scene"}>
-                <div className="duo-tools">
-                  <label>
-                    {s.together ? t.shared : t.bg}
-                    <select
-                      value={s.bg.startsWith("#") ? "solid" : s.bg}
-                      onChange={(e) =>
-                        client.current?.background(
-                          e.target.value === "solid"
-                            ? getComputedStyle(document.documentElement)
-                                .getPropertyValue("--booth-red")
-                                .trim()
-                            : e.target.value
-                        )
-                      }
-                    >
-                      {!s.together && (
-                        <>
-                          <option value="real">{t.real}</option>
-                          <option value="blur">{t.blur}</option>
-                        </>
-                      )}
-                      {(
-                        [
-                          "studio",
-                          "curtain",
-                          "sunset",
-                          "city",
-                          "retro",
-                          "solid",
-                        ] as const
-                      ).map((k) => (
-                        <option key={k} value={k}>
-                          {t[k]}
-                        </option>
-                      ))}
-                      {images.map((id) => (
-                        <option value={id} key={id}>
-                          {id.slice(37, -4)}
-                        </option>
-                      ))}
-                      {s.bg === "shared" && (
-                        <option value="shared">{t.shared}</option>
-                      )}
-                      {s.bg === "custom" && (
-                        <option value="custom">{t.custom}</option>
-                      )}
-                    </select>
-                  </label>
-                  {s.bg.startsWith("#") && (
-                    <input
-                      type="color"
-                      aria-label={t.solid}
-                      value={s.bg}
-                      onChange={(e) =>
-                        client.current?.background(e.target.value)
-                      }
-                    />
-                  )}
-                  <label className="duo-upload action action-secondary action-compact">
-                    <svg
-                      aria-hidden
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    >
-                      <path d="M3 17v4h18v-4M12 16V3m-6 6 6-6 6 6" />
-                    </svg>
-                    {copy.mode.upload}
-                    <input
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) void client.current?.background("custom", f);
-                        e.target.value = "";
-                      }}
-                    />
-                  </label>
-                  <small>{t.local}</small>
-                  {s.invalidBackground && (
-                    <p role="alert">{t.invalidBackground}</p>
-                  )}
-                  {!s.together && s.bg !== "real" && s.bg !== "blur" && (
-                    <button
-                      className="action action-tertiary"
-                      onClick={() =>
-                        client.current?.background("shared", undefined, true)
-                      }
-                    >
-                      {t.shareBg}
-                    </button>
-                  )}
-                </div>
-              </div>
-            </fieldset>
-          )}
-        </div>
+            </div>
+          </div>
+        </main>
       </div>
-    </main>
+    </>
   );
 }

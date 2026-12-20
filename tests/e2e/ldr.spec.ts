@@ -27,6 +27,7 @@ for (const [mode, settings] of [
     const uploads: string[] = [];
     const b = await browser.newPage({ viewport: { width: 390, height: 844 } });
     try {
+      let invites = 0;
       for (const p of [page, b]) {
         p.on("request", (req) => {
           if (req.method() === "GET" || req.method() === "HEAD") return;
@@ -42,6 +43,7 @@ for (const [mode, settings] of [
             body.length < 36000
           ) {
             const msg = req.postDataJSON();
+            if (msg.action === "create") invites++;
             if (
               Object.keys(msg).every((key) =>
                 ["id", "key", "invite", "action", "sdp"].includes(key)
@@ -75,11 +77,17 @@ for (const [mode, settings] of [
                     { ...seed.slots[1], w: Math.round(seed.slots[1].h * 0.75) },
                   ],
                 },
+                {
+                  ...seed,
+                  id: "next",
+                  name: "Foto baru",
+                  slots: [seed.slots[0]],
+                },
               ],
             },
           })
         );
-        await p.route("**/api/templates/strip-1x6/overlay", (route) =>
+        await p.route("**/api/templates/*/overlay", (route) =>
           route.fulfill({
             path: "public/seed/strip-1x6.png",
             contentType: "image/png",
@@ -182,11 +190,46 @@ for (const [mode, settings] of [
         ]);
         downloads.push(await readFile(await download.path()));
         expect(download.suggestedFilename()).toBe("photobooth-strip-1x6.png");
-        await p.getByRole("button", { name: "Foto ulang" }).click();
+        await expect(p.locator(".photo-printer svg")).toBeVisible();
         await expect(
-          p.getByRole("button", { name: "Buat sesi baru" })
+          p.getByRole("button", { name: "Ganti frame" })
+        ).toBeEnabled();
+      }
+      if (settings === "both" || settings === "guest") {
+        const [starter, partner] = settings === "both" ? [page, b] : [b, page];
+        await starter.getByRole("button", { name: "Foto ulang" }).click();
+        await starter.getByRole("button", { name: "Ajak foto lagi" }).click();
+        await partner.getByRole("button", { name: "Nanti saja" }).click();
+        await starter.getByRole("button", { name: "Ganti frame" }).click();
+        await starter.getByRole("button", { name: "Foto baru" }).click();
+        await starter.getByRole("button", { name: "Gunakan frame" }).click();
+        await starter.getByRole("button", { name: "Ajak foto lagi" }).click();
+        await expect(
+          partner.getByText("Foto baru", { exact: true })
         ).toBeVisible();
-        await p.getByRole("button", { name: "Tutup" }).click();
+        await partner.getByRole("button", { name: "Setuju & lanjut" }).click();
+        for (const p of [starter, partner]) {
+          await expect(p.getByText(/Foto 1 dari 1/)).toBeVisible({
+            timeout: 15000,
+          });
+          await p.getByRole("button", { name: "Siap foto" }).click();
+        }
+        for (const p of [page, b]) {
+          await expect(
+            p.getByRole("button", { name: "Unduh foto", exact: true })
+          ).toBeEnabled({ timeout: 15000 });
+        }
+        expect(invites).toBe(1);
+      }
+      for (const p of [page, b]) {
+        if (p === b) {
+          await expect(p.getByText(/Pasangan sudah keluar/)).toBeVisible({
+            timeout: 10000,
+          });
+          await expect(
+            p.getByRole("button", { name: "Unduh foto", exact: true })
+          ).toBeEnabled();
+        }
         await p.getByRole("button", { name: "Selesai & hapus" }).click();
         await expect(
           p.getByRole("heading", { name: "Foto selesai!" })
@@ -206,7 +249,7 @@ test("Masuk membuka pilihan mode", async ({ page }) => {
   await page.route("**/api/templates", (route) =>
     route.fulfill({ json: { templates: [seed] } })
   );
-  await page.route("**/api/templates/strip-1x6/overlay", (route) =>
+  await page.route("**/api/templates/*/overlay", (route) =>
     route.fulfill({
       path: "public/seed/strip-1x6.png",
       contentType: "image/png",

@@ -121,6 +121,8 @@
 }
 
 :root {
+  --wordmark-small: clamp(4.25rem, 20vw, 7rem);
+  --wordmark-display: clamp(8rem, 25vw, 11rem);
   --wordmark-width: 27rem;
   --wordmark-shadow: 0 calc(3 * var(--line)) var(--booth-red);
 }

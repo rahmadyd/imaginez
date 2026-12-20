@@ -1,4 +1,5 @@
 "use client";
+import { ImagineWordmark } from "@/components/ornaments/ImagineWordmark";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -32,7 +33,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <div className="admin-shell">
       <aside className="admin-rail">
         <div className="admin-brand">
-          <Link href="/admin">{copy.brand}</Link>
+          <Link href="/admin"><ImagineWordmark /></Link>
           <span>{t.studio}</span>
         </div>
         <nav aria-label={t.nav}>

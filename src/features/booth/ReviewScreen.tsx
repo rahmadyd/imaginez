@@ -12,8 +12,8 @@ import { trackEvent } from "@/lib/track-client";
 import { PhotoPrinter } from "./PhotoPrinter";
 import { StripPreview } from "@/features/booth/StripPreview";
 
-export function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRetakeAll, onDone }: {
-  template: ClientTemplate; photos: ImageBitmap[]; sessionCode?: string; onRetakeSlot?: (s: number) => void; onRetakeAll: () => void; onDone: () => void;
+export function ReviewScreen({ template, photos, sessionCode, children, onRetakeSlot, onRetakeAll, onDone }: {
+  template: ClientTemplate; photos: ImageBitmap[]; sessionCode?: string; children?: React.ReactNode; onRetakeSlot?: (s: number) => void; onRetakeAll?: () => void; onDone: () => void;
 }) {
   const [retakeOpen, setRetakeOpen] = useState(false);
   const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null);
@@ -114,13 +114,13 @@ export function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRe
         </div>
         <p className="text-center font-body text-xs text-ink-2">{copy.s4.qrConsent}</p>
         <Button variant="secondary" onClick={()=>setPrinting(true)} disabled={printing || !canvasEl} className="w-full">{copy.s4.print}</Button>
-        <Button variant="secondary" onClick={() => setRetakeOpen(true)} className="w-full">{copy.s4.retake}</Button>
+        {children ?? <Button variant="secondary" onClick={() => setRetakeOpen(true)} className="w-full">{copy.s4.retake}</Button>}
         <button onClick={onDone} className="action action-tertiary">{copy.s4.done}</button>
         </div>
       </div>
       <Dialog open={retakeOpen} title={copy.s4.retake} onClose={() => setRetakeOpen(false)}>
         <div className="flex flex-col gap-3 max-h-[var(--review-options-height)] overflow-auto">
-          {onRetakeSlot ? (
+          {onRetakeSlot && (
             <div className="grid grid-cols-2 gap-2">
               {photos.map((_, i) => (
                 <Button key={i} variant="secondary" onClick={() => onRetakeSlot(i)}>
@@ -128,8 +128,8 @@ export function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRe
                 </Button>
               ))}
             </div>
-          ) : <p className="font-body text-sm">{copy.ldr.restartNote}</p>}
-          <Button onClick={onRetakeAll}>{onRetakeSlot ? copy.s4.retakeAll : copy.ldr.again}</Button>
+          )}
+          <Button onClick={onRetakeAll}>{copy.s4.retakeAll}</Button>
         </div>
       </Dialog>
       <Dialog open={qrOpen} title={copy.s4.qrTitle} onClose={() => setQrOpen(false)}>
