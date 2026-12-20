@@ -30,7 +30,7 @@ export function Dialog({
         <div className="border border-brass/50 p-4 relative">
           <div className="flex items-center justify-between mb-3 border-b border-brass/40 pb-2">
             <h2 className="font-display text-xl font-semibold tracking-wide text-gold">{title}</h2>
-            <button onClick={onClose} className="font-body text-xs uppercase tracking-[0.14em] border border-brass px-2 py-1 text-ink-2 hover:text-ink" aria-label={copy.common.close}>{copy.common.close}</button>
+            <button onClick={onClose} className="action action-secondary action-compact" aria-label={copy.common.close}>{copy.common.close}</button>
           </div>
           {children}
         </div>

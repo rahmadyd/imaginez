@@ -207,7 +207,7 @@ export function CaptureScreen({ template, photos, activeSlot, camera, onCapture,
                 if (cameraMode === "desktop") { await camera.refreshDevices(); setPickerOpen(true); }
                 else { await camera.switchFacing(); }
               }}
-              className="self-start border border-brass px-3 py-2 font-body text-[11px] uppercase tracking-[0.14em] min-h-[48px] text-ink"
+              className="action action-secondary self-start"
             >{inUseAction}</button>
           )}
         </div>
@@ -246,30 +246,30 @@ export function CaptureScreen({ template, photos, activeSlot, camera, onCapture,
 
       <div className="relative z-10 py-4 flex flex-col lg:flex-row lg:justify-center lg:gap-8 items-center gap-3 border-t border-brass/20 px-[calc(10%+0.5rem)] sm:px-[88px]" style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}>
         <div className="flex gap-2 flex-wrap justify-center">
-          <button onClick={() => setAuto(true)} className={`px-3 py-2 border font-body text-[11px] uppercase tracking-[0.14em] min-h-[40px] ${auto ? "bg-booth-red text-ink border-gold" : "border-brass/50 text-ink-2"}`}>{copy.s3.auto}</button>
-          <button onClick={() => setAuto(false)} className={`px-3 py-2 border font-body text-[11px] uppercase tracking-[0.14em] min-h-[40px] ${!auto ? "bg-booth-red text-ink border-gold" : "border-brass/50 text-ink-2"}`}>{copy.s3.manual}</button>
-          <button onClick={() => { setMuted(m => !m); if (!muted) { try { audioRef.current?.suspend(); } catch { /* ignore */ } } else { ensureAudio(); } }} aria-pressed={muted} aria-label={muted ? copy.s3.soundOff : copy.s3.soundOn} className={`px-3 py-2 border font-body text-[11px] uppercase tracking-[0.14em] min-h-[40px] ${muted ? "border-brass/50 text-ink-2" : "border-gold/60 text-gold"}`}>{muted ? copy.s3.soundOff : copy.s3.soundOn}</button>
+          <button onClick={() => setAuto(true)} aria-pressed={auto} className="action action-compact">{copy.s3.auto}</button>
+          <button onClick={() => setAuto(false)} aria-pressed={!auto} className="action action-compact">{copy.s3.manual}</button>
+          <button onClick={() => { setMuted(m => !m); if (!muted) { try { audioRef.current?.suspend(); } catch { /* ignore */ } } else { ensureAudio(); } }} aria-pressed={muted} aria-label={muted ? copy.s3.soundOff : copy.s3.soundOn} className="action action-compact">{muted ? copy.s3.soundOff : copy.s3.soundOn}</button>
           {showPickerBtn && (
-            <button onClick={async () => { await camera.refreshDevices(); setPickerOpen(true); }} disabled={!canSwitch} className="px-3 py-2 border border-brass/50 text-ink-2 font-body text-[11px] uppercase tracking-[0.14em] min-h-[48px] disabled:opacity-40">{copy.s3.chooseCamera}</button>
+            <button onClick={async () => { await camera.refreshDevices(); setPickerOpen(true); }} disabled={!canSwitch} className="action action-secondary action-compact">{copy.s3.chooseCamera}</button>
           )}
         </div>
         <div className="flex items-center gap-5">
           {showFlip && (
             <button onClick={() => void camera.switchFacing()} disabled={!canSwitch} aria-label={copy.s3.flipCamera}
-              className="w-12 h-12 border border-brass bg-paper-2 flex items-center justify-center text-gold disabled:opacity-40">
+              className="action action-icon w-12">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square"><path d="M7 7h10v4"/><path d="M17 17H7v-4"/><path d="M17 7l3 3-3 3"/><path d="M7 17l-3-3 3-3"/></svg>
             </button>
           )}
           <button onClick={onShutter} disabled={busy || cameraStatus !== "active"} aria-label={copy.s3.shutter}
-            className="w-20 h-20 rounded-full border border-gold bg-paper-2 flex items-center justify-center disabled:opacity-50 p-1">
+            className="camera-shutter w-20 h-20 rounded-full border border-gold bg-paper-2 flex items-center justify-center disabled:opacity-50 p-1">
             <span className="w-full h-full rounded-full bg-booth-red border border-brass block" />
           </button>
           {showFlip && <div className="w-12 h-12" aria-hidden />}
         </div>
         <p className="font-body text-[10px] uppercase tracking-[0.2em] text-ink-2">{cameraMode === "mobile" ? (cameraFacing === "user" ? copy.s3.frontCamera : copy.s3.backCamera) : copy.s3.ready}</p>
         <div className="flex gap-5 items-center">
-          <button onClick={() => fileRef.current?.click()} disabled={busy} className="font-body text-[11px] uppercase tracking-[0.14em] underline underline-offset-4 text-ink-2 disabled:opacity-50 min-h-[44px]">{copy.s3.gallery}</button>
-          <button onClick={onCancel} className="font-body text-[11px] uppercase tracking-[0.14em] underline underline-offset-4 text-ink-2 min-h-[44px]">{copy.s3.cancel}</button>
+          <button onClick={() => fileRef.current?.click()} disabled={busy} className="action action-tertiary">{copy.s3.gallery}</button>
+          <button onClick={onCancel} className="action action-tertiary">{copy.s3.cancel}</button>
         </div>
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPickFile} />
       </div>
@@ -288,7 +288,7 @@ export function CaptureScreen({ template, photos, activeSlot, camera, onCapture,
               const active = d.deviceId === cameraActiveDeviceId;
               return (
                 <button key={d.deviceId || i} onClick={async () => { await camera.selectDevice(d.deviceId); setPickerOpen(false); }}
-                  className={`text-left border px-3 py-3 font-body text-xs min-h-[48px] ${active ? "border-gold bg-paper text-ink" : "border-brass/40 bg-paper-2 text-ink-2"}`}>
+                  aria-pressed={active} className="action action-choice">
                   {deviceLabel(d, i)}{active ? " (active)" : ""}
                 </button>
               );

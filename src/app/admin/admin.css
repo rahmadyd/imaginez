@@ -123,7 +123,7 @@
 .admin-ranking > span {
   color: var(--ink-2);
 }
-.admin-scroll a,
+.admin-scroll a:not(.action),
 .admin-scroll button:not([class]) {
   color: var(--gold);
   text-decoration: underline;
@@ -252,18 +252,6 @@
   border: var(--line) solid var(--admin-line);
   padding: calc(2 * var(--spacing)) var(--admin-gap);
   color: var(--ink);
-}
-.admin-upload {
-  padding-inline: var(--admin-gap);
-  background: var(--booth-red);
-  color: var(--ink);
-  border: var(--line) solid var(--brass);
-  display: flex;
-  align-items: center;
-  min-height: var(--admin-target);
-}
-.admin-upload:focus-within {
-  outline: var(--line) solid var(--gold);
 }
 .admin-row {
   display: grid;
@@ -464,9 +452,7 @@ form.admin-bg {
     padding-inline: calc(2 * var(--spacing));
     font-size: var(--text-xs);
   }
-  .admin-pages button {
-    letter-spacing: normal;
-  }
+
 }
 @media (max-width: 34rem) {
   .admin-tools span {

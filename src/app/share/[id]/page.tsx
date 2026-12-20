@@ -22,10 +22,10 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
         ) : (
           <>
             <p className="font-body text-sm text-ink-2">Unduh fotomu. Tautan berlaku sampai {expiresLabel} (5 menit sejak dibuat).</p>
-            <a href={`/api/share/${id}`} className="inline-flex items-center justify-center min-h-[44px] px-5 font-body font-semibold text-sm uppercase tracking-[0.14em] border border-gold bg-booth-red text-ink hover:bg-curtain transition-colors">Unduh foto</a>
+            <a href={`/api/share/${id}`} className="action action-primary">Unduh foto</a>
           </>
         )}
-        <Link href="/" className="font-body text-xs uppercase tracking-[0.14em] text-ink-2 underline underline-offset-4 hover:text-ink">Kembali ke imaginez</Link>
+        <Link href="/" className="action action-tertiary">Kembali ke imaginez</Link>
       </div>
     </main>
   );

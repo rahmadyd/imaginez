@@ -5,7 +5,7 @@ export default function PrivasiPage() {
   return (
     <main className="min-h-[100dvh] bg-paper text-ink p-6 flex justify-center">
       <article className="w-full max-w-[560px] flex flex-col gap-4">
-        <Link href="/" className="font-mono text-sm underline underline-offset-4">Kembali</Link>
+        <Link href="/" className="action action-tertiary">Kembali</Link>
         <h1 className="font-display text-3xl font-bold">{copy.privasi.title}</h1>
         <div className="border-2 border-ink bg-paper-2 p-4 shadow-[4px_4px_0_var(--ink)] font-body leading-relaxed flex flex-col gap-3">
           <p>{copy.privasi.body}</p>

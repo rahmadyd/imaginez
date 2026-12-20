@@ -159,19 +159,19 @@ export function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRe
         </div>
         <div className="grid grid-cols-3 gap-2">
           {photos.map((_, i) => (
-            <button key={i} onClick={() => onRetakeSlot(i)} className="border border-brass/50 bg-paper-2 py-2 font-body text-[11px] uppercase tracking-[0.12em] text-ink-2 hover:text-ink hover:border-brass">{copy.s4.retakeOne} {i + 1}</button>
+            <button key={i} onClick={() => onRetakeSlot(i)} className="action action-secondary action-compact flex-1">{copy.s4.retakeOne} {i + 1}</button>
           ))}
         </div>
         <Button disabled={!canvasEl} onClick={() => doDownload("png")} className="w-full">{copy.s4.download}</Button>
-        <div className="flex gap-4 justify-center flex-wrap font-body text-xs uppercase tracking-[0.14em] text-ink-2">
-          <button onClick={() => doDownload("jpeg")} className="underline underline-offset-4 hover:text-ink">{copy.s4.jpg}</button>
-          {canShare && <button onClick={doShare} className="underline underline-offset-4 hover:text-ink">{copy.s4.share}</button>}
-          <button onClick={doQrShare} disabled={qrBusy || !canvasEl} className="underline underline-offset-4 hover:text-ink disabled:opacity-50">{copy.s4.qrShare}</button>
+        <div className="flex gap-2 justify-center flex-wrap">
+          <button onClick={() => doDownload("jpeg")} className="action action-secondary action-compact flex-1">{copy.s4.jpg}</button>
+          {canShare && <button onClick={doShare} className="action action-secondary action-compact flex-1">{copy.s4.share}</button>}
+          <button onClick={doQrShare} disabled={qrBusy || !canvasEl} className="action action-secondary action-compact flex-1">{copy.s4.qrShare}</button>
         </div>
         <p className="text-center font-body text-xs text-ink-2">{copy.s4.qrConsent}</p>
         <Button variant="secondary" onClick={doPrint} disabled={printing || !canvasEl} className="w-full">{copy.s4.print}</Button>
         <Button variant="secondary" onClick={onRetakeAll} className="w-full">{copy.s4.retakeAll}</Button>
-        <button onClick={onDone} className="font-body text-xs uppercase tracking-[0.16em] underline underline-offset-4 py-2 text-ink-2 hover:text-ink">{copy.s4.done}</button>
+        <button onClick={onDone} className="action action-tertiary">{copy.s4.done}</button>
       </div>
       <Dialog open={qrOpen} title={copy.s4.qrTitle} onClose={() => setQrOpen(false)}>
         <div className="flex flex-col gap-3 items-center text-center">
@@ -183,7 +183,7 @@ export function ReviewScreen({ template, photos, sessionCode, onRetakeSlot, onRe
               <img src={qrDataUrl} alt={copy.s4.qrTitle} className="w-[220px] h-[220px] border border-brass/40 bg-paper" width={220} height={220} decoding="async" />
               <p className="font-body text-xs text-ink-2">{copy.s4.qrNote}</p>
               {qrExpiresAt && <p className="font-mono text-[11px] text-ink-2">Berlaku sampai {new Date(new Date(qrExpiresAt).getTime() + 7 * 60 * 60 * 1000).toUTCString().slice(17, 22)} WIB</p>}
-              {qrUrl && <a href={qrUrl} target="_blank" rel="noreferrer" className="font-body text-xs uppercase tracking-[0.14em] underline underline-offset-4 text-gold hover:text-ink">{copy.s4.qrOpenLink}</a>}
+              {qrUrl && <a href={qrUrl} target="_blank" rel="noreferrer" className="action action-tertiary">{copy.s4.qrOpenLink}</a>}
             </>
           )}
         </div>

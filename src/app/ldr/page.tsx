@@ -129,9 +129,9 @@ export default function LdrPage() {
         </Link>
         {s?.connected && !s.done && <h1>{s.together ? t.together : t.side}</h1>}
         {s ? (
-          <button onClick={exit}>{t.leave}</button>
+          <button className="action action-tertiary" onClick={exit}>{t.leave}</button>
         ) : (
-          <Link href="/mode">{copy.mode.back}</Link>
+          <Link className="action action-tertiary" href="/mode">{copy.mode.back}</Link>
         )}
       </header>
       {!s?.connected && (
@@ -143,7 +143,7 @@ export default function LdrPage() {
       {error ? (
         <div className="ldr-panel">
           <p role="alert">{error}</p>
-          <a href="/ldr">{t.again}</a>
+          <a className="action action-secondary" href="/ldr">{t.again}</a>
         </div>
       ) : (
         !s && (
@@ -167,7 +167,7 @@ export default function LdrPage() {
                 <p>{mode ? t.hint : t.sideHint}</p>
                 <button
                   type="button"
-                  className="flex items-center justify-between gap-3 min-h-12 text-left border border-brass py-2 px-3 bg-paper"
+                  className="action action-choice"
                   disabled={!templates[index]}
                   onClick={() => setDraft(templates[index].id)}
                 >
@@ -319,7 +319,7 @@ export default function LdrPage() {
                           />
                         </label>
                       ))}
-                      <button onClick={() => client.current?.front()}>
+                      <button className="action action-secondary action-compact" onClick={() => client.current?.front()}>
                         {t.front}
                       </button>
                     </div>
@@ -385,7 +385,7 @@ export default function LdrPage() {
                       }
                     />
                   )}
-                  <label className="duo-upload">
+                  <label className="duo-upload action action-secondary action-compact">
                     <svg
                       aria-hidden
                       width="18"
@@ -414,6 +414,7 @@ export default function LdrPage() {
                   )}
                   {!s.together && s.bg !== "real" && s.bg !== "blur" && (
                     <button
+                      className="action action-tertiary"
                       onClick={() =>
                         client.current?.background("shared", undefined, true)
                       }

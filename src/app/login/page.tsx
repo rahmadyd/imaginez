@@ -79,7 +79,7 @@ function LoginForm() {
           </label>
           {error && <p className="text-gold font-mono text-sm border border-brass/50 bg-paper px-2 py-1">{error}</p>}
           <Button type="submit" disabled={loading || !email || !password}>{loading ? "Memproses..." : "Masuk"}</Button>
-          <Link href="/" className="text-center font-body text-xs uppercase tracking-[0.14em] text-ink-2 underline underline-offset-4 hover:text-ink">Kembali ke beranda</Link>
+          <Link href="/" className="action action-tertiary">Kembali ke beranda</Link>
         </div>
       </form>
     </main>

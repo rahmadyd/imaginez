@@ -232,3 +232,7 @@ Catatan historis untuk T4.1–T4.2. D1 dan R2 telah diganti Supabase Postgres da
 ## Navigasi admin
 
 - [x] Pisahkan lima menu admin dengan navigasi tetap. Ringkas daftar frame dengan pencarian, filter status, halaman dan urutan lintas halaman. Bukti di tests/unit/admin-navigation.test.ts dan REVIEW-NOTES.md.
+
+## Tombol lintas layar
+
+- [x] Selaraskan hierarki, ukuran, interaksi dan fokus tombol bilik, LDR, unduhan dan admin. Bukti di tests/e2e/frame-picker.spec.ts dan REVIEW-NOTES.md.

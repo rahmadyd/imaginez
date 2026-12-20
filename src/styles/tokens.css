@@ -99,3 +99,11 @@
  --admin-switch: 1.875rem;
  --admin-thumb: 3rem;
 }
+
+:root {
+  --action-height: 3rem;
+  --action-compact: 2.75rem;
+  --action-tracking: .1em;
+  --action-focus: calc(2 * var(--line));
+  --action-muted: .65;
+}

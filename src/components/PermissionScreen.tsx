@@ -59,7 +59,7 @@ export function PermissionScreen({ onAllow, onGalleryFiles, error, onRetry, hint
             )}
             <button
               onClick={() => fileRef.current?.click()}
-              className="font-body text-xs uppercase tracking-[0.16em] underline underline-offset-4 py-2 text-ink-2 hover:text-ink"
+              className="action action-tertiary"
             >
               {copy.s2.gallery}
             </button>

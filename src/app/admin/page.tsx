@@ -212,7 +212,7 @@ export default function AdminPage() {
       <header className="admin-heading">
         <h1>{t[view]}</h1>
         {view === "frames" ? (
-          <label className="admin-upload">
+          <label className="action action-primary admin-upload">
             {uploading ? t.uploading : t.upload}
             <input
               className="sr-only"
@@ -245,7 +245,7 @@ export default function AdminPage() {
       <div key={view} className="admin-scroll">
         {error && (
           <p role="alert">
-            {error} <button onClick={reload}>{t.retry}</button>
+            {error} <button className="action action-tertiary" onClick={reload}>{t.retry}</button>
           </p>
         )}
         {view !== "frames" && analyticsLoading && (
@@ -483,8 +483,8 @@ export default function AdminPage() {
                       {active ? t.active : t.hidden}
                     </button>
                     <div className="flex items-center gap-3">
-                      <Link href={"/admin/templates/" + item.id}>{t.edit}</Link>
-                      <button disabled={busy} onClick={() => remove(item)}>
+                      <Link className="action action-tertiary" href={"/admin/templates/" + item.id}>{t.edit}</Link>
+                      <button className="action action-tertiary" disabled={busy} onClick={() => remove(item)}>
                         {t.remove}
                       </button>
                     </div>

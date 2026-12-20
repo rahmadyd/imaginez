@@ -42,7 +42,7 @@ export function GalleryFillScreen({ template, photos, busy, error, onAddFiles, o
         {error && <p className="font-mono text-xs text-gold text-center">{error}</p>}
         <Button onClick={() => fileRef.current?.click()} disabled={busy || filled >= total} className="w-full">{copy.s3g.add}</Button>
         <Button variant="secondary" onClick={onUseCamera} disabled={busy} className="w-full">{copy.s3g.useCamera}</Button>
-        <button onClick={onCancel} disabled={busy} className="font-body text-xs uppercase tracking-[0.16em] underline underline-offset-4 py-2 text-ink-2 hover:text-ink disabled:opacity-50">{copy.s3g.cancel}</button>
+        <button onClick={onCancel} disabled={busy} className="action action-tertiary">{copy.s3g.cancel}</button>
         <input
           ref={fileRef}
           type="file"

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import { copy } from "@/lib/copy";
 import { Button } from "@/components/Button";
 import type { Slot, AdminTemplate, PhotoPosition } from "@/features/templates/schema";
 import { detectSlotsFromImage } from "@/features/admin/auto-detect";
@@ -202,13 +203,13 @@ export default function TemplateEditorPage() {
   const onPointerUp = () => setDrag(null);
 
   if (loading) return <main className="min-h-[100dvh] bg-paper text-ink p-6 font-mono">Memuat...</main>;
-  if (error || !tpl) return <main className="min-h-[100dvh] bg-paper text-ink p-6"><p className="text-gold">{error || "Tidak ditemukan"}</p><Link href="/admin?view=frames" className="underline text-ink-2 hover:text-ink">Kembali</Link></main>;
+  if (error || !tpl) return <main className="min-h-[100dvh] bg-paper text-ink p-6"><p className="text-gold">{error || "Tidak ditemukan"}</p><Link href="/admin?view=frames" className="action action-tertiary">Kembali</Link></main>;
 
   return (
     <main className="min-h-[100dvh] bg-paper text-ink flex flex-col">
       <header className="border-b border-brass/50 p-3 flex items-center justify-between gap-2 flex-wrap bg-paper-2/40">
         <div className="flex items-center gap-3">
-          <Link href="/admin?view=frames" className="font-body text-xs uppercase tracking-[0.14em] text-ink-2 underline underline-offset-4 hover:text-ink">Daftar</Link>
+          <Link href="/admin?view=frames" className="action action-tertiary">Daftar</Link>
           <h1 className="font-display text-xl font-semibold text-gold">Editor</h1>
           {dirty && <span className="font-mono text-xs text-gold">Belum disimpan</span>}
         </div>
@@ -221,15 +222,15 @@ export default function TemplateEditorPage() {
       <div className="flex-1 flex flex-col md:flex-row min-h-0">
         {/* left: slot list */}
         <aside className="md:w-56 border-b md:border-b-0 md:border-r border-brass/40 p-2 flex flex-col gap-2 overflow-auto bg-paper-2/20">
-          <div className="flex justify-between items-center"><span className="font-body text-xs uppercase tracking-[0.12em] text-ink-2">Slot (urutan)</span><button onClick={addSlot} className="border border-brass px-2 text-sm text-gold hover:bg-paper-2">+</button></div>
+          <div className="flex justify-between items-center"><span className="font-body text-xs uppercase tracking-[0.12em] text-ink-2">Slot (urutan)</span><button aria-label={copy.admin.addSlot} onClick={addSlot} className="action action-icon action-compact">+</button></div>
           {slots.map((s,i)=> (
             <div key={i} className={`border p-1 text-xs font-mono flex flex-col gap-1 cursor-pointer ${i===selected?"border-gold bg-paper-2":"border-brass/40 bg-paper text-ink-2 hover:border-brass"}`} onClick={()=>setSelected(i)}>
               <div className="flex justify-between text-ink"><span>#{i+1}</span><span>{s.w}x{s.h}</span></div>
               <div className="flex gap-1 flex-wrap text-ink-2">
-                <button onClick={(e)=>{e.stopPropagation();moveSlotOrder(i,-1);}} className="underline hover:text-ink">Naik</button>
-                <button onClick={(e)=>{e.stopPropagation();moveSlotOrder(i,1);}} className="underline hover:text-ink">Turun</button>
-                <button onClick={(e)=>{e.stopPropagation();duplicateSlot(i);}} className="underline hover:text-ink">Ganda</button>
-                <button onClick={(e)=>{e.stopPropagation();deleteSlot(i);}} className="underline hover:text-gold">Hapus</button>
+                <button onClick={(e)=>{e.stopPropagation();moveSlotOrder(i,-1);}} className="action action-tertiary action-compact">Naik</button>
+                <button onClick={(e)=>{e.stopPropagation();moveSlotOrder(i,1);}} className="action action-tertiary action-compact">Turun</button>
+                <button onClick={(e)=>{e.stopPropagation();duplicateSlot(i);}} className="action action-tertiary action-compact">Ganda</button>
+                <button onClick={(e)=>{e.stopPropagation();deleteSlot(i);}} className="action action-tertiary action-compact">Hapus</button>
               </div>
             </div>
           ))}
@@ -238,8 +239,8 @@ export default function TemplateEditorPage() {
         {/* center: canvas */}
         <section className="flex-1 bg-[#0F0F12] relative overflow-hidden min-h-[320px]" onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerLeave={onPointerUp}>
           <div className="absolute top-2 left-2 z-10 flex gap-2 font-mono text-xs">
-            <button className="border border-brass bg-paper-2 text-ink px-2" onClick={()=>setZoom(z=>Math.min(2,z+0.1))}>+</button>
-            <button className="border border-brass bg-paper-2 text-ink px-2" onClick={()=>setZoom(z=>Math.max(0.1,z-0.1))}>-</button>
+            <button aria-label={copy.admin.zoomIn} className="action action-icon action-compact" onClick={()=>setZoom(z=>Math.min(2,z+0.1))}>+</button>
+            <button aria-label={copy.admin.zoomOut} className="action action-icon action-compact" onClick={()=>setZoom(z=>Math.max(0.1,z-0.1))}>-</button>
             <span className="bg-paper-2 text-ink px-2 border border-brass">{Math.round(zoom*100)}%</span>
           </div>
           <div className="w-full h-full overflow-auto" onPointerDown={onBgPointerDown}>
@@ -321,7 +322,7 @@ export default function TemplateEditorPage() {
             </select>
           </label>
           <div className="flex flex-col gap-2">
-            <button onClick={autoDetect} className="border border-brass px-2 py-2 font-body text-xs uppercase tracking-[0.12em] text-ink bg-paper-2 hover:border-gold">Deteksi otomatis</button>
+            <button onClick={autoDetect} className="action action-secondary action-compact">Deteksi otomatis</button>
           </div>
           <label className="flex items-center gap-2 font-body text-xs text-ink-2"><input type="checkbox" checked={previewDummy} onChange={e=>setPreviewDummy(e.target.checked)} className="accent-[#D4AF37]" /> Preview foto dummy</label>
           <label className="flex items-center gap-2 font-body text-xs text-ink-2"><input type="checkbox" checked={showWithoutPhotos} onChange={e=>setShowWithoutPhotos(e.target.checked)} className="accent-[#D4AF37]" /> Lihat tanpa foto</label>

@@ -49,8 +49,7 @@ export function ChooseScreen({
   const selected = visible.find(
     (item) => item.id === selectedId && !failed.includes(item.id)
   );
-  const backStyle =
-    "inline-flex items-center min-h-12 text-sm text-ink-2 hover:text-gold underline underline-offset-4";
+  const backStyle = "action action-tertiary";
   return (
     <main className="frame-gallery relative isolate min-h-dvh bg-paper text-ink font-body">
       <div

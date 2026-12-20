@@ -86,7 +86,7 @@ export default function ModePage() {
           ))}
         </div>
         <Link
-          className="py-3 text-sm text-ink-2 underline underline-offset-4"
+          className="action action-tertiary"
           href="/"
         >
           {m.back}

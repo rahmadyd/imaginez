@@ -1,5 +1,8 @@
 export const copy = {
   admin: {
+    addSlot: "Tambah slot",
+    zoomIn: "Perbesar tampilan",
+    zoomOut: "Perkecil tampilan",
     studio: "Studio admin",
     nav: "Navigasi admin",
     overview: "Ringkasan",

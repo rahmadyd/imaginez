@@ -183,3 +183,10 @@ Catatan audit dan verifikasi visual untuk setiap layar dan komponen UI sesuai at
 - Lolos: swap / squint / palette / font / copy / ritme / konkret / state.
 - Tinjauan Chromium dengan data simulasi 21 frame di 1280 x 720 dan 390 x 844. Lima menu tetap terjangkau tanpa gulir horizontal. Ringkasan dan daftar lima frame muat di laptop. Di HP, daftar panjang bergulir di atas navigasi bawah. Nomor urut memungkinkan pemindahan lintas halaman tanpa menyeret.
 - Periksa menu Frame, buka halaman kedua, cari Senja dan pilih status Tersembunyi. Hasil simulasi menyusut dari tiga menjadi satu. Sesi admin asli dan perubahan data produksi tidak diuji.
+
+## Tombol bilik dan admin - 2026-12-20
+
+- Konsep: Tombol merah menandai aksi utama dan pilihan aktif, garis kuningan membingkai aksi pendamping, dan tautan bergaris bawah menandai navigasi ringan.
+- Lolos: swap / squint / palette / font / copy / ritme / konkret / state.
+- Tinjauan Chromium 390 x 844 dan 1280 x 720 pada kamera, pemilihan strip, mode, LDR dan login. Rana tetap bulat. Tombol utama setinggi minimal 48 px, aksi ringkas minimal 44 px. Tes Tab dan Enter memeriksa fokus, tinggi, kesejajaran dan status pilihan LDR.
+- Tes kamera lolos saat diulang tersendiri. Kedua mode LDR mengalami timeout saat penyambungan di server pengembangan dan lulus di Worker lokal. Login admin asli dilewati karena kredensial tidak tersedia.

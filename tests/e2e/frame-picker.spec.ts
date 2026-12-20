@@ -91,3 +91,25 @@ test("galeri kosong, gagal dan coba lagi", async ({ page }) => {
   await expect(page.getByText(/Belum ada strip/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Lanjut" })).toBeDisabled();
 });
+
+test("tombol mode sejajar dan fokus keyboard terlihat", async ({ page }) => {
+  await page.goto("/ldr");
+  const side = page.getByRole("button", { name: "Side by Side" });
+  const together = page.getByRole("button", { name: "Together" });
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 720 });
+    await side.focus();
+    await page.keyboard.press("Tab");
+    await expect(together).toBeFocused();
+    await expect(together).toHaveCSS("outline-style", "solid");
+    const first = await side.boundingBox();
+    const second = await together.boundingBox();
+    expect(first?.height).toBeGreaterThanOrEqual(44);
+    expect(second?.height).toBe(first?.height);
+    expect(second?.y).toBe(first?.y);
+    await page.keyboard.press("Enter");
+    await expect(together).toHaveAttribute("aria-pressed", "true");
+    await expect(side).toHaveAttribute("aria-pressed", "false");
+    await side.click();
+  }
+});

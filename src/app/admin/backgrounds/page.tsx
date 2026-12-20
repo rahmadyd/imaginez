@@ -79,7 +79,7 @@ export default function Backgrounds() {
                 className="w-full aspect-video object-cover"
               />
               <p>{id.slice(37, -4)}</p>
-              <button onClick={() => change(id)}>{t.remove}</button>
+              <button className="action action-tertiary" onClick={() => change(id)}>{t.remove}</button>
             </article>
           ))}
         </div>
