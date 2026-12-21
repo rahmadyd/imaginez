@@ -37,3 +37,24 @@ it("keeps a working camera on failure, then replaces and releases it without aud
   cam.wipe();
   expect(usb.track.stop).toHaveBeenCalledOnce();
 });
+
+it("opens the camera only on request and releases each replaced source", async () => {
+  const device = source("integrated");
+  const getUserMedia = vi.fn().mockResolvedValue(device);
+  vi.stubGlobal("navigator", { mediaDevices: { getUserMedia } });
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+  const cam = await camera(vi.fn(), true);
+  const first = { close: vi.fn() } as unknown as ImageBitmap;
+  const second = { close: vi.fn() } as unknown as ImageBitmap;
+  cam.usePhoto(first);
+  expect(getUserMedia).not.toHaveBeenCalled();
+  await cam.switchDevice();
+  expect(first.close).toHaveBeenCalledOnce();
+  expect(cam.deviceId()).toBe("integrated");
+  cam.usePhoto(second);
+  expect(device.track.stop).toHaveBeenCalledOnce();
+  cam.wipe();
+  cam.wipe();
+  expect(second.close).toHaveBeenCalledOnce();
+});

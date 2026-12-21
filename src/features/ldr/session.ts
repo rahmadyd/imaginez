@@ -8,6 +8,9 @@ import { stage, pose, poseSchema, type Pose } from "./stage";
 import { scenery } from "./scenery";
 
 export type View = {
+  gallery: boolean;
+  needsPhoto: boolean;
+  aspect: number;
   link: string;
   connected: boolean;
   ready: boolean;
@@ -39,10 +42,14 @@ export function session(
   selected: ClientTemplate,
   mode: boolean,
   update: (state: View) => void,
-  error: (lost: boolean) => void
+  error: (lost: boolean) => void,
+  gallery = false
 ) {
   const host = !invitation;
   const s: View = {
+    gallery,
+    needsPhoto: gallery,
+    aspect: 1,
     link: "",
     connected: false,
     ready: false,
@@ -118,6 +125,13 @@ export function session(
       ratio = slot.w / slot.h;
     canvas.width = Math.max(1, Math.min(1440, Math.round(960 * ratio)));
     canvas.height = Math.max(1, Math.round(canvas.width / ratio));
+    s.aspect =
+      Math.max(
+        1,
+        Math.round(
+          480 * Math.min(1.5, s.together ? 1 : canvas.width / canvas.height / 2)
+        )
+      ) / 480;
   }
   function paint() {
     if (!cam || !peer || closed || s.done) return;
@@ -247,6 +261,7 @@ export function session(
     localOpen = remoteOpen = false;
     wipe({ photos: s.photos });
     s.photos = [];
+    s.needsPhoto = s.gallery;
     s.template = next;
     s.proposal = undefined;
     s.done = false;
@@ -268,7 +283,7 @@ export function session(
     s.restarting = true;
     publish();
     try {
-      const replacement = await camera(() => fail());
+      const replacement = await camera(() => fail(), s.gallery);
       if (closed || proposal !== s.proposal) {
         replacement.wipe();
         return;
@@ -382,7 +397,7 @@ export function session(
   }
   async function start() {
     publish();
-    cam = await camera(() => fail());
+    cam = await camera(() => fail(), s.gallery);
     if (closed) {
       cam.wipe();
       return;
@@ -443,7 +458,8 @@ export function session(
     }
   }
   function ready() {
-    if (!s.connected || s.ready || s.busy || s.done || closed) return;
+    if (s.needsPhoto || !s.connected || s.ready || s.busy || s.done || closed)
+      return;
     s.ready = true;
     transport?.send({ kind: "ready", slot: s.photos.length });
     publish();
@@ -474,12 +490,23 @@ export function session(
       publish();
     },
     deviceId: () => cam?.deviceId(),
-    async switchDevice(id: string) {
+    usePhoto(photo: ImageBitmap) {
+      if (!cam || s.busy || s.ready || s.count || closed || s.done) {
+        photo.close();
+        return;
+      }
+      cam.usePhoto(photo);
+      s.gallery = true;
+      s.needsPhoto = false;
+      publish();
+    },
+    async switchDevice(id?: string) {
       if (!cam || s.busy || s.ready || s.count || closed || s.done) return;
       s.busy = true;
       publish();
       try {
         await cam.switchDevice(id);
+        s.gallery = s.needsPhoto = false;
       } finally {
         s.busy = false;
         publish();

@@ -32,9 +32,24 @@ async function openVideo(deviceId?: string) {
   }
   return { video, stream };
 }
-export async function camera(onEnded: () => void) {
-  let { video, stream } = await openVideo();
-  stream.getVideoTracks()[0].onended = onEnded;
+export async function camera(onEnded: () => void, gallery = false) {
+  let live = gallery ? undefined : await openVideo();
+  let still: ImageBitmap | undefined;
+  if (live) live.stream.getVideoTracks()[0].onended = onEnded;
+  let rendered:
+    | { w: number; cut: boolean; blur: boolean; bg: ImageBitmap | null }
+    | undefined;
+  function release() {
+    rendered = undefined;
+    if (live) {
+      live.stream.getVideoTracks()[0].onended = null;
+      live.video.srcObject = null;
+      wipe({ stream: live.stream });
+      live = undefined;
+    }
+    still?.close();
+    still = undefined;
+  }
   const layer = surface(480, 480);
   const ctx = layer.getContext("2d", { willReadFrequently: true })!;
   const mask = surface(480, 480),
@@ -58,8 +73,12 @@ export async function camera(onEnded: () => void) {
   }
   return {
     layer,
-    deviceId: () => stream.getVideoTracks()[0]?.getSettings().deviceId,
-    async switchDevice(id: string) {
+    usePhoto(photo: ImageBitmap) {
+      release();
+      still = photo;
+    },
+    deviceId: () => live?.stream.getVideoTracks()[0]?.getSettings().deviceId,
+    async switchDevice(id?: string) {
       const next = await openVideo(id);
       if (dead) {
         next.video.srcObject = null;
@@ -67,12 +86,9 @@ export async function camera(onEnded: () => void) {
         return;
       }
       // Keep the previous camera live until its replacement can play.
-      stream.getVideoTracks()[0].onended = null;
-      video.srcObject = null;
-      wipe({ stream });
-      video = next.video;
-      stream = next.stream;
-      stream.getVideoTracks()[0].onended = onEnded;
+      release();
+      live = next;
+      live.stream.getVideoTracks()[0].onended = onEnded;
     },
     async frame(
       cut: boolean,
@@ -81,13 +97,27 @@ export async function camera(onEnded: () => void) {
       aspect: number
     ) {
       if (cut && !model) await segment();
-      if (dead || !stream.active) throw Error();
+      if (dead || (live && !live.stream.active)) throw Error();
       const w = Math.max(1, Math.round(480 * Math.min(1.5, aspect))),
         h = 480;
+      // A still needs segmentation only when its crop or backdrop changes.
+      if (
+        still &&
+        rendered?.w === w &&
+        rendered.cut === cut &&
+        rendered.blur === blur &&
+        rendered.bg === bg
+      )
+        return;
+      if (still) rendered = { w, cut, blur, bg };
       if (layer.width !== w) layer.width = w;
-      ctx.setTransform(-1, 0, 0, 1, w, 0);
-      cover(ctx, video, 0, w, h);
-      ctx.resetTransform();
+      ctx.clearRect(0, 0, w, h);
+      if (still) cover(ctx, still, 0, w, h);
+      else if (live) {
+        ctx.setTransform(-1, 0, 0, 1, w, 0);
+        cover(ctx, live.video, 0, w, h);
+        ctx.resetTransform();
+      } else return;
       if (!cut) return;
       model!.segment(layer, (result) => {
         const confidence = result.confidenceMasks?.[0];
@@ -106,8 +136,8 @@ export async function camera(onEnded: () => void) {
         if (blur) {
           const small = surface(12, 12);
           const tiny = small.getContext("2d")!;
-          tiny.setTransform(-1, 0, 0, 1, 12, 0);
-          cover(tiny, video, 0, 12, 12);
+          if (!still) tiny.setTransform(-1, 0, 0, 1, 12, 0);
+          cover(tiny, still ?? live!.video, 0, 12, 12);
           ctx.drawImage(small, 0, 0, w, h);
           small.width = 0;
         }
@@ -118,8 +148,8 @@ export async function camera(onEnded: () => void) {
       if (dead) return;
       dead = true;
       model?.close();
-      video.srcObject = null;
-      wipe({ stream, canvases: [layer, mask] });
+      release();
+      wipe({ canvases: [layer, mask] });
     },
   };
 }

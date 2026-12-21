@@ -114,3 +114,5 @@ Agent **jangan menebak**. Jika menemui salah satu hal ini, berhenti dan tanyakan
 ## Mode LDR yang disetujui
 
 Dua peserta memberi izin sebelum bertukar gambar. Pilihan Side by Side menyediakan dua latar independen dan pilihan latar seragam. Together menggunakan satu panggung bersama, posisi dan skala masing-masing, serta pengaturan lapisan depan. Kedua peserta bisa mengubah latar bersama selama sesi, siap untuk tiap jepretan dan mengunduh strip. Admin menambah, meninjau dan menghapus latar.
+
+Pada kedua mode, setiap peserta bisa memilih Kamera atau Galeri sendiri. Galeri mendukung pemotongan, perbesaran dan pergeseran. Mode manual mengizinkan penggantian foto di setiap jepretan. Mode otomatis memakai ulang foto yang dipilih.

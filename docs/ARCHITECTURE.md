@@ -251,3 +251,5 @@ POST /api/ldr bertukar metadata negosiasi WebRTC. Durable Object membatasi satu 
 RTCDataChannel membawa frame pratinjau terkompresi, pose pemilik, latar yang dibagikan, status siap, hitungan mundur dan foto hasil tiap slot. Host menentukan urutan slot dan foto akhir. Model segmentasi diproses di browser. Keluar, putus koneksi, pagehide atau batas sesi 30 menit memicu pelepasan kamera dan media. Hasil lokal dibersihkan setelah lima menit tanpa interaksi. Tidak ada rekaman sesi di server.
 
 GET /api/backgrounds menyajikan daftar, parameter id mengembalikan PNG. POST dan DELETE /api/admin/backgrounds hanya untuk admin. Hanya gambar latar yang diterbitkan admin masuk bucket Supabase.
+
+Galeri Foto Berdua tidak meminta izin kamera. File asli dan pratinjau editor diproses lokal. Setelah pengguna memilih Pakai foto, hanya tampilan hasil potongan yang masuk ke alur frame WebRTC dengan persetujuan kedua peserta. Penggantian sumber, penutupan editor dan akhir sesi melepaskan bitmap masing-masing. Sesi baru dengan Galeri memerlukan pilihan foto baru.

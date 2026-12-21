@@ -22,8 +22,11 @@ import { StyleDialog } from "@/features/ldr/StyleDialog";
 import { DoneScreen } from "@/features/booth/DoneScreen";
 import { ReviewScreen } from "@/features/booth/ReviewScreen";
 
+import { GalleryEditor } from "@/features/ldr/GalleryEditor";
 const t = copy.ldr;
 export default function LdrPage() {
+  const [gallery, setGallery] = useState(false);
+  const [editing, edit] = useState(false);
   const [devices, listDevices] = useState<MediaDeviceInfo[] | null>(null);
   const [activeCamera, selectCamera] = useState<string>();
   const [deviceError, reportDeviceError] = useState(false);
@@ -93,14 +96,14 @@ export default function LdrPage() {
     };
   }, [s?.done]);
   // Backgrounds are only used after joining. Keep the initial gallery request independent.
-  const joined=!!s;
-  useEffect(()=>{
-    if(!joined) return;
+  const joined = !!s;
+  useEffect(() => {
+    if (!joined) return;
     fetch("/api/backgrounds")
       .then((r) => r.json())
       .then(setImages)
       .catch(() => setImages([]));
-  },[joined]);
+  }, [joined]);
   async function chooseCamera() {
     reportDeviceError(false);
     selectCamera(client.current?.deviceId());
@@ -134,7 +137,8 @@ export default function LdrPage() {
       (lost) => {
         set(null);
         show(lost ? t.lost : t.error);
-      }
+      },
+      gallery
     );
   }
   function exit() {
@@ -371,7 +375,19 @@ export default function LdrPage() {
                 </div>
                 {!s ? (
                   <div className="duo-instructions">
-                    <strong>{t.cameraNote}</strong>
+                    <div className="flex justify-center gap-2">
+                      {[false, true].map((value) => (
+                        <button
+                          key={String(value)}
+                          className="action action-compact"
+                          aria-pressed={gallery === value}
+                          onClick={() => setGallery(value)}
+                        >
+                          {value ? t.gallery : t.camera}
+                        </button>
+                      ))}
+                    </div>
+                    <strong>{gallery ? t.galleryNote : t.cameraNote}</strong>
                     <p>{t.consent}</p>
                     <Button onClick={join} disabled={!templates.length}>
                       {invitation ? t.join : t.start}
@@ -416,9 +432,26 @@ export default function LdrPage() {
                       <button
                         className="action action-compact"
                         disabled={s.ready || s.busy}
-                        onClick={chooseCamera}
+                        onClick={async () => {
+                          if (!s.gallery) return chooseCamera();
+                          try {
+                            await client.current?.switchDevice();
+                            reportDeviceError(false);
+                          } catch {
+                            reportDeviceError(true);
+                            listDevices([]);
+                          }
+                        }}
                       >
-                        {copy.s3.chooseCamera}
+                        {s.gallery ? t.camera : copy.s3.chooseCamera}
+                      </button>
+                      <button
+                        className="action action-compact"
+                        disabled={s.ready || s.busy}
+                        aria-pressed={s.gallery}
+                        onClick={() => edit(true)}
+                      >
+                        {s.gallery && !s.needsPhoto ? t.changePhoto : t.gallery}
                       </button>
                       {[false, true].map((auto) => (
                         <button
@@ -431,6 +464,17 @@ export default function LdrPage() {
                         </button>
                       ))}
                     </div>
+                    {editing && (
+                      <GalleryEditor
+                        aspect={s.aspect}
+                        close={() => edit(false)}
+                        apply={(photo) => {
+                          if (client.current) client.current.usePhoto(photo);
+                          else photo.close();
+                          edit(false);
+                        }}
+                      />
+                    )}
                     <Dialog
                       open={devices !== null}
                       title={copy.s3.chooseCamera}
@@ -515,15 +559,19 @@ export default function LdrPage() {
                     </p>
                     <Button
                       disabled={s.ready || s.busy}
-                      onClick={() => client.current?.ready()}
+                      onClick={() =>
+                        s.needsPhoto ? edit(true) : client.current?.ready()
+                      }
                     >
                       {s.count
                         ? t.shooting
                         : s.busy
                           ? copy.common.loading
-                          : s.ready
-                            ? t.other
-                            : t.ready}
+                          : s.needsPhoto
+                            ? t.pickPhoto
+                            : s.ready
+                              ? t.other
+                              : t.ready}
                     </Button>
                   </div>
                 )}

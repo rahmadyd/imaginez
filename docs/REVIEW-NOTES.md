@@ -243,3 +243,9 @@ Catatan audit dan verifikasi visual untuk setiap layar dan komponen UI sesuai at
 - Konsep: Pilih desain dahulu, lalu tentukan apakah memakai foto yang ada atau mengajak pasangan foto lagi.
 - Lolos: swap / squint / palette / font / copy / ritme / konkret / state.
 - Uji dua browser Chromium mode Together dan Side by Side. Perubahan desain di satu perangkat menghasilkan unduhan dengan nama frame baru sementara unduhan pasangan tetap memakai frame awal. Jumlah slot berbeda hanya menawarkan jepretan baru. Setelah penolakan, peserta dapat mengajak lagi hingga sesi foto kedua selesai dengan satu undangan.
+
+## Galeri Foto Berdua — 2026-12-21
+- Konsep layar ini adalah meja pilih foto pribadi sebelum foto masuk ke bilik bersama.
+- Lolos swap / squint / palette / font / copy / ritme / konkret / state.
+- Dialog menggunakan bingkai, tipografi, dan tombol bilik. Pilihan sumber terlihat sebelum persetujuan. Tombol Pilih foto berganti menjadi Siap foto setelah konfirmasi.
+- Tangkapan layar editor Side by Side dan Together di test-results/duo-editor-*.png pada lebar 390 dan 1280 piksel. Area editor dapat digulir pada layar pendek.
