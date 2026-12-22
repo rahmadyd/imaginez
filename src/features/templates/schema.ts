@@ -1,6 +1,8 @@
-﻿import { z } from "zod";
+﻿import {recognitionFields} from "./recognition";
+import { z } from "zod";
 
 export const slotSchema = z.object({
+  id:z.string().optional(),order:z.number().int().positive().optional(),review:z.enum(["edge","shape"]).optional(),
   x: z.number().int("Koordinat X harus bilangan bulat").nonnegative("Koordinat X tidak boleh negatif"),
   y: z.number().int("Koordinat Y harus bilangan bulat").nonnegative("Koordinat Y tidak boleh negatif"),
   w: z.number().int("Lebar slot harus bilangan bulat").positive("Lebar slot harus lebih besar dari 0"),
@@ -14,6 +16,7 @@ export const photoPositionSchema = z.enum(["behind", "front"], {
 });
 
 export const templateBaseSchema = z.object({
+  ...recognitionFields,aspectRatio:z.string().optional(),photoCount:z.number().int().optional(),
   id: z.string().uuid("ID harus format UUID"),
   name: z.string().min(1, "Nama template tidak boleh kosong").max(100, "Nama template maksimal 100 karakter"),
   canvas: z.object({
@@ -47,6 +50,7 @@ export const templateSchema = templateBaseSchema.refine(
 );
 
 export const createTemplateSchema = z.object({
+  ...recognitionFields,
   name: templateBaseSchema.shape.name,
   canvas: templateBaseSchema.shape.canvas,
   slots: templateBaseSchema.shape.slots,

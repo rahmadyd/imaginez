@@ -19,6 +19,7 @@ export function buildContentSecurityPolicy({
 
   return [
     "default-src 'self'",
+    "worker-src 'self'",
     ldr && !isDev ? scriptSrc + " 'wasm-unsafe-eval'" : scriptSrc,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",

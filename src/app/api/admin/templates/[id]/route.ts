@@ -4,15 +4,10 @@ import { validatePngBuffer } from "@/lib/png";
 import { isAdminRequest } from "@/lib/auth";
 import { z } from "zod";
 
-const slotSchema = z.object({
-  x: z.number().int().nonnegative(),
-  y: z.number().int().nonnegative(),
-  w: z.number().int().positive(),
-  h: z.number().int().positive(),
-  rotate: z.number().default(0),
-  radius: z.number().int().nonnegative().default(0),
-});
+import {slotSchema} from "@/features/templates/schema";
+import {recognitionFields} from "@/features/templates/recognition";
 const updateSchema = z.object({
+  ...recognitionFields,
   name: z.string().min(1).optional(),
   canvas: z.object({ w: z.number().int().positive().max(6000), h: z.number().int().positive().max(6000) }).optional(),
   slots: z.array(slotSchema).min(1).optional(),
@@ -71,7 +66,9 @@ export async function PUT(req: NextRequest, ctx: { params: Promise<{ id: string 
     }
 
     const parsed = updateSchema.parse(patch);
-    const { baseLayerKey, isActive, published, ...rest } = parsed;
+    const slots=parsed.slots??existing.slots;
+  if((parsed.isActive??parsed.published??existing.isActive)&&(!slots.length||slots.some(s=>s.review)))return NextResponse.json({error:"Periksa area foto sebelum publikasi."},{status:400});
+  const { baseLayerKey, isActive, published, ...rest } = parsed;
     const normalized: Record<string, unknown> = { ...rest };
     if (baseLayerKey != null) normalized.baseLayerKey = baseLayerKey;
     if (isActive != null) { normalized.isActive = isActive; if (published == null) normalized.published = isActive; }
@@ -88,6 +85,8 @@ export async function PUT(req: NextRequest, ctx: { params: Promise<{ id: string 
 
   const body = await req.json();
   const parsed = updateSchema.parse(body);
+  const slots=parsed.slots??existing.slots;
+  if((parsed.isActive??parsed.published??existing.isActive)&&(!slots.length||slots.some(s=>s.review)))return NextResponse.json({error:"Periksa area foto sebelum publikasi."},{status:400});
   const { baseLayerKey, isActive, published, ...rest } = parsed;
   const normalized: Record<string, unknown> = { ...rest };
   if (baseLayerKey != null) normalized.baseLayerKey = baseLayerKey;

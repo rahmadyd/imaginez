@@ -33,6 +33,21 @@ describe("templates repo (local fallback)", () => {
     await fs.rm(dataDir, { recursive: true, force: true });
   });
 
+  it("keeps confirmed coordinates and classification through publication", async () => {
+    const t = makeTemplate("review", 0, false);
+    await createTemplate({ ...t, detectionMode: "automatic" });
+    expect(await getTemplate(t.id)).toMatchObject({ frameType: "portrait", photoCount: 1, detectionMode: "automatic" });
+    const slot = t.slots[0];
+    await updateTemplate(t.id, {
+      frameType: "custom", detectionMode: "manual",
+      slots: [{ ...slot, id: "bottom", y: 900 }, { ...slot, id: "top" }],
+    });
+    await updateTemplate(t.id, { published: true, isActive: true });
+    const [frame] = await listPublishedTemplates();
+    expect(frame).toMatchObject({ frameType: "custom", photoCount: 2, detectionMode: "manual" });
+    expect(frame.slots.map(s => [s.id, s.order, s.y])).toEqual([["bottom", 1, 900], ["top", 2, 10]]);
+  });
+
   it("create, list all, list published, get, update, delete, reorder", async () => {
     await createTemplate(makeTemplate("a", 1, true));
     await createTemplate(makeTemplate("b", 0, false));

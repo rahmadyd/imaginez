@@ -15,6 +15,7 @@ import {
   ScallopedValance,
   SideDrape,
 } from "@/components/ornaments/TheatreOrnaments";
+import { filterFrames, typeSchema } from "@/features/templates/recognition";
 import { FramePreview } from "./FramePreview";
 
 type LoadState = "loading" | "ready" | "empty" | "error";
@@ -38,15 +39,9 @@ export function ChooseScreen({
 }) {
   const [filter, setFilter] = useState("all");
   const [failed, setFailedIds] = useState<string[]>([]);
-  const counts = new Map<number, number>();
-  for (const template of templates) {
-    const n = template.slots.length;
-    counts.set(n, (counts.get(n) ?? 0) + 1);
-  }
-  const visible =
-    filter === "all"
-      ? templates
-      : templates.filter((item) => item.slots.length === Number(filter));
+  const [type, setType] = useState("all");
+  const { visible, counts, types } = filterFrames(templates, filter, type);
+  const labels = copy.recognition;
   const selected = visible.find(
     (item) => item.id === selectedId && !failed.includes(item.id)
   );
@@ -84,34 +79,76 @@ export function ChooseScreen({
         {loadState === "ready" && (
           <>
             <div className="frame-bar">
-              <label className="frame-filter">
-                <span className="text-ink-2 text-sm">{t.slotFilter}</span>
-                <span className="relative">
-                  <select
-                    value={filter}
-                    onChange={(e) => setFilter(e.target.value)}
-                  >
-                    <option value="all">{t.allFrames}</option>
-                    {Array.from(counts)
-                      .sort(([a], [b]) => a - b)
-                      .map(([n, count]) => (
-                        <option key={n} value={n}>
-                          {t.photoCount(n)} · {t.frameCount(count)}
-                        </option>
-                      ))}
-                  </select>
-                  <svg
-                    aria-hidden
-                    viewBox="0 0 16 10"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-4 pointer-events-none text-brass"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                  >
-                    <path d="M1 1l7 7 7-7" />
-                  </svg>
-                </span>
-              </label>
+              <div className="frame-filters">
+                <label className="frame-filter">
+                  <span className="text-ink-2 text-sm">{t.slotFilter}</span>
+                  <span className="relative">
+                    <select
+                      value={filter}
+                      onChange={(e) => setFilter(e.target.value)}
+                    >
+                      <option value="all">{t.allFrames}</option>
+                      {Array.from(counts)
+                        .sort(([a], [b]) => a - b)
+                        .map(([n, count]) => (
+                          <option key={n} value={n}>
+                            {t.photoCount(n)} · {t.frameCount(count)}
+                          </option>
+                        ))}
+                    </select>
+                    <svg
+                      aria-hidden
+                      viewBox="0 0 16 10"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-4 pointer-events-none text-brass"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                    >
+                      <path d="M1 1l7 7 7-7" />
+                    </svg>
+                  </span>
+                </label>
+                <label className="frame-filter">
+                  <span className="text-ink-2 text-sm">{labels.label}</span>
+                  <span className="relative">
+                    <select
+                      value={type}
+                      onChange={(e) => setType(e.target.value)}
+                    >
+                      <option value="all">{labels.all}</option>
+                      {typeSchema.options
+                        .filter((key) => types.has(key))
+                        .map((key) => (
+                          <option key={key} value={key}>
+                            {labels.types[key]} ·{" "}
+                            {t.frameCount(types.get(key)!)}
+                          </option>
+                        ))}
+                    </select>
+                    <svg
+                      aria-hidden
+                      viewBox="0 0 16 10"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-4 pointer-events-none text-brass"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                    >
+                      <path d="M1 1l7 7 7-7" />
+                    </svg>
+                  </span>
+                </label>
+              </div>
+              {(type !== "all" || filter !== "all") && (
+                <button
+                  className="action action-tertiary action-compact"
+                  onClick={() => {
+                    setFilter("all");
+                    setType("all");
+                  }}
+                >
+                  {labels.reset}
+                </button>
+              )}
               <span role="status" className="font-mono text-xs text-ink-2">
                 {t.frameCount(visible.length)}
               </span>

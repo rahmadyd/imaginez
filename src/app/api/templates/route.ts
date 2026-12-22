@@ -1,3 +1,4 @@
+import {unpack} from "@/features/templates/recognition";
 ﻿import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
@@ -15,6 +16,7 @@ async function loadSeeds() {
       void _overlayKey;
       return {
         ...rest,
+        ...unpack(t.slots,t.canvas as {w:number;h:number}),
         isActive: t.published ?? true,
         usageCount: 0,
         createdAt: "2026-01-01T00:00:00.000Z",

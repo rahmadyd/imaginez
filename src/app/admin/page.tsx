@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import {detectSlotsFromImage,pngSize} from "@/features/admin/recognize";
+import {shape} from "@/features/templates/recognition";
 import { copy } from "@/lib/copy";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -146,14 +148,24 @@ export default function AdminPage() {
     if (!file) return;
     setUploading(true);
     try {
+      const canvas=await pngSize(file).catch(()=>null);
+      if(!canvas){alert(copy.recognition.invalid);return}
+      const slots=await detectSlotsFromImage(file).catch((error:unknown)=>{
+        if(error instanceof Error && error.message===copy.recognition.invalid)return null;
+        return [];
+      });
+      if(!slots){alert(copy.recognition.invalid);return}
+
       const form = new FormData();
       form.append("file", file);
       form.append(
         "meta",
         JSON.stringify({
           name: file.name.replace(/\.png$/i, "") || t.unknown,
-          canvas: { w: 1200, h: 3600 },
-          slots: [{ x: 100, y: 100, w: 1000, h: 500, rotate: 0 }],
+          canvas, slots,
+          frameType:shape(canvas).frameType,
+          detectionMode:slots.length?"automatic":"manual",
+          photoPosition:slots.length?"behind":"front",
           background: "#ffffff",
           published: false,
           isActive: false,
@@ -477,7 +489,7 @@ export default function AdminPage() {
                       role="switch"
                       aria-label={t.active + " " + item.name}
                       aria-checked={active}
-                      disabled={busy}
+                      disabled={busy || (!active && (!item.slots.length || item.slots.some(s => s.review)))}
                       onClick={() => togglePublish(item)}
                     >
                       {active ? t.active : t.hidden}

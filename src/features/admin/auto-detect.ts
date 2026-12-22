@@ -1,110 +1,118 @@
-﻿export type DetectedSlot = { x: number; y: number; w: number; h: number; rotate: number; warning?: string };
+import type { Slot } from "../templates/schema";
+export type DetectedSlot = Slot & { warning?: string };
+export const defaults = { alpha: 16, minArea: 0.005, minFill: 0.45 };
+type Options = Partial<typeof defaults>;
 
-function labelComponents(mask: Uint8Array, w: number, h: number): number[][] {
-  const labels = new Int32Array(w * h).fill(-1);
-  const comps: number[][] = [];
-  let label = 0;
+// Flood horizontal runs, marking them on discovery so no pixel enters the stack twice.
+export function analyze(
+  mask: Uint8Array,
+  w: number,
+  h: number,
+  options: Options = {}
+): DetectedSlot[] {
+  const { minArea, minFill } = { ...defaults, ...options };
+  const found: DetectedSlot[] = [];
   const stack: number[] = [];
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const idx = y * w + x;
-      if (mask[idx] === 0 || labels[idx] !== -1) continue;
-      const pixels: number[] = [];
-      labels[idx] = label;
-      stack.push(idx);
-      while (stack.length) {
-        const cur = stack.pop()!;
-        pixels.push(cur);
-        const cx = cur % w;
-        const cy = (cur / w) | 0;
-        const nbs = [ [cx-1,cy],[cx+1,cy],[cx,cy-1],[cx,cy+1] ];
-        for (const [nx, ny] of nbs) {
-          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
-          const ni = ny * w + nx;
-          if (mask[ni] === 1 && labels[ni] === -1) {
-            labels[ni] = label;
-            stack.push(ni);
-          }
-        }
-      }
-      comps.push(pixels);
-      label++;
+  for (let seed = 0; seed < mask.length; seed++) {
+    if (!mask[seed]) continue;
+    let left = w,
+      right = 0,
+      top = h,
+      bottom = 0,
+      area = 0;
+    function visit(i: number) {
+      const y = Math.floor(i / w),
+        start = y * w;
+      let a = i,
+        b = i;
+      while (a > start && mask[a - 1]) a--;
+      while (b < start + w - 1 && mask[b + 1]) b++;
+      mask.fill(0, a, b + 1);
+      area += b - a + 1;
+      left = Math.min(left, a - start);
+      right = Math.max(right, b - start);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+      stack.push(a, b);
+      return b;
     }
+    visit(seed);
+    while (stack.length) {
+      const b = stack.pop()!,
+        a = stack.pop()!;
+      for (const delta of [-w, w]) {
+        for (let i = a + delta; i <= b + delta; i++) if (mask[i]) i = visit(i);
+      }
+    }
+    const width = right - left + 1,
+      height = bottom - top + 1,
+      fill = area / (width * height);
+    const edge = !left || !top || right === w - 1 || bottom === h - 1;
+    if (area < w * h * minArea || area === w * h || Math.min(width, height) < 3)
+      continue;
+    if (
+      !edge &&
+      (fill < minFill ||
+        Math.min(width, height) / Math.max(width, height) < 0.09)
+    )
+      continue;
+    const review = edge ? "edge" : fill < 0.9 ? "shape" : undefined;
+    found.push({
+      x: left,
+      y: top,
+      w: width,
+      h: height,
+      rotate: 0,
+      radius: 0,
+      ...(review ? { review, warning: review } : {}),
+    });
   }
-  return comps;
+  const rows: DetectedSlot[][] = [];
+  for (const box of found.sort((a, b) => a.y - b.y || a.x - b.x)) {
+    const row = rows.at(-1),
+      anchor = row?.[0];
+    if (row && anchor && box.y - anchor.y <= 0.35 * Math.min(anchor.h, box.h))
+      row.push(box);
+    else rows.push([box]);
+  }
+  return rows
+    .flatMap((row) => row.sort((a, b) => a.x - b.x))
+    .map((s, i) => ({ ...s, id: "slot-" + (i + 1), order: i + 1 }));
 }
-
 export function detectSlotsFromImageData(
   data: Uint8ClampedArray,
-  width: number,
-  height: number,
-  maxSide = 800
-): DetectedSlot[] {
-  const scaleDown = Math.min(1, maxSide / Math.max(width, height));
-  const sw = Math.max(1, Math.round(width * scaleDown));
-  const sh = Math.max(1, Math.round(height * scaleDown));
-
-  // downscale mask by nearest sampling
-  const mask = new Uint8Array(sw * sh);
-  for (let y = 0; y < sh; y++) {
-    for (let x = 0; x < sw; x++) {
-      const sx = Math.min(width - 1, Math.floor(x / scaleDown));
-      const sy = Math.min(height - 1, Math.floor(y / scaleDown));
-      const alpha = data[(sy * width + sx) * 4 + 3];
-      mask[y * sw + x] = alpha <= 16 ? 1 : 0;
-    }
-  }
-
-  const comps = labelComponents(mask, sw, sh);
-  const areaTotal = sw * sh;
-  const boxes: { x: number; y: number; w: number; h: number; area: number; pixelCount: number }[] = [];
-  for (const pixels of comps) {
-    let minX = sw, minY = sh, maxX = -1, maxY = -1;
-    for (const p of pixels) {
-      const px = p % sw; const py = (p / sw) | 0;
-      if (px < minX) minX = px; if (py < minY) minY = py;
-      if (px > maxX) maxX = px; if (py > maxY) maxY = py;
-    }
-    const bw = maxX - minX + 1;
-    const bh = maxY - minY + 1;
-    const bboxArea = bw * bh;
-    if (bboxArea < areaTotal * 0.015) continue;
-    boxes.push({ x: minX, y: minY, w: bw, h: bh, area: bboxArea, pixelCount: pixels.length });
-  }
-
-  // reading order: top->bottom, left->right, row tolerance ~2% height
-  const tol = Math.max(1, Math.round(sh * 0.02));
-  boxes.sort((a,b)=>a.y-b.y);
-  const rows: typeof boxes[] = [];
-  for (const b of boxes) {
-    let row = rows.find(r => Math.abs(r[0].y - b.y) <= tol);
-    if (!row) { row = []; rows.push(row); }
-    row.push(b);
-  }
-  for (const r of rows) r.sort((a,b)=>a.x-b.x);
-  const ordered = rows.flat();
-
-  const inv = 1 / scaleDown;
-  return ordered.map(b => {
-    const x = Math.round(b.x * inv);
-    const y = Math.round(b.y * inv);
-    const w = Math.round(b.w * inv);
-    const h = Math.round(b.h * inv);
-    const fill = b.pixelCount / b.area;
-    const slot: DetectedSlot = { x, y, w, h, rotate: 0 };
-    if (fill < 0.9) slot.warning = "Bentuk lubang tidak persegi, periksa manual.";
-    return slot;
-  });
+  w: number,
+  h: number,
+  options: Options = {}
+) {
+  const mask = new Uint8Array(w * h);
+  for (let i = 0; i < mask.length; i++)
+    mask[i] = Number(data[i * 4 + 3] <= (options.alpha ?? defaults.alpha));
+  return analyze(mask, w, h, options);
 }
-
-export async function detectSlotsFromImage(img: HTMLImageElement | ImageBitmap, maxSide = 800): Promise<DetectedSlot[]> {
-  const width = "naturalWidth" in img ? img.naturalWidth : img.width;
-  const height = "naturalHeight" in img ? img.naturalHeight : img.height;
-  const canvas = document.createElement("canvas");
-  canvas.width = width; canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("no ctx");
-  ctx.drawImage(img as CanvasImageSource, 0, 0);
-  const imageData = ctx.getImageData(0, 0, width, height);
-  return detectSlotsFromImageData(imageData.data, width, height, maxSide);
+export function readMask(
+  canvas: HTMLCanvasElement | OffscreenCanvas,
+  img: ImageBitmap | HTMLImageElement,
+  options: Options
+) {
+  const { width: w, height: h } = canvas;
+  // Read strips so a 24 MP image does not need a second full RGBA surface.
+  canvas.height = Math.min(128, h);
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) throw Error();
+  try {
+    const mask = new Uint8Array(w * h);
+    const limit = options.alpha ?? defaults.alpha;
+    for (let y = 0; y < h; y += 128) {
+      const rows = Math.min(128, h - y);
+      ctx.clearRect(0, 0, w, rows);
+      ctx.drawImage(img, 0, y, w, rows, 0, 0, w, rows);
+      const { data } = ctx.getImageData(0, 0, w, rows);
+      for (let j = 3, i = y * w; j < data.length; j += 4, i++)
+        mask[i] = Number(data[j] <= limit);
+    }
+    return mask;
+  } finally {
+    canvas.width = canvas.height = 0;
+  }
 }

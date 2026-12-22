@@ -281,3 +281,7 @@ Catatan historis untuk T4.1–T4.2. D1 dan R2 telah diganti Supabase Postgres da
 ## Galeri Foto Berdua
 
 - [x] Pilihan sumber per peserta, pratinjau lokal, potong dan ganti foto untuk Side by Side dan Together. Bukti di tests/unit/ldr-crop.test.ts dan tests/e2e/ldr-gallery.spec.ts.
+
+## Automatic Frame Recognition
+
+- [x] Kenali kategori dan lubang PNG saat upload, periksa melalui editor lama, simpan metadata kompatibel, dan gabungkan filter bentuk dengan jumlah foto. Bukti di FRAME-RECOGNITION.md.

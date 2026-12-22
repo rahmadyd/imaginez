@@ -249,3 +249,9 @@ Catatan audit dan verifikasi visual untuk setiap layar dan komponen UI sesuai at
 - Lolos swap / squint / palette / font / copy / ritme / konkret / state.
 - Dialog menggunakan bingkai, tipografi, dan tombol bilik. Pilihan sumber terlihat sebelum persetujuan. Tombol Pilih foto berganti menjadi Siap foto setelah konfirmasi.
 - Tangkapan layar editor Side by Side dan Together di test-results/duo-editor-*.png pada lebar 390 dan 1280 piksel. Area editor dapat digulir pada layar pendek.
+
+## Pengenalan frame — 2026-12-22
+
+- Konsep layar ini adalah memeriksa lubang bernomor di editor bilik yang sama dan menyaring cetakan dari dua dropdown yang serasi.
+- Lolos swap / squint / palette / font / copy / ritme / konkret / state pada galeri. Dropdown berjajar di desktop dan tablet, bertumpuk pada ponsel sempit.
+- Tangkapan lokal test-results/frames-390.png dan test-results/frames-1280.png. Editor diuji terpisah di Chromium dengan data simulasi.

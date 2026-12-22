@@ -1,3 +1,4 @@
+import {pack,unpack} from "@/features/templates/recognition";
 import type { AdminTemplate, ClientTemplate, Slot } from "@/features/templates/schema";
 import { getBucket, getSupabase, getTemplateColumnSchema, resetTemplateColumnSchema, isSupabaseConfigured, readLocalRows, writeLocalRows, putLocalOverlay, getLocalOverlay, deleteLocalOverlay, type ColumnInfo, type ColumnSchema } from "./db";
 
@@ -23,14 +24,14 @@ type TemplateRow = {
 };
 
 function rowToAdmin(row: TemplateRow): AdminTemplate {
-  const slots = typeof row.slots_json === "string" ? (JSON.parse(row.slots_json) as Slot[]) : row.slots_json;
+  const canvas={ w: Number(row.canvas_w), h: Number(row.canvas_h) };
   const published = row.published === true || row.published === 1;
   const isActive = row.is_active === true || row.is_active === 1 || (row.is_active == null && published);
   return {
     id: row.id,
     name: row.name,
-    canvas: { w: Number(row.canvas_w), h: Number(row.canvas_h) },
-    slots,
+    canvas,
+    ...unpack(row.slots_json,canvas),
     overlayKey: row.overlay_key,
     baseLayerKey: row.base_layer_key ?? undefined,
     bleed: Number(row.bleed ?? 0),
@@ -51,7 +52,7 @@ function adminToRow(t: AdminTemplate) {
     name: t.name,
     canvas_w: t.canvas.w,
     canvas_h: t.canvas.h,
-    slots_json: t.slots,
+    slots_json: pack(t),
     overlay_key: t.overlayKey,
     base_layer_key: t.baseLayerKey ?? null,
     bleed: t.bleed ?? 0,
@@ -133,13 +134,14 @@ export async function listPublishedTemplates(): Promise<ClientTemplate[]> {
       .eq(column, value)
       .order("sort", { ascending: true });
     if (error) throw error;
-    return (data as TemplateRow[]).map(rowToAdmin).map(toClient);
+    return (data as TemplateRow[]).map(rowToAdmin).filter(t=>t.slots.length).map(toClient);
   }
   const rows = (await readLocalRows()) as TemplateRow[];
   return rows
     .filter(isRowActive)
     .sort((a, b) => Number(a.sort) - Number(b.sort))
     .map(rowToAdmin)
+    .filter(t=>t.slots.length)
     .map(toClient);
 }
 
@@ -192,6 +194,8 @@ export async function createTemplate(t: AdminTemplate): Promise<void> {
 export async function updateTemplate(id: string, patch: Partial<Omit<AdminTemplate, "id" | "createdAt">>): Promise<void> {
   const current = await getTemplate(id);
   if (!current) throw new Error("Template tidak ditemukan");
+  // A visibility or usage update must leave legacy geometry byte-for-byte intact.
+  const writeSlots = !!(patch.slots || patch.canvas || patch.frameType || patch.detectionMode);
   const next: AdminTemplate = { ...current, ...patch, id, createdAt: current.createdAt, updatedAt: new Date().toISOString() };
   if (isSupabaseConfigured()) {
     const schema = await getTemplateColumnSchema();
@@ -200,6 +204,7 @@ export async function updateTemplate(id: string, patch: Partial<Omit<AdminTempla
     }
     const { id: _id, created_at: _ca, ...rest } = buildTemplateRow(next, schema);
     void _id; void _ca;
+    if (!writeSlots) delete rest.slots_json;
     let row = rest;
     let lastMessage = "Gagal memperbarui template di database.";
     for (let attempt = 0; attempt < 4; attempt++) {
@@ -210,6 +215,7 @@ export async function updateTemplate(id: string, patch: Partial<Omit<AdminTempla
       const fresh = buildTemplateRow(next, await getTemplateColumnSchema());
       const { id: _fid, created_at: _fca, ...freshRest } = fresh;
       void _fid; void _fca;
+      if (!writeSlots) delete freshRest.slots_json;
       if (JSON.stringify(freshRest) !== JSON.stringify(row)) {
         row = freshRest;
         continue;
@@ -223,7 +229,9 @@ export async function updateTemplate(id: string, patch: Partial<Omit<AdminTempla
   const rows = await readLocalRows();
   const idx = rows.findIndex((r) => r.id === id);
   if (idx >= 0) {
-    rows[idx] = adminToRow(next) as LocalRow;
+    const saved = adminToRow(next) as LocalRow;
+    if (!writeSlots) saved.slots_json = rows[idx].slots_json;
+    rows[idx] = saved;
     await writeLocalRows(rows);
   }
 }

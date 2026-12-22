@@ -118,3 +118,22 @@ test("tombol mode sejajar dan fokus keyboard terlihat", async ({ page }) => {
     await page.getByRole("button", { name: "Kembali" }).click();
   }
 });
+
+test("counts and resets shape and photo filters together",async({page})=>{
+ await page.goto("/booth");
+ const type=page.getByRole("combobox",{name:"Bentuk frame"});
+ const count=page.getByRole("combobox",{name:"Jumlah foto"});
+ await expect(type).toContainText("Photostrip · 2 frame");
+ await count.selectOption("6");
+ await expect(type).toContainText("Photostrip · 1 frame");
+ await type.selectOption("photostrip");
+ await expect(page.locator(".frame-ticket")).toHaveCount(1);
+ await expect(count).toContainText("3 foto · 1 frame");
+ await page.getByRole("button",{name:"Reset filter"}).click();
+ await expect(page.locator(".frame-ticket")).toHaveCount(3);
+ for(const width of [360,768,1280]){
+ await page.setViewportSize({width,height:800});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+ if(width>=768)expect((await count.boundingBox())!.y).toBe((await type.boundingBox())!.y)
+ }
+});

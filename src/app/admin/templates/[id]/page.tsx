@@ -6,7 +6,10 @@ import Link from "next/link";
 import { copy } from "@/lib/copy";
 import { Button } from "@/components/Button";
 import type { Slot, AdminTemplate, PhotoPosition } from "@/features/templates/schema";
-import { detectSlotsFromImage } from "@/features/admin/auto-detect";
+import { detectSlotsFromImage } from "@/features/admin/recognize";
+import { defaults } from "@/features/admin/auto-detect";
+import {shape,typeSchema,type FrameType,ordered} from "@/features/templates/recognition";
+const labels=copy.recognition;
 
 type DragMode = null | { kind: "move"; idx: number; ox: number; oy: number; start: Slot }
   | { kind: "resize"; idx: number; handle: string; start: Slot; sx: number; sy: number }
@@ -20,6 +23,14 @@ export default function TemplateEditorPage() {
   const router = useRouter();
   const [tpl, setTpl] = useState<AdminTemplate | null>(null);
   const [slots, setSlots] = useState<Slot[]>([]);
+  const [frameType,setFrameType]=useState<FrameType>("custom");
+  const [baseline,resetBaseline]=useState<Slot[]>([]);
+  const [automatic,setAutomatic]=useState(false);
+  const [approved,approve]=useState(false);
+  const [busy,detecting]=useState(false);
+  const [alpha,setAlpha]=useState(defaults.alpha);
+  const [area,setArea]=useState(defaults.minArea*100);
+  const review=slots.some(s=>s.review);
   const [name, setName] = useState("");
   const [background, setBackground] = useState("#ffffff");
   const [published, setPublished] = useState(false);
@@ -47,6 +58,9 @@ export default function TemplateEditorPage() {
         const data = await res.json();
         if (!alive) return;
         const t = data.template as AdminTemplate;
+        setFrameType(t.frameType??shape(t.canvas).frameType);
+        resetBaseline(t.slots);
+        setAutomatic(t.detectionMode==="automatic");
         setTpl(t); setSlots(t.slots); setName(t.name); setBackground(t.background); setPublished(t.published); setBleedState(t.bleed ?? 0);
         setPhotoPosition(t.photoPosition === "front" ? "front" : "behind");
       } catch { if (alive) setError("Gagal memuat template."); }
@@ -71,53 +85,58 @@ export default function TemplateEditorPage() {
 
   const markDirty = () => setDirty(true);
 
+  const manual=()=>{markDirty();setAutomatic(false);approve(false)};
   const updateSlot = (idx: number, patch: Partial<Slot>) => {
     if (!tpl) return;
     setSlots(prev => prev.map((s, i) => {
       if (i !== idx) return s;
       const n = { ...s, ...patch };
-      n.w = Math.max(1, Math.min(n.w, tpl.canvas.w - n.x));
-      n.h = Math.max(1, Math.min(n.h, tpl.canvas.h - n.y));
+      n.w = Math.max(1, Math.min(n.w, patch.w==null?tpl.canvas.w:tpl.canvas.w - n.x));
+      n.h = Math.max(1, Math.min(n.h, patch.h==null?tpl.canvas.h:tpl.canvas.h - n.y));
       n.x = clamp(n.x, 0, tpl.canvas.w - n.w);
       n.y = clamp(n.y, 0, tpl.canvas.h - n.h);
       return n;
     }));
-    markDirty();
+    manual();
   };
 
   const addSlot = () => {
     if (!tpl) return;
-    setSlots(prev => [...prev, { x: 40, y: 40, w: Math.min(400, tpl.canvas.w-80), h: Math.min(300, tpl.canvas.h-80), rotate: 0, radius: 0 }]);
+    setSlots(prev => [...prev, { x: 0, y: 0, w: Math.min(400,tpl.canvas.w), h: Math.min(300,tpl.canvas.h), rotate: 0, radius: 0 }]);
     setSelected(slots.length);
-    markDirty();
+    manual();
   };
   const deleteSlot = (idx: number) => {
-    if (slots.length <= 1) return;
+
     setSlots(prev => prev.filter((_, i) => i !== idx));
     setSelected(Math.max(0, idx - 1));
-    markDirty();
+    manual();
   };
   const duplicateSlot = (idx: number) => {
-    const s = slots[idx]; if (!s) return;
-    setSlots(prev => { const n=[...prev]; n.splice(idx+1,0,{...s,x:s.x+20,y:s.y+20}); return n; });
-    setSelected(idx+1); markDirty();
+    const s = slots[idx]; if (!s||!tpl) return;
+    setSlots(prev => { const n=[...prev]; n.splice(idx+1,0,{...s,id:undefined,x:Math.min(s.x+20,tpl.canvas.w-s.w),y:Math.min(s.y+20,tpl.canvas.h-s.h)}); return n; });
+    setSelected(idx+1); manual();
   };
   const moveSlotOrder = (idx: number, dir: -1|1) => {
     const ni = idx + dir; if (ni < 0 || ni >= slots.length) return;
     setSlots(prev => { const n=[...prev]; const [it]=n.splice(idx,1); n.splice(ni,0,it); return n; });
-    setSelected(ni); markDirty();
+    setSelected(ni); manual();
   };
 
+  const restore = (boxes:Slot[],auto:boolean) => {
+    if(!tpl)return;
+    setSlots(boxes);setFrameType(shape(tpl.canvas).frameType);
+    setAutomatic(auto);approve(false);setSelected(boxes.length?0:null);markDirty();
+  };
   const autoDetect = async () => {
-    if (!overlayImg) { alert("Overlay belum dimuat."); return; }
-    try {
-      const detected = await detectSlotsFromImage(overlayImg);
-      if (detected.length === 0) { alert("Tidak ada slot terdeteksi."); return; }
-      setSlots(detected.map(d => ({ x: d.x, y: d.y, w: d.w, h: d.h, rotate: d.rotate, radius: 0 })));
-      setSelected(0); markDirty();
-      const warned = detected.filter(d=>d.warning);
-      if (warned.length) alert(`${warned.length} slot perlu diperiksa manual.`);
-    } catch { alert("Gagal deteksi otomatis."); }
+    if(!overlayImg||busy)return;
+    detecting(true);
+    try{
+      const boxes=await detectSlotsFromImage(overlayImg,{...defaults,alpha,minArea:area/100});
+      if(!boxes.length){alert(labels.failed);return}
+      restore(boxes,true);
+      setPhotoPosition("behind");
+    }catch{alert(labels.failed)}finally{detecting(false)}
   };
 
   const save = async () => {
@@ -126,14 +145,16 @@ export default function TemplateEditorPage() {
     if (slots.length < 1) { alert("Minimal 1 slot."); return; }
     for (const s of slots) { if (s.x+s.w>tpl.canvas.w || s.y+s.h>tpl.canvas.h) { alert("Slot di luar canvas."); return; } }
     if (bleed < 0) { alert("Bleed tidak boleh negatif."); return; }
+    if(review&&!approved)return;
+    const confirmed=ordered(slots.map(s=>({...s,review:undefined})));
     setSaving(true);
     try {
       const res = await fetch(`/api/admin/templates/${tpl.id}`, {
         method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, background, published, slots, canvas: tpl.canvas, bleed, photoPosition }),
+        body: JSON.stringify({ name, background, published, slots:confirmed,frameType,detectionMode:automatic?"automatic":"manual", canvas: tpl.canvas, bleed, photoPosition }),
       });
       if (!res.ok) { const d = await res.json().catch(()=>({})); alert(d.error || "Gagal simpan"); return; }
-      setDirty(false);
+      setSlots(confirmed);resetBaseline(confirmed);setTpl({...tpl,slots:confirmed,photoPosition,frameType,detectionMode:automatic?"automatic":"manual"});setDirty(false);
       router.refresh();
     } finally { setSaving(false); }
   };
@@ -142,7 +163,7 @@ export default function TemplateEditorPage() {
     const onKey = (e: KeyboardEvent) => {
       if (selected == null) return;
       const target = e.target as HTMLElement;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT")) return;
       const step = e.shiftKey ? 10 : 1;
       if (e.key === "Delete") { e.preventDefault(); deleteSlot(selected); }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "d") { e.preventDefault(); duplicateSlot(selected); }
@@ -157,7 +178,7 @@ export default function TemplateEditorPage() {
   }, [selected, slots, tpl]);
 
   const getCanvasPoint = (clientX: number, clientY: number, rect: DOMRect) => {
-    return { x: (clientX - rect.left - pan.x) / zoom, y: (clientY - rect.top - pan.y) / zoom };
+    return { x: (clientX - rect.left) / zoom, y: (clientY - rect.top) / zoom };
   };
 
   const getCanvasRect = (target: EventTarget | null): DOMRect | null => {
@@ -215,7 +236,7 @@ export default function TemplateEditorPage() {
         </div>
         <div className="flex gap-2 items-center">
           <label className="font-body text-xs uppercase tracking-[0.12em] text-ink-2 flex items-center gap-2"><input type="checkbox" checked={published} onChange={e=>{setPublished(e.target.checked);markDirty();}} className="accent-[#D4AF37]"/> Publish</label>
-          <Button onClick={save} disabled={saving}>{saving?"Menyimpan...":"Simpan"}</Button>
+          <Button onClick={save} disabled={saving||busy||!slots.length||(review&&!approved)}>{saving?"Menyimpan...":"Simpan"}</Button>
         </div>
       </header>
 
@@ -226,6 +247,7 @@ export default function TemplateEditorPage() {
           {slots.map((s,i)=> (
             <div key={i} className={`border p-1 text-xs font-mono flex flex-col gap-1 cursor-pointer ${i===selected?"border-gold bg-paper-2":"border-brass/40 bg-paper text-ink-2 hover:border-brass"}`} onClick={()=>setSelected(i)}>
               <div className="flex justify-between text-ink"><span>#{i+1}</span><span>{s.w}x{s.h}</span></div>
+              {s.review&&<p className="text-gold">{labels[s.review]}</p>}
               <div className="flex gap-1 flex-wrap text-ink-2">
                 <button onClick={(e)=>{e.stopPropagation();moveSlotOrder(i,-1);}} className="action action-tertiary action-compact">Naik</button>
                 <button onClick={(e)=>{e.stopPropagation();moveSlotOrder(i,1);}} className="action action-tertiary action-compact">Turun</button>
@@ -279,8 +301,9 @@ export default function TemplateEditorPage() {
                     background: active ? "rgba(212,175,55,0.08)" : "rgba(0,229,255,0.06)",
                   }}>
                   <span
-                    className="absolute -top-6 -left-1 font-mono text-[11px] font-semibold px-1.5 py-0.5"
+                    className="absolute top-0 left-0 origin-top-left font-mono text-xs font-semibold px-1.5 py-0.5"
                     style={{
+                      transform:"scale("+Math.max(1,1/zoom)+")",
                       color: active ? "#111" : "#fff",
                       background: active ? "#D4AF37" : "#00838F",
                       border: "1px solid rgba(0,0,0,0.7)",
@@ -306,6 +329,13 @@ export default function TemplateEditorPage() {
 
         {/* right: props */}
         <aside className="md:w-64 border-t md:border-t-0 md:border-l border-brass/40 p-3 flex flex-col gap-3 overflow-auto bg-paper-2/20">
+          <label className="grid gap-1 text-sm">{labels.label}
+            <select className="border border-brass bg-paper px-2 py-1" value={frameType} onChange={e=>{setFrameType(typeSchema.parse(e.target.value));manual()}}>
+             {typeSchema.options.map(key=><option key={key} value={key}>{labels.types[key]}</option>)}
+            </select>
+          </label>
+          <p role="status" className="text-sm text-gold">{copy.s1.photoCount(slots.length)} · {busy?labels.processing:!slots.length?labels.empty:review?labels.review:automatic?labels.detected:labels.manual}</p>
+          {review&&<label className="text-sm"><input type="checkbox" checked={approved} onChange={e=>approve(e.target.checked)}/> {labels.approve}</label>}
           <label className="flex flex-col gap-1 font-body text-xs uppercase tracking-[0.12em] text-ink-2">Nama<input value={name} onChange={e=>{setName(e.target.value);markDirty();}} className="border border-brass bg-paper px-2 py-1 font-body text-sm text-ink"/></label>
           <label className="flex flex-col gap-1 font-body text-xs uppercase tracking-[0.12em] text-ink-2">Background<input value={background} onChange={e=>{setBackground(e.target.value);markDirty();}} className="border border-brass bg-paper px-2 py-1 font-mono text-sm text-ink"/></label>
           <label className="flex flex-col gap-1 font-body text-xs uppercase tracking-[0.12em] text-ink-2">Bleed (px)
@@ -322,7 +352,10 @@ export default function TemplateEditorPage() {
             </select>
           </label>
           <div className="flex flex-col gap-2">
-            <button onClick={autoDetect} className="action action-secondary action-compact">Deteksi otomatis</button>
+            <label className="grid gap-1 text-xs">{labels.minimum}<input className="bg-paper border border-brass" type="number" min={0.01} max={100} step={0.01} value={area} onChange={e=>setArea(clamp(Number(e.target.value),.01,100))}/></label>
+            <label className="grid gap-1 text-xs">{labels.alpha}<input className="bg-paper border border-brass" type="number" min={0} max={255} value={alpha} onChange={e=>setAlpha(clamp(Number(e.target.value),0,255))}/></label>
+            <button disabled={busy||!overlayImg} onClick={autoDetect} className="action action-secondary action-compact">{labels.run}</button>
+            <button disabled={busy} onClick={()=>{restore(baseline,tpl.detectionMode==="automatic");setFrameType(tpl.frameType??shape(tpl.canvas).frameType);setPhotoPosition(tpl.photoPosition);setAlpha(defaults.alpha);setArea(defaults.minArea*100)}} className="action action-tertiary action-compact">{labels.restore}</button>
           </div>
           <label className="flex items-center gap-2 font-body text-xs text-ink-2"><input type="checkbox" checked={previewDummy} onChange={e=>setPreviewDummy(e.target.checked)} className="accent-[#D4AF37]" /> Preview foto dummy</label>
           <label className="flex items-center gap-2 font-body text-xs text-ink-2"><input type="checkbox" checked={showWithoutPhotos} onChange={e=>setShowWithoutPhotos(e.target.checked)} className="accent-[#D4AF37]" /> Lihat tanpa foto</label>

@@ -1,4 +1,14 @@
 export const copy = {
+  recognition: {
+    types:{photostrip:"Photostrip",landscape:"Landscape",portrait:"Portrait",square:"Square",polaroid:"Polaroid",story:"Story",custom:"Custom"},
+    label:"Bentuk frame", all:"Semua bentuk", reset:"Reset filter",
+    invalid:"Pilih PNG hingga 8 MB dengan ukuran maksimal 4000 × 6000 piksel.",
+    edge:"Menyentuh tepi. Periksa atau hapus jika ini bukan area foto.",
+    shape:"Bentuk tidak beraturan. Periksa batas foto.",
+    empty:"Belum ada area foto. Tambahkan secara manual atau ulangi deteksi.",
+    detected:"Deteksi berhasil", manual:"Diatur manual", review:"Perlu diperiksa", run:"Deteksi ulang",restore:"Reset deteksi", minimum:"Luas minimum (%)", alpha:"Ambang transparansi (0–255)", failed:"Deteksi gagal. Pengaturan lama tetap tersedia.",
+    approve:"Saya sudah memeriksa area yang ditandai", processing:"Mendeteksi area foto…"
+  },
   admin: {
     addSlot: "Tambah slot",
     zoomIn: "Perbesar tampilan",

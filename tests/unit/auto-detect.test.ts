@@ -64,3 +64,30 @@ describe("auto-detect slots", () => {
     expect(slots.length).toBe(1);
   });
 });
+
+describe("frame recognition",()=>{
+ for(const [w,h,n,cols] of [[100,300,3,1],[100,300,4,1],[300,200,1,1],[300,200,2,2],[300,200,3,3],[300,200,4,2],[200,300,2,1],[200,200,4,2],[240,300,5,2],[180,320,8,2],[360,200,6,3]]){
+ it("detects "+w+"x"+h+" with "+n+" holes",()=>{
+ const dx=Math.floor(w/cols),dy=Math.floor(h/Math.ceil(n/cols));
+ const holes=Array.from({length:n},(_,i)=>({x:i%cols*dx+4,y:Math.floor(i/cols)*dy+4,w:dx-8,h:dy-8}));
+ const result=detectSlotsFromImageData(makeImage(w,h,holes),w,h);
+ expect(result).toEqual(holes.map((s,i)=>expect.objectContaining({...s,id:"slot-"+(i+1),order:i+1})));
+ });
+ }
+ it("orders staggered rows, keeps rounded corners and flags edges",()=>{
+ const holes=[{x:0,y:15,w:65,h:72},{x:90,y:10,w:90,h:50},{x:50,y:110,w:130,h:80}];
+ const data=makeImage(200,200,holes);
+ for(let y=0;y<12;y++)for(let x=0;x<12;x++)if(Math.hypot(12-x,12-y)>12)data[((110+y)*200+50+x)*4+3]=255;
+ const slots=detectSlotsFromImageData(data,200,200);
+ expect(slots.map(s=>s.x)).toEqual([0,90,50]);
+ expect(slots[0].review).toBe("edge");
+ expect(slots[2]).toMatchObject(holes[2]);
+ });
+ it("filters ornaments and accepts a configurable threshold",()=>{
+ const data=makeImage(200,200,[{x:12,y:20,w:8,h:8},{x:4,y:60,w:180,h:4}]);
+ expect(detectSlotsFromImageData(data,200,200)).toHaveLength(0);
+ expect(detectSlotsFromImageData(data,200,200,{minArea:.001})).toHaveLength(1);
+ expect(detectSlotsFromImageData(makeImage(200,200,[]),200,200)).toHaveLength(0);
+ expect(detectSlotsFromImageData(new Uint8ClampedArray(40000),100,100)).toHaveLength(0);
+ });
+});
