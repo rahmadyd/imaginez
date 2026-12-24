@@ -289,3 +289,5 @@ Catatan historis untuk T4.1–T4.2. D1 dan R2 telah diganti Supabase Postgres da
 ## Galeri berdasarkan bentuk
 
 - [x] Kelompokkan pilihan frame solo dan berdua dengan empat contoh per bentuk, kontrol perluas, filter jumlah foto dan pilihan yang tetap terlihat saat diringkas. Bukti di tests/e2e/frame-picker.spec.ts.
+
+- [x] Tampilkan semua desain pada koleksi berdasarkan bentuk. Satu dropdown Bentuk frame menyaring koleksi pada galeri solo dan berdua. Bukti di tests/e2e/frame-picker.spec.ts.

@@ -23,11 +23,11 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-test("klasifikasi jumlah foto dan pilihan terlihat di dua ukuran layar", async ({
+test("filter bentuk frame dan pilihan terlihat di dua ukuran layar", async ({
   page,
 }) => {
   await page.goto("/booth");
-  const filter = page.getByRole("combobox", { name: "Jumlah foto" });
+  const filter = page.getByRole("combobox", { name: "Bentuk frame" });
   const next = page.getByRole("button", { name: "Lanjut" });
   await expect(next).toBeDisabled();
   await page.locator(".frame-ticket").first().click();
@@ -51,15 +51,14 @@ test("klasifikasi jumlah foto dan pilihan terlihat di dua ukuran layar", async (
   await filter.click();
   await page.screenshot({ path: "test-results/frames-filter.png" });
   await page.keyboard.press("Escape");
-  await filter.selectOption("3");
+  await filter.selectOption("portrait");
   await expect(page.locator(".frame-ticket")).toHaveCount(1);
   await expect(next).toBeDisabled();
-  await page.getByRole("button", { name: /Tiga pose/ }).click();
+  await page.getByRole("button", { name: /Grid Retro/ }).click();
   await filter.selectOption("all");
-  await expect(page.getByRole("button", { name: /Tiga pose/ })).toHaveAttribute(
-    "aria-pressed",
-    "true"
-  );
+  await expect(
+    page.getByRole("button", { name: /Grid Retro/ })
+  ).toHaveAttribute("aria-pressed", "true");
 });
 test("LDR menyimpan pilihan hanya setelah dikonfirmasi", async ({ page }) => {
   await page.goto("/ldr");
@@ -148,18 +147,16 @@ for (const mode of ["solo", "Side by Side", "Together"]) {
     await page.goto(mode === "solo" ? "/booth" : "/ldr");
     if (mode !== "solo") await page.getByRole("button", { name: mode }).click();
     const group = page.getByRole("region", { name: "Photostrip · 10 desain" });
-    const toggle = group.getByRole("button", { name: "Lihat semua 10 desain" });
-    await expect(group.locator(".frame-ticket")).toHaveCount(4);
-    await toggle.click();
+    const filter = page.getByRole("combobox", { name: "Bentuk frame" });
+    await expect(page.locator(".frame-ticket")).toHaveCount(11);
+    await expect(
+      page.getByRole("button", { name: /Lihat semua|Tampilkan lebih sedikit/ })
+    ).toHaveCount(0);
+    await filter.selectOption("photostrip");
+    await expect(page.locator(".frame-collection")).toHaveCount(1);
     await expect(group.locator(".frame-ticket")).toHaveCount(10);
     await group.getByRole("button", { name: /Cetakan 8/ }).click();
-    await group
-      .getByRole("button", { name: "Tampilkan lebih sedikit" })
-      .click();
-    await expect(
-      group.getByRole("button", { name: /Cetakan 8/ })
-    ).toHaveAttribute("aria-pressed", "true");
-    await page.getByRole("combobox", { name: "Jumlah foto" }).selectOption("1");
+    await filter.selectOption("square");
     await expect(group).toHaveCount(0);
     await expect(
       page
@@ -171,7 +168,7 @@ for (const mode of ["solo", "Side by Side", "Together"]) {
         name: mode === "solo" ? "Lanjut" : "Gunakan frame",
       })
     ).toBeDisabled();
-    await page.getByRole("button", { name: "Reset filter" }).click();
-    await expect(group.locator(".frame-ticket")).toHaveCount(4);
+    await filter.selectOption("all");
+    await expect(group.locator(".frame-ticket")).toHaveCount(10);
   });
 }

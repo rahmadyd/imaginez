@@ -106,65 +106,14 @@ export function unpack(raw: unknown, canvas: Canvas) {
   );
   return { slots, ...metadata({ canvas, slots, ...saved.data }) };
 }
-export function groupFrames(templates: ClientTemplate[], count: string) {
-  const counts = new Map<number, number>();
+export function groupFrames(templates: ClientTemplate[]) {
   const groups = new Map<FrameType, ClientTemplate[]>();
   for (const template of templates) {
-    const total = template.slots.length;
-    if (!total) continue;
-    counts.set(total, (counts.get(total) ?? 0) + 1);
-    if (count !== "all" && total !== Number(count)) continue;
+    if (!template.slots.length) continue;
     const key = template.frameType ?? shape(template.canvas).frameType;
     const group = groups.get(key);
     if (group) group.push(template);
     else groups.set(key, [template]);
   }
-  return { counts, groups };
-}
-
-export const previewLimit = 4;
-
-export function previewFrames(
-  frames: ClientTemplate[],
-  selectedId: string | null
-) {
-  if (frames.length <= previewLimit) return frames;
-  const chosen = new Set<ClientTemplate>();
-  const layouts = new Set<string>();
-  function layout(frame: ClientTemplate) {
-    // Compare relative geometry so equivalent layouts at different resolutions match.
-    return JSON.stringify(
-      frame.slots.map((s) => [
-        Math.round((10 * s.x) / frame.canvas.w),
-        Math.round((10 * s.y) / frame.canvas.h),
-        Math.round((10 * s.w) / frame.canvas.w),
-        Math.round((10 * s.h) / frame.canvas.h),
-      ])
-    );
-  }
-  const selected = frames.find((frame) => frame.id === selectedId);
-  if (selected) {
-    chosen.add(selected);
-    layouts.add(layout(selected));
-  }
-  const candidates = frames.filter((frame) => frame !== selected);
-  // Sample across the catalog when many designs share one layout.
-  const spread = Array.from(
-    { length: previewLimit },
-    (_, i) =>
-      candidates[Math.round((i * (candidates.length - 1)) / (previewLimit - 1))]
-  );
-  for (const frame of [...spread, ...candidates]) {
-    const key = layout(frame);
-    if (!layouts.has(key)) {
-      chosen.add(frame);
-      layouts.add(key);
-    }
-    if (chosen.size === previewLimit) break;
-  }
-  for (const frame of [...spread, ...candidates]) {
-    if (chosen.size === previewLimit) break;
-    chosen.add(frame);
-  }
-  return frames.filter((frame) => chosen.has(frame));
+  return groups;
 }

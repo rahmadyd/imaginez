@@ -39,7 +39,7 @@ it("keeps old manually adjusted pixels and persists overrides and order", () => 
   expect(saved.photoCount).toBe(2);
   expect(unpack("broken", canvas).slots).toEqual([]);
 });
-it("groups filtered frames by shape and counts all valid photo totals", () => {
+it("groups every valid frame by shape, regardless of photo count", () => {
   const items = [1, 1, 3, 8, 0].map(
     (n, i) =>
       ({
@@ -47,11 +47,10 @@ it("groups filtered frames by shape and counts all valid photo totals", () => {
         slots: Array(n).fill(slot),
       }) as ClientTemplate
   );
-  const { groups, counts } = groupFrames(items, "1");
-  expect(groups.get("photostrip")).toEqual([items[1]]);
+  const groups = groupFrames(items);
+  expect(groups.get("photostrip")).toEqual(items.slice(1, 4));
   expect(groups.get("square")).toEqual([items[0]]);
-  expect(counts.get(8)).toBe(1);
-  expect(groupFrames(items, "8").groups.has("square")).toBe(false);
+  expect(groups.size).toBe(2);
 });
 it("validates PNG signature, dimensions and file size before decoding", async () => {
   const bytes = await readFile("public/seed/grid-2x3.png");

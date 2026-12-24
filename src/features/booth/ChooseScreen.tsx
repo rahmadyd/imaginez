@@ -17,8 +17,6 @@ import {
 } from "@/components/ornaments/TheatreOrnaments";
 import {
   groupFrames,
-  previewFrames,
-  previewLimit,
   typeSchema,
   type FrameType,
 } from "@/features/templates/recognition";
@@ -43,21 +41,18 @@ export function ChooseScreen({
   onRetry: () => void;
   onBack?: () => void;
 }) {
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState<FrameType | "all">("all");
   const [failed, setFailedIds] = useState<string[]>([]);
-  const [expanded, setExpanded] = useState<Partial<Record<FrameType, boolean>>>(
-    {}
+  const groups = groupFrames(templates);
+  const shapes = typeSchema.options.filter((key) => groups.has(key));
+  const visibleShapes = shapes.filter(
+    (key) => filter === "all" || key === filter
   );
-  const { counts, groups } = groupFrames(templates, filter);
-  const visible = Array.from(groups.values()).flat();
+  const visible = visibleShapes.flatMap((key) => groups.get(key) ?? []);
   const labels = copy.recognition;
   const selected = visible.find(
     (frame) => frame.id === selectedId && !failed.includes(frame.id)
   );
-  function changeFilter(value: string) {
-    setFilter(value);
-    setExpanded({});
-  }
   const backStyle = "action action-tertiary";
   return (
     <main className="frame-gallery relative isolate min-h-dvh bg-paper text-ink font-body">
@@ -93,20 +88,24 @@ export function ChooseScreen({
           <>
             <div className="frame-bar">
               <label className="frame-filter">
-                <span className="text-ink-2 text-sm">{t.slotFilter}</span>
+                <span className="text-ink-2 text-sm">{labels.label}</span>
                 <span className="relative">
                   <select
                     value={filter}
-                    onChange={(e) => changeFilter(e.target.value)}
+                    onChange={(e) =>
+                      setFilter(
+                        e.target.value === "all"
+                          ? "all"
+                          : typeSchema.parse(e.target.value)
+                      )
+                    }
                   >
-                    <option value="all">{t.allFrames}</option>
-                    {Array.from(counts)
-                      .sort(([a], [b]) => a - b)
-                      .map(([n, count]) => (
-                        <option key={n} value={n}>
-                          {t.photoCount(n)} · {t.frameCount(count)}
-                        </option>
-                      ))}
+                    <option value="all">{labels.all}</option>
+                    {shapes.map((key) => (
+                      <option key={key} value={key}>
+                        {labels.types[key]}
+                      </option>
+                    ))}
                   </select>
                   <svg
                     aria-hidden
@@ -120,25 +119,13 @@ export function ChooseScreen({
                   </svg>
                 </span>
               </label>
-              {filter !== "all" && (
-                <button
-                  className="action action-tertiary action-compact"
-                  onClick={() => {
-                    changeFilter("all");
-                  }}
-                >
-                  {labels.reset}
-                </button>
-              )}
               <span role="status" className="font-mono text-xs text-ink-2">
                 {t.frameCount(visible.length)}
               </span>
             </div>
-            {typeSchema.options.map((key) => {
+            {visibleShapes.map((key) => {
               const frames = groups.get(key);
               if (!frames) return null;
-              const open = !!expanded[key];
-              const shown = open ? frames : previewFrames(frames, selectedId);
               return (
                 <section
                   key={key}
@@ -155,27 +142,9 @@ export function ChooseScreen({
                         · {t.designs(frames.length)}
                       </span>
                     </h2>
-                    {frames.length > previewLimit && (
-                      <button
-                        type="button"
-                        className="action action-tertiary action-compact"
-                        aria-expanded={open}
-                        aria-controls={`frames-${key}`}
-                        onClick={() =>
-                          setExpanded((previous) => ({
-                            ...previous,
-                            [key]: !open,
-                          }))
-                        }
-                      >
-                        {open
-                          ? t.collapseDesigns
-                          : t.expandDesigns(frames.length)}
-                      </button>
-                    )}
                   </div>
                   <div className="frame-grid" id={`frames-${key}`}>
-                    {shown.map((template) => {
+                    {frames.map((template) => {
                       const active = selected?.id === template.id;
                       const broken = failed.includes(template.id);
                       return (

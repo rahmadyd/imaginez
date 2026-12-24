@@ -260,3 +260,7 @@ Catatan audit dan verifikasi visual untuk setiap layar dan komponen UI sesuai at
 - Konsep layar ini adalah koleksi cetakan per bentuk yang bisa langsung dipilih dengan filter jumlah foto.
 - Tampilan diperiksa pada lebar 390 dan 1280 piksel. Kartu dan tombol lanjut memakai desain bilik yang sama. Judul kelompok, jumlah desain dan garis pemisah membedakan koleksi.
 - Delapan tes browser pada Worker lokal lulus, termasuk perluas, ringkas, filter dan reset pada solo, Side by Side dan Together.
+
+## Filter bentuk pada galeri lengkap — 2026-12-24
+- Pengunjung melihat seluruh koleksi atau memilih satu bentuk dari dropdown. Jumlah foto tetap terbaca pada setiap kartu.
+- Tampilan diperiksa di lebar 390 dan 1280 piksel. Tes browser mencakup koleksi sepuluh frame, seleksi bentuk dan kembali ke Semua bentuk pada ketiga mode.
