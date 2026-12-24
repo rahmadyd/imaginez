@@ -255,3 +255,8 @@ Catatan audit dan verifikasi visual untuk setiap layar dan komponen UI sesuai at
 - Konsep layar ini adalah memeriksa lubang bernomor di editor bilik yang sama dan menyaring cetakan dari dua dropdown yang serasi.
 - Lolos swap / squint / palette / font / copy / ritme / konkret / state pada galeri. Dropdown berjajar di desktop dan tablet, bertumpuk pada ponsel sempit.
 - Tangkapan lokal test-results/frames-390.png dan test-results/frames-1280.png. Editor diuji terpisah di Chromium dengan data simulasi.
+
+## Galeri berdasarkan bentuk — 2026-12-24
+- Konsep layar ini adalah koleksi cetakan per bentuk yang bisa langsung dipilih dengan filter jumlah foto.
+- Tampilan diperiksa pada lebar 390 dan 1280 piksel. Kartu dan tombol lanjut memakai desain bilik yang sama. Judul kelompok, jumlah desain dan garis pemisah membedakan koleksi.
+- Delapan tes browser pada Worker lokal lulus, termasuk perluas, ringkas, filter dan reset pada solo, Side by Side dan Together.

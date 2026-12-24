@@ -3,7 +3,7 @@ import {
   shape,
   unpack,
   pack,
-  filterFrames,
+  groupFrames,
 } from "@/features/templates/recognition";
 import type { ClientTemplate } from "@/features/templates/schema";
 import { pngSize } from "@/features/admin/recognize";
@@ -39,7 +39,7 @@ it("keeps old manually adjusted pixels and persists overrides and order", () => 
   expect(saved.photoCount).toBe(2);
   expect(unpack("broken", canvas).slots).toEqual([]);
 });
-it("counts both facets independently and excludes missing slots", () => {
+it("groups filtered frames by shape and counts all valid photo totals", () => {
   const items = [1, 1, 3, 8, 0].map(
     (n, i) =>
       ({
@@ -47,11 +47,11 @@ it("counts both facets independently and excludes missing slots", () => {
         slots: Array(n).fill(slot),
       }) as ClientTemplate
   );
-  const selection = filterFrames(items, "1", "photostrip");
-  expect(selection.visible).toEqual([items[1]]);
-  expect(selection.types.get("square")).toBe(1);
-  expect(selection.counts.get(8)).toBe(1);
-  expect(filterFrames(items, "8", "square").visible).toHaveLength(0);
+  const { groups, counts } = groupFrames(items, "1");
+  expect(groups.get("photostrip")).toEqual([items[1]]);
+  expect(groups.get("square")).toEqual([items[0]]);
+  expect(counts.get(8)).toBe(1);
+  expect(groupFrames(items, "8").groups.has("square")).toBe(false);
 });
 it("validates PNG signature, dimensions and file size before decoding", async () => {
   const bytes = await readFile("public/seed/grid-2x3.png");

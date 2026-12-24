@@ -285,3 +285,7 @@ Catatan historis untuk T4.1–T4.2. D1 dan R2 telah diganti Supabase Postgres da
 ## Automatic Frame Recognition
 
 - [x] Kenali kategori dan lubang PNG saat upload, periksa melalui editor lama, simpan metadata kompatibel, dan gabungkan filter bentuk dengan jumlah foto. Bukti di FRAME-RECOGNITION.md.
+
+## Galeri berdasarkan bentuk
+
+- [x] Kelompokkan pilihan frame solo dan berdua dengan empat contoh per bentuk, kontrol perluas, filter jumlah foto dan pilihan yang tetap terlihat saat diringkas. Bukti di tests/e2e/frame-picker.spec.ts.

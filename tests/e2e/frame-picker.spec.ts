@@ -119,21 +119,59 @@ test("tombol mode sejajar dan fokus keyboard terlihat", async ({ page }) => {
   }
 });
 
-test("counts and resets shape and photo filters together",async({page})=>{
- await page.goto("/booth");
- const type=page.getByRole("combobox",{name:"Bentuk frame"});
- const count=page.getByRole("combobox",{name:"Jumlah foto"});
- await expect(type).toContainText("Photostrip · 2 frame");
- await count.selectOption("6");
- await expect(type).toContainText("Photostrip · 1 frame");
- await type.selectOption("photostrip");
- await expect(page.locator(".frame-ticket")).toHaveCount(1);
- await expect(count).toContainText("3 foto · 1 frame");
- await page.getByRole("button",{name:"Reset filter"}).click();
- await expect(page.locator(".frame-ticket")).toHaveCount(3);
- for(const width of [360,768,1280]){
- await page.setViewportSize({width,height:800});
- expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
- if(width>=768)expect((await count.boundingBox())!.y).toBe((await type.boundingBox())!.y)
- }
-});
+for (const mode of ["solo", "Side by Side", "Together"]) {
+  test("kelompok frame dan filter dalam mode " + mode, async ({ page }) => {
+    const seed = JSON.parse(
+      await readFile("public/seed/strip-1x6.json", "utf8")
+    );
+    const frames = Array.from({ length: 10 }, (_, i) => ({
+      ...seed,
+      id: "print-" + i,
+      name: "Cetakan " + i,
+    }));
+    await page.route("**/api/templates", (r) =>
+      r.fulfill({
+        json: {
+          templates: [
+            ...frames,
+            {
+              ...seed,
+              id: "one",
+              name: "Kotak",
+              frameType: "square",
+              slots: [seed.slots[0]],
+            },
+          ],
+        },
+      })
+    );
+    await page.goto(mode === "solo" ? "/booth" : "/ldr");
+    if (mode !== "solo") await page.getByRole("button", { name: mode }).click();
+    const group = page.getByRole("region", { name: "Photostrip · 10 desain" });
+    const toggle = group.getByRole("button", { name: "Lihat semua 10 desain" });
+    await expect(group.locator(".frame-ticket")).toHaveCount(4);
+    await toggle.click();
+    await expect(group.locator(".frame-ticket")).toHaveCount(10);
+    await group.getByRole("button", { name: /Cetakan 8/ }).click();
+    await group
+      .getByRole("button", { name: "Tampilkan lebih sedikit" })
+      .click();
+    await expect(
+      group.getByRole("button", { name: /Cetakan 8/ })
+    ).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("combobox", { name: "Jumlah foto" }).selectOption("1");
+    await expect(group).toHaveCount(0);
+    await expect(
+      page
+        .getByRole("region", { name: "Square · 1 desain" })
+        .locator(".frame-ticket")
+    ).toHaveCount(1);
+    await expect(
+      page.getByRole("button", {
+        name: mode === "solo" ? "Lanjut" : "Gunakan frame",
+      })
+    ).toBeDisabled();
+    await page.getByRole("button", { name: "Reset filter" }).click();
+    await expect(group.locator(".frame-ticket")).toHaveCount(4);
+  });
+}

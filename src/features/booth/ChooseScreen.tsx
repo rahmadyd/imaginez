@@ -15,7 +15,13 @@ import {
   ScallopedValance,
   SideDrape,
 } from "@/components/ornaments/TheatreOrnaments";
-import { filterFrames, typeSchema } from "@/features/templates/recognition";
+import {
+  groupFrames,
+  previewFrames,
+  previewLimit,
+  typeSchema,
+  type FrameType,
+} from "@/features/templates/recognition";
 import { FramePreview } from "./FramePreview";
 
 type LoadState = "loading" | "ready" | "empty" | "error";
@@ -39,12 +45,19 @@ export function ChooseScreen({
 }) {
   const [filter, setFilter] = useState("all");
   const [failed, setFailedIds] = useState<string[]>([]);
-  const [type, setType] = useState("all");
-  const { visible, counts, types } = filterFrames(templates, filter, type);
+  const [expanded, setExpanded] = useState<Partial<Record<FrameType, boolean>>>(
+    {}
+  );
+  const { counts, groups } = groupFrames(templates, filter);
+  const visible = Array.from(groups.values()).flat();
   const labels = copy.recognition;
   const selected = visible.find(
-    (item) => item.id === selectedId && !failed.includes(item.id)
+    (frame) => frame.id === selectedId && !failed.includes(frame.id)
   );
+  function changeFilter(value: string) {
+    setFilter(value);
+    setExpanded({});
+  }
   const backStyle = "action action-tertiary";
   return (
     <main className="frame-gallery relative isolate min-h-dvh bg-paper text-ink font-body">
@@ -79,71 +92,39 @@ export function ChooseScreen({
         {loadState === "ready" && (
           <>
             <div className="frame-bar">
-              <div className="frame-filters">
-                <label className="frame-filter">
-                  <span className="text-ink-2 text-sm">{t.slotFilter}</span>
-                  <span className="relative">
-                    <select
-                      value={filter}
-                      onChange={(e) => setFilter(e.target.value)}
-                    >
-                      <option value="all">{t.allFrames}</option>
-                      {Array.from(counts)
-                        .sort(([a], [b]) => a - b)
-                        .map(([n, count]) => (
-                          <option key={n} value={n}>
-                            {t.photoCount(n)} · {t.frameCount(count)}
-                          </option>
-                        ))}
-                    </select>
-                    <svg
-                      aria-hidden
-                      viewBox="0 0 16 10"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-4 pointer-events-none text-brass"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    >
-                      <path d="M1 1l7 7 7-7" />
-                    </svg>
-                  </span>
-                </label>
-                <label className="frame-filter">
-                  <span className="text-ink-2 text-sm">{labels.label}</span>
-                  <span className="relative">
-                    <select
-                      value={type}
-                      onChange={(e) => setType(e.target.value)}
-                    >
-                      <option value="all">{labels.all}</option>
-                      {typeSchema.options
-                        .filter((key) => types.has(key))
-                        .map((key) => (
-                          <option key={key} value={key}>
-                            {labels.types[key]} ·{" "}
-                            {t.frameCount(types.get(key)!)}
-                          </option>
-                        ))}
-                    </select>
-                    <svg
-                      aria-hidden
-                      viewBox="0 0 16 10"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-4 pointer-events-none text-brass"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    >
-                      <path d="M1 1l7 7 7-7" />
-                    </svg>
-                  </span>
-                </label>
-              </div>
-              {(type !== "all" || filter !== "all") && (
+              <label className="frame-filter">
+                <span className="text-ink-2 text-sm">{t.slotFilter}</span>
+                <span className="relative">
+                  <select
+                    value={filter}
+                    onChange={(e) => changeFilter(e.target.value)}
+                  >
+                    <option value="all">{t.allFrames}</option>
+                    {Array.from(counts)
+                      .sort(([a], [b]) => a - b)
+                      .map(([n, count]) => (
+                        <option key={n} value={n}>
+                          {t.photoCount(n)} · {t.frameCount(count)}
+                        </option>
+                      ))}
+                  </select>
+                  <svg
+                    aria-hidden
+                    viewBox="0 0 16 10"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-4 pointer-events-none text-brass"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                  >
+                    <path d="M1 1l7 7 7-7" />
+                  </svg>
+                </span>
+              </label>
+              {filter !== "all" && (
                 <button
                   className="action action-tertiary action-compact"
                   onClick={() => {
-                    setFilter("all");
-                    setType("all");
+                    changeFilter("all");
                   }}
                 >
                   {labels.reset}
@@ -153,61 +134,104 @@ export function ChooseScreen({
                 {t.frameCount(visible.length)}
               </span>
             </div>
-            <div className="frame-grid">
-              {visible.map((template) => {
-                const active = selected?.id === template.id;
-                const broken = failed.includes(template.id);
-                return (
-                  <button
-                    key={template.id}
-                    type="button"
-                    aria-pressed={active}
-                    disabled={broken}
-                    onClick={() => onSelect(template.id)}
-                    className="frame-ticket"
-                  >
-                    <span className="frame-window">
-                      <FiligreeCorners size={23} inset="inset-1" />
-                      {broken ? (
-                        <span className="text-xs text-center">
-                          {t.unavailable}
-                        </span>
-                      ) : (
-                        <FramePreview
-                          template={template}
-                          onError={() =>
-                            setFailedIds((ids) => [...ids, template.id])
-                          }
-                        />
-                      )}
-                      {active && (
-                        <span className="frame-check">
-                          <svg
-                            aria-hidden
-                            viewBox="0 0 24 24"
-                            width="22"
-                            height="22"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.5"
-                          >
-                            <path d="m5 12 5 5 9-10" />
-                          </svg>
-                        </span>
-                      )}
-                    </span>
-                    <span className="frame-caption">
-                      <span className="font-mono text-sm break-words min-w-0">
-                        {template.name}
+            {typeSchema.options.map((key) => {
+              const frames = groups.get(key);
+              if (!frames) return null;
+              const open = !!expanded[key];
+              const shown = open ? frames : previewFrames(frames, selectedId);
+              return (
+                <section
+                  key={key}
+                  className="frame-collection"
+                  aria-labelledby={`title-${key}`}
+                >
+                  <div className="frame-collection-heading">
+                    <h2
+                      id={`title-${key}`}
+                      className="font-display text-xl text-gold"
+                    >
+                      {labels.types[key]}{" "}
+                      <span className="font-body text-sm text-ink-2">
+                        · {t.designs(frames.length)}
                       </span>
-                      <span className="text-xs text-brass whitespace-nowrap">
-                        {t.photoCount(template.slots.length)}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                    </h2>
+                    {frames.length > previewLimit && (
+                      <button
+                        type="button"
+                        className="action action-tertiary action-compact"
+                        aria-expanded={open}
+                        aria-controls={`frames-${key}`}
+                        onClick={() =>
+                          setExpanded((previous) => ({
+                            ...previous,
+                            [key]: !open,
+                          }))
+                        }
+                      >
+                        {open
+                          ? t.collapseDesigns
+                          : t.expandDesigns(frames.length)}
+                      </button>
+                    )}
+                  </div>
+                  <div className="frame-grid" id={`frames-${key}`}>
+                    {shown.map((template) => {
+                      const active = selected?.id === template.id;
+                      const broken = failed.includes(template.id);
+                      return (
+                        <button
+                          key={template.id}
+                          type="button"
+                          aria-pressed={active}
+                          disabled={broken}
+                          onClick={() => onSelect(template.id)}
+                          className="frame-ticket"
+                        >
+                          <span className="frame-window">
+                            <FiligreeCorners size={23} inset="inset-1" />
+                            {broken ? (
+                              <span className="text-xs text-center">
+                                {t.unavailable}
+                              </span>
+                            ) : (
+                              <FramePreview
+                                template={template}
+                                onError={() =>
+                                  setFailedIds((ids) => [...ids, template.id])
+                                }
+                              />
+                            )}
+                            {active && (
+                              <span className="frame-check">
+                                <svg
+                                  aria-hidden
+                                  viewBox="0 0 24 24"
+                                  width="22"
+                                  height="22"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2.5"
+                                >
+                                  <path d="m5 12 5 5 9-10" />
+                                </svg>
+                              </span>
+                            )}
+                          </span>
+                          <span className="frame-caption">
+                            <span className="font-mono text-sm break-words min-w-0">
+                              {template.name}
+                            </span>
+                            <span className="text-xs text-brass whitespace-nowrap">
+                              {t.photoCount(template.slots.length)}
+                            </span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              );
+            })}
           </>
         )}
         {loadState === "loading" && (
